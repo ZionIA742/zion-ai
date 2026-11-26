@@ -92,7 +92,7 @@ export default function GeneralQuoteLeadPicker({
     "rounded-xl bg-white px-3 py-2 text-xs font-semibold text-gray-700 ring-1 ring-black/10 hover:bg-gray-50 disabled:opacity-50";
 
   return (
-    <div className="grid gap-3 rounded-2xl border border-gray-200 bg-white p-3">
+    <div className="grid gap-3 rounded-2xl border border-zion-border bg-zion-surface p-3">
       <div className="flex flex-wrap items-center gap-2">
         <input
           value={search}
@@ -107,7 +107,7 @@ export default function GeneralQuoteLeadPicker({
               performSearch();
             }
           }}
-          className="min-w-0 flex-1 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-900"
+          className="min-w-0 flex-1 rounded-xl border border-zion-border bg-zion-canvas px-3 py-2 text-sm text-zion-ink"
         />
 
         <button
@@ -130,11 +130,11 @@ export default function GeneralQuoteLeadPicker({
       </div>
 
       {search.trim() !== request.search ? (
-        <p className="text-xs text-gray-600">
+        <p className="text-xs text-zion-muted">
           Clique em Buscar para consultar os leads.
         </p>
       ) : !current ? (
-        <p role="status" className="text-sm text-gray-600">
+        <p role="status" className="text-sm text-zion-muted">
           Carregando leads...
         </p>
       ) : current.error ? (
@@ -142,7 +142,7 @@ export default function GeneralQuoteLeadPicker({
           {current.error}
         </p>
       ) : page?.leads.length === 0 ? (
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-zion-muted">
           Nenhum lead encontrado.
         </p>
       ) : null}
@@ -160,17 +160,17 @@ export default function GeneralQuoteLeadPicker({
                     onSelect(lead);
                   }
                 }}
-                className="flex w-full items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-3 py-3 text-left hover:bg-gray-50 disabled:opacity-50"
+                className="flex w-full items-center justify-between gap-3 rounded-xl border border-zion-border bg-zion-surface px-3 py-3 text-left hover:bg-zion-selected disabled:opacity-50"
               >
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-gray-900">
+                  <span className="block truncate text-sm font-semibold text-zion-ink">
                     {lead.name || "Lead sem nome"}
                   </span>
-                  <span className="block truncate text-xs text-gray-600">
+                  <span className="block truncate text-xs text-zion-muted">
                     {lead.phone || "Telefone nao informado"}
                   </span>
                 </span>
-                <span className="text-xs font-semibold text-gray-700">
+                <span className="text-xs font-semibold text-zion-muted">
                   Selecionar
                 </span>
               </button>

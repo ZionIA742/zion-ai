@@ -893,10 +893,10 @@ function bubbleClass(message: MessageRow) {
     (sender.includes("user") && direction === "outgoing") ||
     direction === "outgoing"
   ) {
-    return "ml-auto bg-black text-white";
+    return "ml-auto bg-zion-primary text-white";
   }
 
-  return "mr-auto bg-white text-gray-900 ring-1 ring-black/10";
+  return "mr-auto bg-zion-surface text-zion-ink ring-1 ring-zion-border";
 }
 
 function formatDateTime(value: string | null) {
@@ -7200,13 +7200,38 @@ export default function LeadPage() {
               <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
                 <button
                   type="button"
+                  aria-label="Recarregar conversa"
+                  title="Recarregar conversa"
+                  onClick={() => {
+                    setCommercialActionsOpen(false);
+                    void refreshCurrentScreenSnapshot();
+                  }}
+                  disabled={working || refreshing || simulatingCustomer}
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zion-border bg-zion-surface text-zion-accent shadow-sm transition hover:border-zion-accent hover:bg-zion-selected focus-visible:outline-2 focus-visible:outline-zion-accent disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="h-5 w-5"
+                          aria-hidden="true"
+                        >
+                          <path d="M20 4v6h-6 M20 10a8 8 0 1 0 0 5" />
+                        </svg>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() =>
                     isHumanActive
                       ? void releaseConversation()
                       : void takeOverConversation()
                   }
                   disabled={isHumanActive ? !canReleaseToAI : !canTakeOver}
-                  className="min-h-11 flex-1 rounded-xl bg-black px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                  className="min-h-11 flex-1 rounded-xl bg-zion-primary px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
                 >
                   {isHumanActive ? "Devolver para IA" : "Assumir conversa"}
                 </button>
@@ -7215,7 +7240,7 @@ export default function LeadPage() {
                   <button
                     type="button"
                     onClick={() => setCommercialActionsOpen((current) => !current)}
-                    className="min-h-11 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-gray-900 shadow-sm ring-1 ring-black/10 hover:bg-gray-50"
+                    className="min-h-11 rounded-xl bg-zion-surface px-4 py-2.5 text-xs font-semibold text-zion-ink shadow-sm ring-1 ring-zion-border hover:bg-zion-selected"
                     aria-expanded={commercialActionsOpen}
                   >
                     Ações
@@ -7223,6 +7248,24 @@ export default function LeadPage() {
 
                   {commercialActionsOpen ? (
                     <div className="absolute right-0 top-full z-40 mt-2 w-56 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl bg-white p-2 shadow-xl ring-1 ring-black/10">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCommercialActionsOpen(false);
+                          openPaymentModal();
+                        }}
+                        disabled={
+                          !selectedOpportunity ||
+                          working ||
+                          refreshing ||
+                          simulatingCustomer ||
+                          paymentSubmitting
+                        }
+                        className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-gray-900 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400"
+                      >
+                        Pagamentos
+                      </button>
+
                       <button
                         type="button"
                         onClick={() => {
@@ -7241,29 +7284,11 @@ export default function LeadPage() {
 
                       <button
                         type="button"
-                        onClick={() => {
-                          setCommercialActionsOpen(false);
-                          openPaymentModal();
-                        }}
-                        disabled={
-                          !selectedOpportunity ||
-                          working ||
-                          refreshing ||
-                          simulatingCustomer ||
-                          paymentSubmitting
-                        }
-                        className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-gray-900 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400"
-                      >
-                        Pagamento
-                      </button>
-
-                      <button
-                        type="button"
                         onClick={openContractPanel}
                         disabled={working || refreshing || simulatingCustomer}
                         className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-gray-900 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400"
                       >
-                        Contrato
+                        Enviar contrato
                       </button>
 
                       <button
@@ -7287,18 +7312,6 @@ export default function LeadPage() {
                       </button>
 
                       <div className="my-1 h-px bg-gray-100" />
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCommercialActionsOpen(false);
-                          void refreshCurrentScreenSnapshot();
-                        }}
-                        disabled={working || refreshing || simulatingCustomer}
-                        className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400"
-                      >
-                        Recarregar
-                      </button>
 
                       {canConcludeSelectedOpportunity ? (
                         <button
@@ -7403,7 +7416,7 @@ export default function LeadPage() {
             ) : null}
           </div>
 
-          <div className="min-w-0 overflow-x-auto overscroll-x-contain border-b border-gray-100 bg-white px-3 py-2.5 sm:px-4 lg:px-5">
+          <div className="min-w-0 overflow-x-auto overscroll-x-contain border-b border-zion-border bg-zion-surface px-3 py-2.5 sm:px-4 lg:px-5">
             <div className="flex w-max min-w-full flex-nowrap items-center gap-2 sm:w-auto sm:flex-wrap">
               {detailTabs.map((tab) => {
                 const isActive = activeDetailsTab === tab.id;
@@ -7415,11 +7428,11 @@ export default function LeadPage() {
                     onClick={() => setActiveDetailsTab(tab.id)}
                     className={`min-h-10 shrink-0 rounded-xl px-4 py-2 text-xs font-semibold transition ${
                       isActive
-                        ? "bg-black text-white"
-                        : "bg-gray-100 text-gray-800 hover:bg-gray-200"
+                        ? "bg-zion-primary text-white"
+                        : "bg-zion-canvas text-zion-ink hover:bg-zion-selected"
                     }`}
                   >
-                    {tab.label}
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={isActive ? "mr-1.5 inline-block h-4 w-4 align-middle text-white" : "mr-1.5 inline-block h-4 w-4 align-middle text-zion-accent"}> <path d={tab.id === "summary" ? "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M12 11v5 M12 8h.01" : tab.id === "appointments" ? "M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18" : "M6 2h8l4 4v16H6z M14 2v5h4 M9 12h6 M9 16h6"} /> </svg>{tab.label}
                   </button>
                 );
               })}
@@ -7428,10 +7441,10 @@ export default function LeadPage() {
 
           {activeDetailsTab ? (
             <div className={`fixed inset-0 z-50 flex items-center justify-center bg-black/30 ${activeDetailsTab === "pdfs" ? "p-0 sm:px-4 sm:py-4 lg:px-10 lg:py-8" : "p-0 sm:px-3 sm:py-3 lg:px-6 lg:py-5"}`}>
-              <div className={`flex h-dvh max-h-dvh w-full min-w-0 flex-col overflow-hidden rounded-none bg-white shadow-2xl ring-1 ring-black/10 sm:h-auto sm:max-h-[96vh] sm:rounded-3xl ${
+              <div className={`flex h-dvh max-h-dvh w-full min-w-0 flex-col overflow-hidden rounded-none bg-zion-surface shadow-2xl ring-1 ring-zion-border sm:h-auto sm:max-h-[96vh] sm:rounded-3xl ${
                 activeDetailsTab === "pdfs" ? "!max-h-dvh h-dvh max-w-[1480px] !rounded-none sm:!max-h-[90dvh] sm:h-[90dvh] sm:!rounded-2xl" : "max-w-6xl"
               }`}>
-                <div className="flex min-w-0 items-start justify-between gap-2 border-b border-gray-100 bg-gray-950 px-3 py-3 text-white sm:gap-4 sm:px-5 sm:py-4">
+                <div className="flex min-w-0 items-start justify-between gap-2 border-b border-zion-border bg-zion-primary px-3 py-3 text-white sm:gap-4 sm:px-5 sm:py-4">
                   <div>
                     <div className="text-[11px] font-semibold uppercase tracking-[0.25em] text-white/50">
                       Detalhes do cliente
@@ -7456,13 +7469,13 @@ export default function LeadPage() {
                 <div className={`min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain ${activeDetailsTab === "pdfs" ? "p-2 sm:p-3 lg:p-4" : "p-3 sm:p-5 lg:p-7"}`}>
                   {activeDetailsTab === "summary" ? (
                     <div className="space-y-5">
-                      <div className="flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto overscroll-x-contain rounded-2xl bg-gray-50 p-2 ring-1 ring-black/5 sm:flex-wrap">
+                      <div className="flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto overscroll-x-contain rounded-2xl bg-zion-canvas p-2 ring-1 ring-zion-border sm:flex-wrap">
                         <button
                           type="button"
                           onClick={() => setActiveInformationSection("summary")}
                           className={`rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm transition ${activeInformationSection === "summary"
-                            ? "bg-black text-white"
-                            : "bg-white text-gray-900 ring-1 ring-black/10 hover:bg-gray-50"}`}
+                            ? "bg-zion-primary text-white"
+                            : "bg-zion-surface text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected"}`}
                         >
                           Resumo rápido
                         </button>
@@ -7470,8 +7483,8 @@ export default function LeadPage() {
                           type="button"
                           onClick={() => setActiveInformationSection("opportunity")}
                           className={`rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm transition ${activeInformationSection === "opportunity"
-                            ? "bg-black text-white"
-                            : "bg-white text-gray-900 ring-1 ring-black/10 hover:bg-gray-50"}`}
+                            ? "bg-zion-primary text-white"
+                            : "bg-zion-surface text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected"}`}
                         >
                           Dados da oportunidade
                         </button>
@@ -7479,8 +7492,8 @@ export default function LeadPage() {
                           type="button"
                           onClick={() => setActiveInformationSection("context")}
                           className={`rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm transition ${activeInformationSection === "context"
-                            ? "bg-black text-white"
-                            : "bg-white text-gray-900 ring-1 ring-black/10 hover:bg-gray-50"}`}
+                            ? "bg-zion-primary text-white"
+                            : "bg-zion-surface text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected"}`}
                         >
                           Interesses e contexto
                         </button>
@@ -7488,8 +7501,8 @@ export default function LeadPage() {
                           type="button"
                           onClick={() => setActiveInformationSection("tasks")}
                           className={`rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm transition ${activeInformationSection === "tasks"
-                            ? "bg-black text-white"
-                            : "bg-white text-gray-900 ring-1 ring-black/10 hover:bg-gray-50"}`}
+                            ? "bg-zion-primary text-white"
+                            : "bg-zion-surface text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected"}`}
                         >
                           Pendências comerciais
                         </button>
@@ -7497,18 +7510,18 @@ export default function LeadPage() {
                           type="button"
                           onClick={() => setActiveInformationSection("financial")}
                           className={`rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm transition ${activeInformationSection === "financial"
-                            ? "bg-black text-white"
-                            : "bg-white text-gray-900 ring-1 ring-black/10 hover:bg-gray-50"}`}
+                            ? "bg-zion-primary text-white"
+                            : "bg-zion-surface text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected"}`}
                         >
                           Financeiro
                         </button>
                       </div>
 
                       {activeInformationSection === "summary" ? (
-                        <section className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6">
+                        <section className="rounded-2xl border border-zion-border bg-zion-surface p-5 lg:p-6">
                                                 <div className="mb-3">
-                                                  <h3 className="text-base font-bold text-gray-950">Resumo rápido</h3>
-                                                  <p className="mt-1 text-xs text-gray-500">
+                                                  <h3 className="text-base font-bold text-zion-ink">Resumo rápido</h3>
+                                                  <p className="mt-1 text-xs text-zion-muted">
                                                     Situação atual da conversa e dados canônicos da oportunidade.
                                                   </p>
                                                 </div>
@@ -7535,11 +7548,11 @@ export default function LeadPage() {
                                                   />
                                                 </div>
 
-                                                <div className="mt-4 rounded-2xl border border-gray-200 bg-gray-50 p-4">
+                                                <div className="mt-4 rounded-2xl border border-zion-border bg-zion-canvas p-4">
                                                   <div className="flex flex-wrap items-start justify-between gap-3">
                                                     <div>
-                                                      <h3 className="text-sm font-bold text-gray-950">Orçamento aceito</h3>
-                                                      <p className="mt-1 text-xs text-gray-500">
+                                                      <h3 className="text-sm font-bold text-zion-ink">Orçamento aceito</h3>
+                                                      <p className="mt-1 text-xs text-zion-muted">
                                                         Resumo somente leitura da versão comprovadamente aceita pelo cliente.
                                                       </p>
                                                     </div>
@@ -7549,20 +7562,20 @@ export default function LeadPage() {
                                                         setActiveGeneratedPdfTab("quotes");
                                                         setActiveDetailsTab("pdfs");
                                                       }}
-                                                      className="rounded-xl bg-white px-3 py-2 text-xs font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-100"
+                                                      className="rounded-xl bg-zion-surface px-3 py-2 text-xs font-semibold text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected"
                                                     >
                                                       Ver todos os orçamentos
                                                     </button>
                                                   </div>
 
                                                   {acceptedQuoteSummary.status === "loading" ? (
-                                                    <div className="mt-3 text-sm text-gray-600">Verificando o orçamento aceito...</div>
+                                                    <div className="mt-3 text-sm text-zion-muted">Verificando o orçamento aceito...</div>
                                                   ) : acceptedQuoteSummary.status === "error" ? (
                                                     <div className="mt-3 text-sm text-red-700">
                                                       Não foi possível verificar o orçamento aceito.
                                                     </div>
                                                   ) : acceptedQuoteSummary.status === "none" || !acceptedQuoteSummary.quote ? (
-                                                    <div className="mt-3 text-sm text-gray-600">
+                                                    <div className="mt-3 text-sm text-zion-muted">
                                                       Nenhum orçamento aceito registrado para este lead.
                                                     </div>
                                                   ) : (
@@ -7620,28 +7633,28 @@ export default function LeadPage() {
 
                                                       {acceptedQuoteSummary.items.length > 0 ? (
                                                         <div>
-                                                          <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                                          <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                                                             Produtos e serviços
                                                           </div>
                                                           <div className="mt-2 space-y-2">
                                                             {acceptedQuoteSummary.items.map((item) => (
-                                                              <div key={item.id} className="rounded-xl bg-white p-3 ring-1 ring-black/5">
+                                                              <div key={item.id} className="rounded-xl bg-zion-surface p-3 ring-1 ring-zion-border">
                                                                 <div className="flex flex-wrap items-start justify-between gap-2">
                                                                   <div className="min-w-0">
-                                                                    <div className="text-sm font-semibold text-gray-900">
+                                                                    <div className="text-sm font-semibold text-zion-ink">
                                                                       {item.name || "Item sem nome"}
                                                                     </div>
                                                                     {item.description ? (
-                                                                      <div className="mt-1 text-xs leading-5 text-gray-600">
+                                                                      <div className="mt-1 text-xs leading-5 text-zion-muted">
                                                                         {item.description}
                                                                       </div>
                                                                     ) : null}
                                                                   </div>
-                                                                  <div className="text-xs font-semibold text-gray-700">
+                                                                  <div className="text-xs font-semibold text-zion-muted">
                                                                     Qtd.: {item.quantity === null ? "Não informada" : item.quantity}
                                                                   </div>
                                                                 </div>
-                                                                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
+                                                                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zion-muted">
                                                                   <span>
                                                                     Unitário: {item.unit_price_cents === null ? "Não informado" : formatCurrencyBRL(item.unit_price_cents / 100)}
                                                                   </span>
@@ -7673,30 +7686,30 @@ export default function LeadPage() {
                                                   )}
                                                 </div>
 
-                                                <div className="mt-3 rounded-2xl bg-gray-50 p-4 ring-1 ring-black/5">
-                                                  <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                                <div className="mt-3 rounded-2xl bg-zion-canvas p-4 ring-1 ring-zion-border">
+                                                  <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                                                     Última mensagem
                                                   </div>
-                                                  <div className="mt-2 text-sm leading-6 text-gray-800">
+                                                  <div className="mt-2 text-sm leading-6 text-zion-ink">
                                                     {conversation?.last_message_preview ||
                                                       "Ainda sem mensagem resumida na conversa."}
                                                   </div>
-                                                  <div className="mt-2 text-xs text-gray-500">
+                                                  <div className="mt-2 text-xs text-zion-muted">
                                                     {conversation?.last_message_at
                                                       ? formatDateTime(conversation.last_message_at)
                                                       : "Sem horário registrado"}
                                                   </div>
                                                 </div>
 
-                                                <div className="mt-3 rounded-2xl bg-gray-50 p-4 ring-1 ring-black/5">
-                                                  <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                                <div className="mt-3 rounded-2xl bg-zion-canvas p-4 ring-1 ring-zion-border">
+                                                  <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                                                     Necessidade
                                                   </div>
-                                                  <div className="mt-2 text-sm leading-6 text-gray-800">
+                                                  <div className="mt-2 text-sm leading-6 text-zion-ink">
                                                     {needSummaryDisplay.value}
                                                   </div>
                                                   {needSummaryDisplay.help ? (
-                                                    <div className="mt-2 text-xs text-gray-500">
+                                                    <div className="mt-2 text-xs text-zion-muted">
                                                       {needSummaryDisplay.help}
                                                     </div>
                                                   ) : null}
@@ -7705,10 +7718,10 @@ export default function LeadPage() {
                       ) : null}
 
                       {activeInformationSection === "opportunity" ? (
-                        <section className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6">
+                        <section className="rounded-2xl border border-zion-border bg-zion-surface p-5 lg:p-6">
                                                 <div className="mb-3">
-                                                  <h3 className="text-base font-bold text-gray-950">Dados da oportunidade</h3>
-                                                  <p className="mt-1 text-xs text-gray-500">
+                                                  <h3 className="text-base font-bold text-zion-ink">Dados da oportunidade</h3>
+                                                  <p className="mt-1 text-xs text-zion-muted">
                                                     Contexto comercial usado pelas ações desta conversa.
                                                   </p>
                                                 </div>
@@ -7752,13 +7765,13 @@ export default function LeadPage() {
                                                       return (
                                                         <div
                                                           key={opportunity.id}
-                                                          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-3"
+                                                          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zion-border bg-zion-surface p-3"
                                                         >
                                                           <div>
-                                                            <div className="text-sm font-semibold text-gray-900">
+                                                            <div className="text-sm font-semibold text-zion-ink">
                                                               {formatOpportunityStage(opportunity.stage)}
                                                             </div>
-                                                            <div className="mt-1 text-xs text-gray-500">
+                                                            <div className="mt-1 text-xs text-zion-muted">
                                                               Atualizada em{" "}
                                                               {formatDateTime(
                                                                 opportunity.updatedAt ||
@@ -7772,8 +7785,8 @@ export default function LeadPage() {
                                                             onClick={() => applySelectedOpportunity(opportunity.id)}
                                                             className={`rounded-xl px-3 py-2 text-xs font-semibold ${
                                                               isSelected
-                                                                ? "bg-black text-white"
-                                                                : "bg-gray-100 text-gray-800 hover:bg-gray-200"
+                                                                ? "bg-zion-primary text-white"
+                                                                : "bg-zion-canvas text-zion-ink hover:bg-zion-selected"
                                                             }`}
                                                           >
                                                             {isSelected ? "Selecionada" : "Selecionar"}
@@ -7787,12 +7800,12 @@ export default function LeadPage() {
                       ) : null}
 
                       {activeInformationSection === "context" ? (
-                        <section className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6">
+                        <section className="rounded-2xl border border-zion-border bg-zion-surface p-5 lg:p-6">
                                                 <div className="mb-3">
-                                                  <h3 className="text-base font-bold text-gray-950">
+                                                  <h3 className="text-base font-bold text-zion-ink">
                                                     Interesses e contexto
                                                   </h3>
-                                                  <p className="mt-1 text-xs text-gray-500">
+                                                  <p className="mt-1 text-xs text-zion-muted">
                                                     Informações comerciais já conhecidas sobre o cliente.
                                                   </p>
                                                 </div>
@@ -7874,12 +7887,12 @@ export default function LeadPage() {
                       ) : null}
 
                       {activeInformationSection === "tasks" ? (
-                        <section className="rounded-2xl border border-gray-200 bg-white p-5 lg:p-6">
+                        <section className="rounded-2xl border border-zion-border bg-zion-surface p-5 lg:p-6">
                                                 <div className="mb-3">
-                                                  <h3 className="text-base font-bold text-gray-950">
+                                                  <h3 className="text-base font-bold text-zion-ink">
                                                     Pendências comerciais
                                                   </h3>
-                                                  <p className="mt-1 text-xs text-gray-500">
+                                                  <p className="mt-1 text-xs text-zion-muted">
                                                     Itens que ainda exigem acompanhamento ou ação.
                                                   </p>
                                                 </div>
@@ -7891,24 +7904,24 @@ export default function LeadPage() {
                                                     {commercialTasks.map((task) => (
                                                       <div
                                                         key={task.id}
-                                                        className="rounded-2xl border border-gray-200 bg-gray-50 p-4"
+                                                        className="rounded-2xl border border-zion-border bg-zion-canvas p-4"
                                                       >
                                                         <div className="flex flex-wrap items-center gap-2">
-                                                          <span className="rounded-full bg-gray-900 px-3 py-1 text-xs font-semibold text-white">
+                                                          <span className="rounded-full bg-zion-primary px-3 py-1 text-xs font-semibold text-white">
                                                             {formatTaskTypeLabel(task.task_type)}
                                                           </span>
-                                                          <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-700 ring-1 ring-black/10">
+                                                          <span className="rounded-full bg-zion-surface px-3 py-1 text-xs font-semibold text-zion-muted ring-1 ring-zion-border">
                                                             {formatTaskStatusLabel(task.status)}
                                                           </span>
-                                                          <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-700 ring-1 ring-black/10">
+                                                          <span className="rounded-full bg-zion-surface px-3 py-1 text-xs font-semibold text-zion-muted ring-1 ring-zion-border">
                                                             Prioridade {formatPriorityLabel(task.priority)}
                                                           </span>
                                                         </div>
 
-                                                        <div className="mt-3 text-sm font-semibold text-gray-900">
+                                                        <div className="mt-3 text-sm font-semibold text-zion-ink">
                                                           {task.title || formatTaskTypeLabel(task.task_type)}
                                                         </div>
-                                                        <div className="mt-2 text-sm leading-6 text-gray-700">
+                                                        <div className="mt-2 text-sm leading-6 text-zion-muted">
                                                           {task.description || "Sem descrição registrada."}
                                                         </div>
 
@@ -7936,7 +7949,7 @@ export default function LeadPage() {
                                                           />
                                                         </div>
 
-                                                        <div className="mt-3 text-xs text-gray-500">
+                                                        <div className="mt-3 text-xs text-zion-muted">
                                                           Atualizado em {formatDateTime(task.updated_at || task.created_at)}
                                                         </div>
                                                       </div>
@@ -7952,13 +7965,13 @@ export default function LeadPage() {
                   {activeDetailsTab === "pdfs" || (activeDetailsTab === "summary" && activeInformationSection === "financial") ? (
                     <div className="space-y-5">
                       {activeDetailsTab === "summary" && activeInformationSection === "financial" ? (
-                      <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+                      <section className="rounded-2xl border border-zion-border bg-zion-surface p-5 shadow-sm">
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div>
-                            <h2 className="text-base font-bold text-gray-950">
+                            <h2 className="text-base font-bold text-zion-ink">
                               Financeiro da oportunidade
                             </h2>
-                            <p className="mt-1 text-xs leading-5 text-gray-500">
+                            <p className="mt-1 text-xs leading-5 text-zion-muted">
                               Valores derivados somente do orcamento aceito vigente e do estado financeiro resolvido desta oportunidade.
                             </p>
                           </div>
@@ -7972,14 +7985,14 @@ export default function LeadPage() {
                               paymentSubmitting ||
                               !selectedOpportunity
                             }
-                            className="rounded-xl bg-black px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="rounded-xl bg-zion-primary px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             Abrir pagamento
                           </button>
                         </div>
 
                         {acceptedQuoteSummary.status === "loading" || paymentLoading ? (
-                          <div className="mt-4 rounded-xl bg-gray-50 p-4 text-sm text-gray-600 ring-1 ring-black/5">
+                          <div className="mt-4 rounded-xl bg-zion-canvas p-4 text-sm text-zion-muted ring-1 ring-zion-border">
                             Carregando dados financeiros...
                           </div>
                         ) : !paymentState || confirmedPaymentCents === null ? (
@@ -8043,23 +8056,23 @@ export default function LeadPage() {
                               </div>
                             ) : null}
 
-                            <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
+                            <div className="rounded-2xl border border-zion-border bg-zion-canvas p-4">
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                  <h3 className="text-sm font-bold text-gray-950">
+                                  <h3 className="text-sm font-bold text-zion-ink">
                                     Historico detalhado
                                   </h3>
-                                  <p className="mt-1 text-xs text-gray-500">
+                                  <p className="mt-1 text-xs text-zion-muted">
                                     Recebimentos, estornos e eventos de quitacao deste ciclo da oportunidade.
                                   </p>
                                 </div>
-                                <span className="text-xs font-semibold text-gray-500">
+                                <span className="text-xs font-semibold text-zion-muted">
                                   {paymentHistory.length} registro(s)
                                 </span>
                               </div>
 
                               {paymentHistory.length === 0 ? (
-                                <div className="mt-3 rounded-xl bg-white p-3 text-sm text-gray-600 ring-1 ring-black/5">
+                                <div className="mt-3 rounded-xl bg-zion-surface p-3 text-sm text-zion-muted ring-1 ring-zion-border">
                                   Nenhum evento financeiro registrado neste ciclo.
                                 </div>
                               ) : (
@@ -8078,25 +8091,25 @@ export default function LeadPage() {
                                     return (
                                       <div
                                         key={`${event.eventKind}:${event.id}`}
-                                        className="rounded-xl bg-white p-3 ring-1 ring-black/5"
+                                        className="rounded-xl bg-zion-surface p-3 ring-1 ring-zion-border"
                                       >
                                         <div className="flex flex-wrap items-start justify-between gap-2">
                                           <div>
-                                            <div className="text-sm font-semibold text-gray-900">
+                                            <div className="text-sm font-semibold text-zion-ink">
                                               {title}
                                             </div>
-                                            <div className="mt-1 text-xs text-gray-500">
+                                            <div className="mt-1 text-xs text-zion-muted">
                                               {formatDateTime(event.createdAt)}
                                             </div>
                                           </div>
-                                          <div className="text-sm font-bold text-gray-900">
+                                          <div className="text-sm font-bold text-zion-ink">
                                             {event.amountCents === null
                                               ? "Sem valor"
                                               : `${isReversal ? "-" : ""}${formatCurrencyBRL(event.amountCents / 100)}`}
                                           </div>
                                         </div>
 
-                                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
+                                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zion-muted">
                                           {!isSettlement ? (
                                             <span>Forma: {event.paymentMethod || "Nao informado"}</span>
                                           ) : null}
@@ -8113,7 +8126,7 @@ export default function LeadPage() {
                                           </div>
                                         ) : null}
                                         {event.notes ? (
-                                          <div className="mt-2 text-xs leading-5 text-gray-600">
+                                          <div className="mt-2 text-xs leading-5 text-zion-muted">
                                             Observacao: {event.notes}
                                           </div>
                                         ) : null}
@@ -8131,14 +8144,14 @@ export default function LeadPage() {
                       {activeDetailsTab === "pdfs" ? (
                         <>
 
-                      <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-gray-50 p-2 ring-1 ring-black/5">
+                      <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-zion-canvas p-2 ring-1 ring-zion-border">
                         <button
                           type="button"
                           onClick={() => setActiveGeneratedPdfTab("quotes")}
                           className={`rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm transition ${
                             activeGeneratedPdfTab === "quotes"
-                              ? "bg-black text-white"
-                              : "bg-white text-gray-900 ring-1 ring-black/10 hover:bg-gray-50"
+                              ? "bg-zion-primary text-white"
+                              : "bg-zion-surface text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected"
                           }`}
                         >
                           {`Orçamentos (${generatedQuotes.length})`}
@@ -8149,8 +8162,8 @@ export default function LeadPage() {
                           onClick={() => setActiveGeneratedPdfTab("contracts")}
                           className={`rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm transition ${
                             activeGeneratedPdfTab === "contracts"
-                              ? "bg-black text-white"
-                              : "bg-white text-gray-900 ring-1 ring-black/10 hover:bg-gray-50"
+                              ? "bg-zion-primary text-white"
+                              : "bg-zion-surface text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected"
                           }`}
                         >
                           {`Contratos (${generatedContracts.length})`}
@@ -8159,10 +8172,10 @@ export default function LeadPage() {
 
                       {activeGeneratedPdfTab === "quotes" ? (
                         <div>
-                          <div className="text-sm font-semibold text-gray-900">
+                          <div className="text-sm font-semibold text-zion-ink">
                             Orçamentos
                           </div>
-                          <div className="mt-1 text-xs text-gray-500">
+                          <div className="mt-1 text-xs text-zion-muted">
                             PDFs de orçamento gerados para este lead.
                           </div>
 
@@ -8185,13 +8198,13 @@ export default function LeadPage() {
                           ) : null}
 
                           {generatedQuotesLoading ? (
-                            <div className="mt-3 rounded-2xl bg-gray-50 p-4 text-sm text-gray-600 ring-1 ring-black/5">
+                            <div className="mt-3 rounded-2xl bg-zion-canvas p-4 text-sm text-zion-muted ring-1 ring-zion-border">
                               Carregando orçamentos gerados...
                             </div>
                           ) : null}
 
                           {!generatedQuotesLoading && generatedQuotes.length === 0 ? (
-                            <div className="mt-3 rounded-2xl bg-gray-50 p-4 text-sm text-gray-600 ring-1 ring-black/5">
+                            <div className="mt-3 rounded-2xl bg-zion-canvas p-4 text-sm text-zion-muted ring-1 ring-zion-border">
                               {selectedDocumentOpportunityId
                                 ? "Nenhum orçamento gerado ainda."
                                 : "Nenhum orçamento livre para este cliente."}
@@ -8253,23 +8266,23 @@ export default function LeadPage() {
                                 return (
                                   <div
                                     key={quote.id}
-                                    className="rounded-2xl border border-gray-200 bg-gray-50 p-4"
+                                    className="rounded-2xl border border-zion-border bg-zion-canvas p-4"
                                   >
                                     <div className="flex flex-wrap items-start justify-between gap-3">
                                       <div className="min-w-0">
                                         <div className="flex flex-wrap items-center gap-2">
-                                          <span className="rounded-full bg-gray-900 px-3 py-1 text-xs font-semibold text-white">
+                                          <span className="rounded-full bg-zion-primary px-3 py-1 text-xs font-semibold text-white">
                                             {quote.quote_number || "Sem número"}
                                           </span>
-                                          <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-700 ring-1 ring-black/10">
+                                          <span className="rounded-full bg-zion-surface px-3 py-1 text-xs font-semibold text-zion-muted ring-1 ring-zion-border">
                                             {formatQuoteStatusLabel(quote.status)}{quote.is_unlinked ? " · Sem oportunidade" : ""}
                                           </span>
                                         </div>
 
-                                        <div className="mt-3 text-sm font-semibold text-gray-900">
+                                        <div className="mt-3 text-sm font-semibold text-zion-ink">
                                           {quote.title || "Orçamento sem título"}
                                         </div>
-                                        <div className="mt-2 grid gap-3 text-sm text-gray-700 md:grid-cols-2">
+                                        <div className="mt-2 grid gap-3 text-sm text-zion-muted md:grid-cols-2">
                                           <InfoCard
                                             label="Valor total"
                                             value={formatCurrencyBRL((Number(quote.total_cents || 0) || 0) / 100)}
@@ -8323,7 +8336,7 @@ export default function LeadPage() {
                                               )
                                             }
                                             disabled={isLoadingForEdit || isActionLoading}
-                                            className="rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-gray-900 shadow-sm ring-1 ring-black/10 hover:bg-gray-100 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
+                                            className="rounded-xl bg-zion-surface px-3.5 py-2 text-xs font-semibold text-zion-ink shadow-sm ring-1 ring-zion-border hover:bg-zion-selected disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
                                           >
                                             {isLoadingForEdit
                                               ? "Carregando..."
@@ -8405,7 +8418,7 @@ export default function LeadPage() {
                                           type="button"
                                           onClick={() => void openGeneratedQuotePdf(quote.id)}
                                           disabled={!hasPdf || isOpening}
-                                          className="rounded-xl bg-black px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 disabled:opacity-100"
+                                          className="rounded-xl bg-zion-primary px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 disabled:opacity-100"
                                         >
                                           {isOpening ? "Abrindo..." : "Abrir PDF"}
                                         </button>
@@ -8421,8 +8434,8 @@ export default function LeadPage() {
 
                       {activeGeneratedPdfTab === "contracts" ? (
                         <div className="grid min-w-0 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(320px,360px)]">
-                          <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-3 ring-1 ring-black/5 lg:sticky lg:top-0 lg:col-start-2 lg:row-start-1 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto">
-                            <div className="text-sm font-semibold text-gray-900">
+                          <section className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-3 ring-1 ring-zion-border lg:sticky lg:top-0 lg:col-start-2 lg:row-start-1 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto">
+                            <div className="text-sm font-semibold text-zion-ink">
                               Dados do cliente
                             </div>
 
@@ -8448,17 +8461,17 @@ export default function LeadPage() {
 
                           <div className="min-w-0 lg:col-start-1 lg:row-start-1">
                           {contractPreview ? (
-                            <section className="mb-4 overflow-hidden rounded-2xl border border-gray-200 bg-white ring-1 ring-black/5">
-                              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-3">
+                            <section className="mb-4 overflow-hidden rounded-2xl border border-zion-border bg-zion-surface ring-1 ring-zion-border">
+                              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zion-border px-4 py-3">
                                 <div>
-                                <div className="text-sm font-semibold text-gray-900">
+                                <div className="text-sm font-semibold text-zion-ink">
                                   {contractPreview.kind === "contract"
                                     ? "Contrato da oportunidade"
                                     : contractPreview.contractId === "template"
                                       ? "Modelo ativo da loja"
                                       : "Corrigir contrato enviado"}
                                 </div>
-                                <div className="text-xs text-gray-500">
+                                <div className="text-xs text-zion-muted">
                                   {contractPreview.kind === "contract"
                                     ? "Visualizacao segura do documento especifico deste comprador."
                                     : contractPreview.kind === "correction"
@@ -8492,7 +8505,7 @@ export default function LeadPage() {
                                  <iframe
                                    title={`Visualizacao do contrato ${contractPreview.contractId}`}
                                    src={contractPreview.signedUrl}
-                                   className="h-[45dvh] min-h-[16rem] w-full min-w-0 bg-gray-100 sm:h-[52vh] sm:min-h-[24rem]"
+                                   className="h-[45dvh] min-h-[16rem] w-full min-w-0 bg-zion-canvas sm:h-[52vh] sm:min-h-[24rem]"
                                  />
                                )}
                                {preparedContractSend && preparedContractSend.contractId === contractPreview.contractId ? (
@@ -8518,7 +8531,7 @@ export default function LeadPage() {
                                ) : null}
                             </section>
                           ) : (
-                            <div className="mb-4 rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-5 text-sm text-gray-600">
+                            <div className="mb-4 rounded-2xl border border-dashed border-zion-border bg-zion-canvas p-5 text-sm text-zion-muted">
                               {contractTemplateSourceLoading || generatedContractsLoading
                                 ? "Carregando documento..."
                                 : contractTemplateSource?.available && contractTemplateSource.signedUrl
@@ -8537,10 +8550,10 @@ export default function LeadPage() {
                             </div>
                           ) : null}
 
-                          <div className="text-sm font-semibold text-gray-900">
+                          <div className="text-sm font-semibold text-zion-ink">
                             Contratos
                           </div>
-                          <div className="mt-1 text-xs text-gray-500">
+                          <div className="mt-1 text-xs text-zion-muted">
                             Contratos gerados para este lead e seus proximos passos operacionais.
                           </div>
 
@@ -8573,17 +8586,17 @@ export default function LeadPage() {
                           ) : null}
 
                           {generatedContractsLoading ? (
-                            <div className="mt-3 rounded-2xl bg-gray-50 p-4 text-sm text-gray-600 ring-1 ring-black/5">
+                            <div className="mt-3 rounded-2xl bg-zion-canvas p-4 text-sm text-zion-muted ring-1 ring-zion-border">
                               Carregando contratos...
                             </div>
                           ) : null}
 
                           {!generatedContractsLoading && generatedContracts.length === 0 ? (
-                            <div className="mt-3 rounded-2xl bg-gray-50 p-4 text-sm text-gray-600 ring-1 ring-black/5">
+                            <div className="mt-3 rounded-2xl bg-zion-canvas p-4 text-sm text-zion-muted ring-1 ring-zion-border">
                               {selectedDocumentOpportunityId ? (
                                 <>
                                   <p>Nenhum contrato canonico gerado ainda.</p>
-                                  <p className="mt-1 text-xs text-gray-500">
+                                  <p className="mt-1 text-xs text-zion-muted">
                                     O contrato manual pode ser criado somente a partir de um rascunho salvo e valido.
                                   </p>
                                   <button
@@ -8642,23 +8655,23 @@ export default function LeadPage() {
                                 return (
                                   <div
                                     key={contract.id}
-                                    className="rounded-2xl border border-gray-200 bg-gray-50 p-4"
+                                    className="rounded-2xl border border-zion-border bg-zion-canvas p-4"
                                   >
                                     <div className="flex flex-wrap items-start justify-between gap-3">
                                       <div className="min-w-0">
                                         <div className="flex flex-wrap items-center gap-2">
-                                          <span className="rounded-full bg-gray-900 px-3 py-1 text-xs font-semibold text-white">
+                                          <span className="rounded-full bg-zion-primary px-3 py-1 text-xs font-semibold text-white">
                                             {contract.contract_number || "Sem número"}
                                           </span>
-                                          <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-700 ring-1 ring-black/10">
+                                          <span className="rounded-full bg-zion-surface px-3 py-1 text-xs font-semibold text-zion-muted ring-1 ring-zion-border">
                                             {formatContractStatusLabel(contract.status)}
                                           </span>
                                         </div>
 
-                                        <div className="mt-3 text-sm font-semibold text-gray-900">
+                                        <div className="mt-3 text-sm font-semibold text-zion-ink">
                                           {contract.title || "Contrato sem titulo"}
                                         </div>
-                                        <div className="mt-2 grid gap-3 text-sm text-gray-700 md:grid-cols-2">
+                                        <div className="mt-2 grid gap-3 text-sm text-zion-muted md:grid-cols-2">
                                           <InfoCard
                                             label="Valor total"
                                             value={formatCurrencyBRL((Number(contract.total_cents || 0) || 0) / 100)}
@@ -8702,7 +8715,7 @@ export default function LeadPage() {
                                             type="button"
                                             onClick={() => openContractTextEditor(contract.id)}
                                             disabled={isActionLoading}
-                                            className="rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-gray-900 shadow-sm ring-1 ring-black/10 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
+                                            className="rounded-xl bg-zion-surface px-3.5 py-2 text-xs font-semibold text-zion-ink shadow-sm ring-1 ring-zion-border hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-60"
                                           >
                                             Editar
                                           </button>
@@ -8713,7 +8726,7 @@ export default function LeadPage() {
                                             type="button"
                                             onClick={() => void generateContractPdf(contract.id)}
                                             disabled={isActionLoading}
-                                            className="rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-gray-900 shadow-sm ring-1 ring-black/10 hover:bg-gray-100 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
+                                            className="rounded-xl bg-zion-surface px-3.5 py-2 text-xs font-semibold text-zion-ink shadow-sm ring-1 ring-zion-border hover:bg-zion-selected disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
                                           >
                                             {isActionLoading &&
                                             contractActionLoadingType === "generate_pdf"
@@ -8761,7 +8774,7 @@ export default function LeadPage() {
                                             type="button"
                                             onClick={() => void openFullTextContractCorrection(contract)}
                                             disabled={isActionLoading || contractTextCorrectionLoading}
-                                            className="rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-gray-900 shadow-sm ring-1 ring-black/10 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-60"
+                                            className="rounded-xl bg-zion-surface px-3.5 py-2 text-xs font-semibold text-zion-ink shadow-sm ring-1 ring-zion-border hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-60"
                                           >
                                             {contractTextCorrectionLoading ? "Carregando..." : "Corrigir"}
                                           </button>
@@ -8825,7 +8838,7 @@ export default function LeadPage() {
                                             )
                                           }
                                           disabled={!hasCurrentVersion || isOpening}
-                                          className="rounded-xl bg-black px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 disabled:opacity-100"
+                                          className="rounded-xl bg-zion-primary px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 disabled:opacity-100"
                                         >
                                           {isOpening ? "Abrindo..." : "Abrir"}
                                         </button>
@@ -8859,19 +8872,19 @@ export default function LeadPage() {
                               return (
                             <div
                               key={appointment.id}
-                              className="rounded-2xl border border-gray-200 bg-gray-50 p-4"
+                              className="rounded-2xl border border-zion-border bg-zion-canvas p-4"
                             >
                               <div className="flex flex-wrap items-start justify-between gap-3">
                                 <div>
-                                  <div className="text-sm font-semibold text-gray-900">
+                                  <div className="text-sm font-semibold text-zion-ink">
                                     {formatAppointmentTypeLabel(appointment.appointment_type)}
                                   </div>
-                                  <div className="mt-1 text-xs text-gray-600">
+                                  <div className="mt-1 text-xs text-zion-muted">
                                     {formatAppointmentStatusLabel(appointment.status)}
                                   </div>
                                 </div>
 
-                                <div className="flex flex-wrap items-center justify-end gap-2 text-xs text-gray-500">
+                                <div className="flex flex-wrap items-center justify-end gap-2 text-xs text-zion-muted">
                                   <span>
                                     {formatDateTime(appointment.scheduled_start || appointment.scheduled_end)}
                                   </span>
@@ -8884,7 +8897,7 @@ export default function LeadPage() {
                                         ? "Abrir rota no Google Maps"
                                         : "Cadastre o endereco da loja e o endereco do cliente para abrir a rota"
                                     }
-                                    className="rounded-lg bg-black px-3 py-1.5 text-[11px] font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 disabled:opacity-100"
+                                    className="rounded-lg bg-zion-primary px-3 py-1.5 text-[11px] font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 disabled:opacity-100"
                                   >
                                     Rota
                                   </button>
@@ -8916,8 +8929,8 @@ export default function LeadPage() {
 
           {isPaymentModalOpen ? (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-0 sm:px-3 sm:py-3 lg:px-6 lg:py-5">
-              <div className="flex h-dvh max-h-dvh w-full min-w-0 max-w-5xl flex-col overflow-hidden rounded-none bg-white shadow-2xl ring-1 ring-black/10 sm:h-auto sm:max-h-[92vh] sm:rounded-3xl">
-                <div className="flex min-w-0 items-start justify-between gap-2 border-b border-gray-100 bg-gray-950 px-3 py-3 text-white sm:gap-4 sm:px-5 sm:py-4">
+              <div className="flex h-dvh max-h-dvh w-full min-w-0 max-w-5xl flex-col overflow-hidden rounded-none bg-zion-surface shadow-2xl ring-1 ring-zion-border sm:h-auto sm:max-h-[92vh] sm:rounded-3xl">
+                <div className="flex min-w-0 items-start justify-between gap-2 border-b border-zion-border bg-zion-primary px-3 py-3 text-white sm:gap-4 sm:px-5 sm:py-4">
                   <div>
                     <div className="text-[11px] font-semibold uppercase tracking-[0.25em] text-white/50">
                       Oportunidade comercial
@@ -8940,18 +8953,18 @@ export default function LeadPage() {
 
                 <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-3 sm:max-h-[80vh] sm:p-5 lg:p-7">
                   <div className="grid gap-5">
-                    <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
+                    <div className="rounded-2xl border border-zion-border bg-zion-canvas p-4">
                       {paymentLoading ? (
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-zion-muted">
                           Carregando pagamento...
                         </p>
                       ) : paymentState ? (
                         <div className="grid gap-3 sm:grid-cols-2">
                           <div>
-                            <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-500">
+                            <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zion-muted">
                               Valor confirmado
                             </div>
-                            <div className="mt-1 text-lg font-bold text-gray-950">
+                            <div className="mt-1 text-lg font-bold text-zion-ink">
                               {formatCurrencyBRL(
                                 paymentState.confirmedAmountCents / 100,
                               )}
@@ -8959,10 +8972,10 @@ export default function LeadPage() {
                           </div>
 
                           <div>
-                            <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gray-500">
+                            <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zion-muted">
                               Estado
                             </div>
-                            <div className="mt-1 text-sm font-semibold text-gray-950">
+                            <div className="mt-1 text-sm font-semibold text-zion-ink">
                               {paymentState.obligationSatisfied
                                 ? "Quitado pela loja"
                                 : paymentState.progressState === "in_progress"
@@ -8974,19 +8987,19 @@ export default function LeadPage() {
                           </div>
                         </div>
                       ) : (
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-zion-muted">
                           Estado do pagamento indisponivel.
                         </p>
                       )}
                     </div>
 
-                    <div className="grid gap-4 rounded-2xl border border-gray-200 p-4">
+                    <div className="grid gap-4 rounded-2xl border border-zion-border p-4">
                       <div>
-                        <label className="text-xs font-semibold text-gray-700">
+                        <label className="text-xs font-semibold text-zion-muted">
                           Valor confirmado
                         </label>
                         <div className="mt-1 flex items-center gap-2">
-                          <span className="text-sm font-semibold text-gray-500">
+                          <span className="text-sm font-semibold text-zion-muted">
                             R$
                           </span>
                           <input
@@ -8998,13 +9011,13 @@ export default function LeadPage() {
                             }
                             disabled={paymentSubmitting}
                             placeholder="0,00"
-                            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-base sm:text-sm text-gray-950 outline-none focus:border-gray-400 disabled:bg-gray-100"
+                            className="w-full rounded-xl border border-zion-border bg-zion-surface px-3 py-2 text-base sm:text-sm text-zion-ink outline-none focus:border-zion-accent disabled:bg-gray-100"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="text-xs font-semibold text-gray-700">
+                        <label className="text-xs font-semibold text-zion-muted">
                           Forma de pagamento
                         </label>
                         <input
@@ -9015,12 +9028,12 @@ export default function LeadPage() {
                           }
                           disabled={paymentSubmitting}
                           placeholder="Ex.: pix"
-                          className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-base sm:text-sm text-gray-950 outline-none focus:border-gray-400 disabled:bg-gray-100"
+                          className="mt-1 w-full rounded-xl border border-zion-border bg-zion-surface px-3 py-2 text-base sm:text-sm text-zion-ink outline-none focus:border-zion-accent disabled:bg-gray-100"
                         />
                       </div>
 
                       <div>
-                        <label className="text-xs font-semibold text-gray-700">
+                        <label className="text-xs font-semibold text-zion-muted">
                           Observacoes
                         </label>
                         <textarea
@@ -9031,7 +9044,7 @@ export default function LeadPage() {
                           disabled={paymentSubmitting}
                           rows={3}
                           placeholder="Opcional"
-                          className="mt-1 w-full resize-none rounded-xl border border-gray-200 bg-white px-3 py-2 text-base sm:text-sm text-gray-950 outline-none focus:border-gray-400 disabled:bg-gray-100"
+                          className="mt-1 w-full resize-none rounded-xl border border-zion-border bg-zion-surface px-3 py-2 text-base sm:text-sm text-zion-ink outline-none focus:border-zion-accent disabled:bg-gray-100"
                         />
                       </div>
 
@@ -9047,7 +9060,7 @@ export default function LeadPage() {
                           paymentLoading ||
                           !selectedOpportunity
                         }
-                        className="rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-xl bg-zion-primary px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {paymentSubmitting
                           ? "Salvando..."
@@ -9056,11 +9069,11 @@ export default function LeadPage() {
                     </div>
 
                     {paymentState?.obligationSatisfied ? (
-                      <div className="rounded-2xl border border-gray-200 p-4">
-                        <div className="text-sm font-semibold text-gray-950">
+                      <div className="rounded-2xl border border-zion-border p-4">
+                        <div className="text-sm font-semibold text-zion-ink">
                           Pagamento quitado
                         </div>
-                        <p className="mt-1 text-xs leading-5 text-gray-600">
+                        <p className="mt-1 text-xs leading-5 text-zion-muted">
                           A loja confirmou que a obrigacao de pagamento foi
                           satisfeita.
                         </p>
@@ -9071,17 +9084,17 @@ export default function LeadPage() {
                             void submitSelectedOpportunityPaymentAction("reopen")
                           }
                           disabled={paymentSubmitting || paymentLoading}
-                          className="mt-3 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="mt-3 rounded-xl bg-zion-surface px-4 py-2.5 text-sm font-semibold text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           Reabrir obrigacao de pagamento
                         </button>
                       </div>
                     ) : (
-                      <div className="rounded-2xl border border-gray-200 p-4">
-                        <div className="text-sm font-semibold text-gray-950">
+                      <div className="rounded-2xl border border-zion-border p-4">
+                        <div className="text-sm font-semibold text-zion-ink">
                           Confirmacao de quitacao
                         </div>
-                        <p className="mt-1 text-xs leading-5 text-gray-600">
+                        <p className="mt-1 text-xs leading-5 text-zion-muted">
                           Use esta acao somente quando a loja tiver confirmado
                           que a obrigacao de pagamento desta oportunidade foi
                           satisfeita.
@@ -9237,14 +9250,14 @@ export default function LeadPage() {
           <div className="flex h-[calc(100dvh-15rem)] min-h-[280px] min-w-0 flex-col sm:h-[620px]">
             <div
               ref={messagesContainerRef}
-              className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-[#f2f0ea] px-3 pt-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-4 sm:pt-4 sm:pb-4 lg:px-5"
+              className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-zion-canvas px-3 pt-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-4 sm:pt-4 sm:pb-4 lg:px-5"
             >
               {!conversation ? (
-                <div className="rounded-2xl bg-white p-4 text-sm text-gray-600 ring-1 ring-black/10">
+                <div className="rounded-2xl bg-zion-surface p-4 text-sm text-zion-muted ring-1 ring-zion-border">
                   Este lead ainda nao possui conversa criada.
                 </div>
               ) : messages.length === 0 ? (
-                <div className="rounded-2xl bg-white p-4 text-sm text-gray-600 ring-1 ring-black/10">
+                <div className="rounded-2xl bg-zion-surface p-4 text-sm text-zion-muted ring-1 ring-zion-border">
                   Nenhuma mensagem encontrada para esta conversa.
                 </div>
               ) : (
@@ -9263,7 +9276,7 @@ export default function LeadPage() {
                             aria-label={"Mensagens de " + dayLabel}
                             className="flex justify-center py-1"
                           >
-                            <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-gray-600 shadow-sm ring-1 ring-black/10">
+                            <span className="rounded-full bg-zion-surface px-3 py-1 text-xs font-medium text-zion-muted shadow-sm ring-1 ring-zion-border">
                               {dayLabel}
                             </span>
                           </div>
@@ -9333,11 +9346,11 @@ export default function LeadPage() {
                                       <img
                                         src={signedMedia.signedUrl}
                                         alt={message.content || originalFileName || "Imagem"}
-                                        className="block h-auto max-h-[320px] w-full max-w-[320px] rounded-xl object-cover ring-1 ring-black/10"
+                                        className="block h-auto max-h-[320px] w-full max-w-[320px] rounded-xl object-cover ring-1 ring-zion-border"
                                       />
                                     </button>
                                   ) : (
-                                    <div className="rounded-xl bg-white/70 px-3 py-2 text-xs text-gray-700 ring-1 ring-black/10">
+                                    <div className="rounded-xl bg-zion-surface/70 px-3 py-2 text-xs text-zion-muted ring-1 ring-zion-border">
                                       {signedMediaError
                                         ? "Nao foi possivel carregar a imagem."
                                         : isLoadingSignedMedia
@@ -9395,15 +9408,15 @@ export default function LeadPage() {
                               ) : null}
 
                               {shouldRenderAttachmentCard ? (
-                                <div className="mt-2 rounded-xl bg-white/70 p-3 text-xs text-gray-900 ring-1 ring-black/10">
+                                <div className="mt-2 rounded-xl bg-zion-surface/70 p-3 text-xs text-zion-ink ring-1 ring-zion-border">
                                   <div className="font-semibold">
                                     {getStoredAttachmentLabel(attachmentKind)}
                                   </div>
-                                  <div className="mt-1 break-words text-gray-600">
+                                  <div className="mt-1 break-words text-zion-muted">
                                     {originalFileName || "Anexo salvo com seguranca"}
                                   </div>
                                   {mimeType ? (
-                                    <div className="mt-1 break-words text-[11px] text-gray-500">
+                                    <div className="mt-1 break-words text-[11px] text-zion-muted">
                                       {getFriendlyMimeTypeLabel(mimeType)}
                                     </div>
                                   ) : null}
@@ -9419,7 +9432,7 @@ export default function LeadPage() {
                                           )
                                         }
                                         disabled={isLoadingSignedMedia}
-                                        className="rounded-lg border border-black/10 bg-white px-3 py-1.5 text-xs font-semibold text-gray-900 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                        className="rounded-lg border border-zion-border bg-zion-surface px-3 py-1.5 text-xs font-semibold text-zion-ink transition hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-60"
                                       >
                                         {isLoadingSignedMedia ? "Abrindo..." : "Abrir arquivo"}
                                       </button>
@@ -9435,13 +9448,13 @@ export default function LeadPage() {
                               ) : null}
 
                               {shouldRenderInlinePrivateAudio ? (
-                                <div className="mt-3 rounded-xl bg-white/70 p-3 text-xs text-gray-900 ring-1 ring-black/10">
+                                <div className="mt-3 rounded-xl bg-zion-surface/70 p-3 text-xs text-zion-ink ring-1 ring-zion-border">
                                   <div className="font-semibold">Audio</div>
-                                  <div className="mt-1 break-words text-gray-600">
+                                  <div className="mt-1 break-words text-zion-muted">
                                     {originalFileName || "Audio salvo com seguranca"}
                                   </div>
                                   {mimeType ? (
-                                    <div className="mt-1 break-words text-[11px] text-gray-500">
+                                    <div className="mt-1 break-words text-[11px] text-zion-muted">
                                       {mimeType}
                                     </div>
                                   ) : null}
@@ -9455,7 +9468,7 @@ export default function LeadPage() {
                                         className="h-10 w-full max-w-[320px]"
                                       />
                                     ) : (
-                                      <div className="rounded-xl bg-white px-3 py-2 text-[11px] text-gray-600 ring-1 ring-black/10">
+                                      <div className="rounded-xl bg-zion-surface px-3 py-2 text-[11px] text-zion-muted ring-1 ring-zion-border">
                                         {signedMediaError
                                           ? "Nao foi possivel carregar o audio."
                                           : isLoadingSignedMedia
@@ -9475,7 +9488,7 @@ export default function LeadPage() {
                                         )
                                       }
                                       disabled={isLoadingSignedMedia}
-                                      className="rounded-lg border border-black/10 bg-white px-3 py-1.5 text-xs font-semibold text-gray-900 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                      className="rounded-lg border border-zion-border bg-zion-surface px-3 py-1.5 text-xs font-semibold text-zion-ink transition hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                       {isLoadingSignedMedia ? "Abrindo..." : "Abrir audio"}
                                     </button>
@@ -9489,7 +9502,7 @@ export default function LeadPage() {
                                           )
                                         }
                                         disabled={isLoadingSignedMedia}
-                                        className="rounded-lg border border-black/10 bg-white px-3 py-1.5 text-xs font-semibold text-gray-900 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                        className="rounded-lg border border-zion-border bg-zion-surface px-3 py-1.5 text-xs font-semibold text-zion-ink transition hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-60"
                                       >
                                         {isLoadingSignedMedia ? "Carregando..." : "Tentar novamente"}
                                       </button>
@@ -9505,13 +9518,13 @@ export default function LeadPage() {
                               ) : null}
 
                               {shouldRenderInlinePrivateVideo ? (
-                                <div className="mt-3 rounded-xl bg-white/70 p-3 text-xs text-gray-900 ring-1 ring-black/10">
+                                <div className="mt-3 rounded-xl bg-zion-surface/70 p-3 text-xs text-zion-ink ring-1 ring-zion-border">
                                   <div className="font-semibold">Video</div>
-                                  <div className="mt-1 break-words text-gray-600">
+                                  <div className="mt-1 break-words text-zion-muted">
                                     {originalFileName || "Video salvo com seguranca"}
                                   </div>
                                   {mimeType ? (
-                                    <div className="mt-1 break-words text-[11px] text-gray-500">
+                                    <div className="mt-1 break-words text-[11px] text-zion-muted">
                                       {mimeType}
                                     </div>
                                   ) : null}
@@ -9522,10 +9535,10 @@ export default function LeadPage() {
                                         controls
                                         preload="metadata"
                                         src={signedMedia.signedUrl}
-                                        className="block h-auto max-h-[240px] w-full max-w-[320px] rounded-xl ring-1 ring-black/10"
+                                        className="block h-auto max-h-[240px] w-full max-w-[320px] rounded-xl ring-1 ring-zion-border"
                                       />
                                     ) : (
-                                      <div className="rounded-xl bg-white px-3 py-2 text-[11px] text-gray-600 ring-1 ring-black/10">
+                                      <div className="rounded-xl bg-zion-surface px-3 py-2 text-[11px] text-zion-muted ring-1 ring-zion-border">
                                         {signedMediaError
                                           ? "Nao foi possivel carregar o video."
                                           : isLoadingSignedMedia
@@ -9545,7 +9558,7 @@ export default function LeadPage() {
                                         )
                                       }
                                       disabled={isLoadingSignedMedia}
-                                      className="rounded-lg border border-black/10 bg-white px-3 py-1.5 text-xs font-semibold text-gray-900 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                      className="rounded-lg border border-zion-border bg-zion-surface px-3 py-1.5 text-xs font-semibold text-zion-ink transition hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                       {isLoadingSignedMedia ? "Abrindo..." : "Abrir video"}
                                     </button>
@@ -9559,7 +9572,7 @@ export default function LeadPage() {
                                           )
                                         }
                                         disabled={isLoadingSignedMedia}
-                                        className="rounded-lg border border-black/10 bg-white px-3 py-1.5 text-xs font-semibold text-gray-900 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                        className="rounded-lg border border-zion-border bg-zion-surface px-3 py-1.5 text-xs font-semibold text-zion-ink transition hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-60"
                                       >
                                         {isLoadingSignedMedia ? "Carregando..." : "Tentar novamente"}
                                       </button>
@@ -9581,10 +9594,10 @@ export default function LeadPage() {
                                       src={catalogPreviewUrl}
                                       alt={message.content || "Foto de catalogo"}
                                       onError={() => handleCatalogPreviewError(message.id)}
-                                      className="block h-auto max-h-[220px] w-full max-w-[320px] rounded-xl object-cover ring-1 ring-black/10"
+                                      className="block h-auto max-h-[220px] w-full max-w-[320px] rounded-xl object-cover ring-1 ring-zion-border"
                                     />
                                   ) : (
-                                    <div className="rounded-xl bg-black/5 px-3 py-2 text-xs text-gray-700 ring-1 ring-black/10">
+                                    <div className="rounded-xl bg-black/5 px-3 py-2 text-xs text-zion-muted ring-1 ring-zion-border">
                                       {signedMediaError || (isLoadingSignedMedia ? "Carregando foto..." : "Preparando foto...")}
                                     </div>
                                   )}
@@ -9641,26 +9654,26 @@ export default function LeadPage() {
 
             {commitmentModalOpen ? (
               <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 p-3 sm:items-center">
-                <div className="w-full max-w-lg rounded-2xl bg-white p-4 shadow-xl ring-1 ring-black/10">
+                <div className="w-full max-w-lg rounded-2xl bg-zion-surface p-4 shadow-xl ring-1 ring-zion-border">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="text-base font-bold text-gray-900">
+                      <h3 className="text-base font-bold text-zion-ink">
                         {commitmentEditingId ? "Alterar compromisso de resposta" : "Registrar compromisso de resposta"}
                       </h3>
-                      <p className="mt-1 text-xs leading-5 text-gray-500">
+                      <p className="mt-1 text-xs leading-5 text-zion-muted">
                         Registro manual. O sistema não interpreta mensagens nem libera a IA.
                       </p>
                     </div>
-                    <button type="button" onClick={closeHumanResponseCommitmentModal} className="rounded-lg px-2 py-1 text-sm text-gray-500 hover:bg-gray-100">Fechar</button>
+                    <button type="button" onClick={closeHumanResponseCommitmentModal} className="rounded-lg px-2 py-1 text-sm text-zion-muted hover:bg-zion-selected">Fechar</button>
                   </div>
 
                   {!commitmentEditingId ? (
-                    <label className="mt-4 block text-xs font-semibold text-gray-700">
+                    <label className="mt-4 block text-xs font-semibold text-zion-muted">
                       Mensagem humana de origem
                       <select
                         value={commitmentSourceMessageId}
                         onChange={(event) => setCommitmentSourceMessageId(event.target.value)}
-                        className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-normal text-gray-900"
+                        className="mt-1 w-full rounded-xl border border-zion-border bg-zion-surface px-3 py-2 text-sm font-normal text-zion-ink"
                       >
                         <option value="">Selecione uma mensagem enviada pelo painel</option>
                         {messages
@@ -9674,17 +9687,17 @@ export default function LeadPage() {
                     </label>
                   ) : null}
 
-                  <label className="mt-3 block text-xs font-semibold text-gray-700">
+                  <label className="mt-3 block text-xs font-semibold text-zion-muted">
                     Responder até
-                    <input type="datetime-local" value={commitmentDueAt} onChange={(event) => setCommitmentDueAt(event.target.value)} className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal text-gray-900" />
+                    <input type="datetime-local" value={commitmentDueAt} onChange={(event) => setCommitmentDueAt(event.target.value)} className="mt-1 w-full rounded-xl border border-zion-border px-3 py-2 text-sm font-normal text-zion-ink" />
                   </label>
-                  <label className="mt-3 flex items-start gap-2 text-xs leading-5 text-gray-600">
+                  <label className="mt-3 flex items-start gap-2 text-xs leading-5 text-zion-muted">
                     <input type="checkbox" checked={commitmentConfirmation} onChange={(event) => setCommitmentConfirmation(event.target.checked)} className="mt-1" />
                     Confirmo que este é um compromisso humano explícito de responder ao cliente neste prazo.
                   </label>
                   <div className="mt-4 flex justify-end gap-2">
-                    <button type="button" onClick={closeHumanResponseCommitmentModal} className="rounded-xl px-3 py-2 text-sm font-semibold text-gray-700 ring-1 ring-gray-200">Cancelar</button>
-                    <button type="button" onClick={() => void saveHumanResponseCommitment()} disabled={commitmentWorking || !commitmentDueAt || !commitmentConfirmation || (!commitmentEditingId && !commitmentSourceMessageId)} className="rounded-xl bg-gray-900 px-3 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                    <button type="button" onClick={closeHumanResponseCommitmentModal} className="rounded-xl px-3 py-2 text-sm font-semibold text-zion-muted ring-1 ring-zion-border">Cancelar</button>
+                    <button type="button" onClick={() => void saveHumanResponseCommitment()} disabled={commitmentWorking || !commitmentDueAt || !commitmentConfirmation || (!commitmentEditingId && !commitmentSourceMessageId)} className="rounded-xl bg-zion-primary px-3 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
                       {commitmentWorking ? "Salvando..." : commitmentEditingId ? "Salvar alteração" : "Registrar compromisso"}
                     </button>
                   </div>
@@ -9694,7 +9707,7 @@ export default function LeadPage() {
 
             <div className={humanResponseCommitments.some((commitment) => commitment.status === "active") ? "mb-3 flex flex-wrap items-center gap-2" : "hidden"}>
               {humanResponseCommitments.filter((commitment) => commitment.status === "active").map((commitment) => (
-                <span key={commitment.id} className="inline-flex items-center gap-1 rounded-xl bg-gray-50 px-2 py-1 text-xs text-gray-700 ring-1 ring-gray-200">
+                <span key={commitment.id} className="inline-flex items-center gap-1 rounded-xl bg-zion-canvas px-2 py-1 text-xs text-zion-muted ring-1 ring-zion-border">
                   Até {new Date(commitment.due_at).toLocaleString("pt-BR")}
                   <button type="button" onClick={() => openHumanResponseCommitmentModal(commitment)} className="font-semibold underline">Alterar</button>
                   <button type="button" onClick={() => void cancelHumanResponseCommitment(commitment)} className="font-semibold underline">Cancelar</button>
@@ -9702,7 +9715,7 @@ export default function LeadPage() {
               ))}
             </div>
 
-            <div className="sticky bottom-0 z-20 min-w-0 shrink-0 border-t border-gray-100 bg-white px-2 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:relative sm:bottom-auto sm:z-auto sm:px-4 sm:py-3 lg:px-5">
+            <div className="sticky bottom-0 z-20 min-w-0 shrink-0 border-t border-zion-border bg-zion-surface px-2 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:relative sm:bottom-auto sm:z-auto sm:px-4 sm:py-3 lg:px-5">
               <input
                 ref={documentInputRef}
                 type="file"
@@ -9725,7 +9738,7 @@ export default function LeadPage() {
                 className="hidden"
               />
               {manualPendingAttachment ? (
-                <div className="mb-3 rounded-2xl bg-gray-50 p-3 ring-1 ring-black/5">
+                <div className="mb-3 rounded-2xl bg-zion-canvas p-3 ring-1 ring-zion-border">
                   <div className="flex flex-wrap items-center gap-3">
                     {manualPendingAttachment.kind === "media" &&
                     manualPendingAttachment.previewUrl &&
@@ -9733,7 +9746,7 @@ export default function LeadPage() {
                       <img
                         src={manualPendingAttachment.previewUrl}
                         alt={manualPendingAttachment.fileName}
-                        className="h-16 w-16 rounded-xl object-cover ring-1 ring-black/10"
+                        className="h-16 w-16 rounded-xl object-cover ring-1 ring-zion-border"
                       />
                     ) : manualPendingAttachment.kind === "media" &&
                       manualPendingAttachment.previewUrl &&
@@ -9744,10 +9757,10 @@ export default function LeadPage() {
                         playsInline
                         preload="metadata"
                         aria-label={`Preview de ${manualPendingAttachment.fileName}`}
-                        className="h-16 w-16 rounded-xl object-cover ring-1 ring-black/10"
+                        className="h-16 w-16 rounded-xl object-cover ring-1 ring-zion-border"
                       />
                     ) : (
-                      <div className="flex h-16 w-16 flex-col items-center justify-center rounded-xl bg-white text-[10px] font-bold uppercase text-gray-500 ring-1 ring-black/10">
+                      <div className="flex h-16 w-16 flex-col items-center justify-center rounded-xl bg-zion-surface text-[10px] font-bold uppercase text-zion-muted ring-1 ring-zion-border">
                         <span>
                           {manualPendingAttachment.kind === "audio"
                             ? "ÁUDIO"
@@ -9762,10 +9775,10 @@ export default function LeadPage() {
                     )}
 
                     <div className="min-w-0 flex-1">
-                      <div className="break-words text-sm font-semibold text-gray-900">
+                      <div className="break-words text-sm font-semibold text-zion-ink">
                         {manualPendingAttachment.fileName}
                       </div>
-                      <div className="mt-1 break-words text-xs text-gray-500">
+                      <div className="mt-1 break-words text-xs text-zion-muted">
                         {manualPendingAttachment.kind === "audio"
                           ? "Áudio"
                           : manualPendingAttachment.kind === "document"
@@ -9785,7 +9798,7 @@ export default function LeadPage() {
                       type="button"
                       onClick={cancelPendingManualAttachment}
                       disabled={working || uploadingManualAttachment}
-                      className="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-lg bg-zion-surface px-3 py-2 text-xs font-semibold text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Cancelar
                     </button>
@@ -9806,20 +9819,20 @@ export default function LeadPage() {
               />
 
               {selectedCatalogProduct && catalogSelectionCurrent ? (
-                <div className="mb-3 flex flex-col gap-3 rounded-2xl bg-gray-50 p-3 ring-1 ring-black/5">
+                <div className="mb-3 flex flex-col gap-3 rounded-2xl bg-zion-canvas p-3 ring-1 ring-zion-border">
                   <div className="flex items-center gap-3">
                   {selectedCatalogProduct.previewUrl ? (
                     <img
                       src={selectedCatalogProduct.previewUrl}
                       alt={selectedCatalogProduct.name}
-                      className="h-16 w-16 rounded-xl object-cover ring-1 ring-black/10"
+                      className="h-16 w-16 rounded-xl object-cover ring-1 ring-zion-border"
                     />
                   ) : null}
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-semibold text-gray-900">
+                    <div className="truncate text-sm font-semibold text-zion-ink">
                       {selectedCatalogProduct.name}
                     </div>
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-zion-muted">
                       {selectedCatalogProduct.sourceKind === "pool" ? "Piscina" : "Produto do catálogo"}
                     </div>
                   </div>
@@ -9827,7 +9840,7 @@ export default function LeadPage() {
                     type="button"
                     onClick={clearSelectedCatalogProduct}
                     disabled={working}
-                    className="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-100 disabled:opacity-50"
+                    className="rounded-lg bg-zion-surface px-3 py-2 text-xs font-semibold text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected disabled:opacity-50"
                   >
                     Remover produto
                   </button>
@@ -9847,11 +9860,11 @@ export default function LeadPage() {
                     }
                     maxLength={CATALOG_COMMERCIAL_CAPTION_LIMIT}
                     rows={8}
-                    className="w-full min-w-0 resize-y rounded-xl border border-gray-200 bg-white p-3 text-sm leading-6 text-gray-900 outline-none focus:border-gray-600 disabled:opacity-50"
+                    className="w-full min-w-0 resize-y rounded-xl border border-zion-border bg-zion-surface p-3 text-sm leading-6 text-zion-ink outline-none focus:border-zion-accent disabled:opacity-50"
                   />
 
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-zion-muted">
                       {selectedCatalogProduct.caption.length}/
                       {CATALOG_COMMERCIAL_CAPTION_LIMIT} caracteres
                     </span>
@@ -9860,7 +9873,7 @@ export default function LeadPage() {
                       type="button"
                       onClick={() => void sendMessage(true)}
                       disabled={!canSendMessage}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-gray-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-zion-primary px-4 py-3 text-sm font-semibold text-white transition hover:bg-zion-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {working ? (
                         "Enviando..."
@@ -9885,7 +9898,7 @@ export default function LeadPage() {
                   type="button"
                   onClick={() => setAttachmentMenuOpen((current) => !current)}
                   disabled={!conversation || working || uploadingManualAttachment}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-gray-900 ring-1 ring-black/10 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zion-surface text-zion-primary ring-1 ring-zion-border transition hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-50"
                   aria-label="Anexar arquivo"
                   title="Anexar arquivo"
                 >
@@ -9896,7 +9909,7 @@ export default function LeadPage() {
                   type="button"
                   onClick={() => openHumanResponseCommitmentModal()}
                   disabled={!conversation || working || commitmentWorking}
-                  className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-gray-900 ring-1 ring-black/10 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zion-surface text-zion-primary ring-1 ring-zion-border transition hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-50"
                   aria-label="Registrar compromisso de resposta"
                   title="Registrar compromisso de resposta"
                 >
@@ -9912,14 +9925,14 @@ export default function LeadPage() {
                 </button>
 
                 {attachmentMenuOpen ? (
-                  <div className="absolute bottom-full left-0 z-20 mb-2 flex w-56 max-w-[calc(100vw-2rem)] flex-col gap-1 rounded-2xl border border-gray-200 bg-white p-2 shadow-lg ring-1 ring-black/5">
+                  <div className="absolute bottom-full left-0 z-20 mb-2 flex w-56 max-w-[calc(100vw-2rem)] flex-col gap-1 rounded-2xl border border-zion-border bg-zion-surface p-2 shadow-lg ring-1 ring-zion-border">
                     <button
                       type="button"
                       onClick={() => {
                         setAttachmentMenuOpen(false);
                         mediaInputRef.current?.click();
                       }}
-                      className="rounded-xl px-3 py-2 text-left text-sm font-semibold text-gray-800 hover:bg-gray-50"
+                      className="rounded-xl px-3 py-2 text-left text-sm font-semibold text-zion-ink hover:bg-zion-selected"
                     >
                       Foto/Vídeo
                     </button>
@@ -9929,7 +9942,7 @@ export default function LeadPage() {
                         setAttachmentMenuOpen(false);
                         documentInputRef.current?.click();
                       }}
-                      className="rounded-xl px-3 py-2 text-left text-sm font-semibold text-gray-800 hover:bg-gray-50"
+                      className="rounded-xl px-3 py-2 text-left text-sm font-semibold text-zion-ink hover:bg-zion-selected"
                     >
                       Documento
                     </button>
@@ -9939,14 +9952,14 @@ export default function LeadPage() {
                         setAttachmentMenuOpen(false);
                         audioInputRef.current?.click();
                       }}
-                      className="rounded-xl px-3 py-2 text-left text-sm font-semibold text-gray-800 hover:bg-gray-50"
+                      className="rounded-xl px-3 py-2 text-left text-sm font-semibold text-zion-ink hover:bg-zion-selected"
                     >
                       Áudio
                     </button>
                     <button
                       type="button"
                       onClick={openCatalogPicker}
-                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold text-gray-800 hover:bg-gray-50"
+                      className="flex items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold text-zion-ink hover:bg-zion-selected"
                     >
                       <CatalogComposerIcon />
                       Produto do catálogo
@@ -9959,7 +9972,7 @@ export default function LeadPage() {
                   onChange={(e) => handleComposerTextChange(e.target.value)}
                   onKeyDown={handleInputKeyDown}
                   disabled={working || simulatingCustomer || uploadingManualAttachment || !conversation}
-                  className="h-11 w-0 min-w-0 flex-1 rounded-full border border-gray-200 bg-gray-50 px-3 text-base outline-none focus:border-black disabled:cursor-not-allowed disabled:bg-gray-100 sm:px-4 sm:text-sm"
+                  className="h-11 w-0 min-w-0 flex-1 rounded-full border border-zion-border bg-zion-canvas px-3 text-base outline-none focus:border-zion-accent disabled:cursor-not-allowed disabled:bg-gray-100 sm:px-4 sm:text-sm"
                   placeholder={
                     conversation
                       ? "Mensagem"
@@ -10006,16 +10019,16 @@ export default function LeadPage() {
             </div>
           </div>
         </div>
-        <div className="mt-4 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+        <div className="mt-4 rounded-3xl bg-zion-surface p-4 shadow-sm ring-1 ring-zion-border">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                 Area de testes
               </div>
-              <h2 className="mt-1 text-base font-bold text-gray-900">
+              <h2 className="mt-1 text-base font-bold text-zion-ink">
                 Simular mensagem do cliente
               </h2>
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-zion-muted">
                 Bloco temporario para testes do Pilar 10. No produto final, esta area deve sair da tela da loja.
               </p>
             </div>
@@ -10052,7 +10065,7 @@ export default function LeadPage() {
                 uploadingCustomerAttachment ||
                 simulatedRecordingAudio
               }
-              className="h-11 rounded-xl border border-gray-200 bg-gray-50 px-4 text-base sm:text-sm outline-none focus:border-black disabled:cursor-not-allowed disabled:bg-gray-100"
+              className="h-11 rounded-xl border border-zion-border bg-zion-canvas px-4 text-base sm:text-sm outline-none focus:border-zion-accent disabled:cursor-not-allowed disabled:bg-gray-100"
               placeholder="Digite como se fosse o cliente"
             />
 
@@ -10065,7 +10078,7 @@ export default function LeadPage() {
                 uploadingCustomerAttachment ||
                 simulatedRecordingAudio
               }
-              className="h-11 rounded-xl border border-gray-200 bg-gray-50 px-3 text-base sm:text-sm outline-none focus:border-black disabled:cursor-not-allowed disabled:bg-gray-100"
+              className="h-11 rounded-xl border border-zion-border bg-zion-canvas px-3 text-base sm:text-sm outline-none focus:border-zion-accent disabled:cursor-not-allowed disabled:bg-gray-100"
             >
               <option value="customer_location_photo">Foto do local</option>
               <option value="customer_product_or_pool_photo">Foto de produto/piscina</option>
@@ -10076,25 +10089,25 @@ export default function LeadPage() {
           </div>
 
           {simulatedPendingAttachment ? (
-            <div className="mt-3 rounded-2xl bg-gray-50 p-3 ring-1 ring-black/5">
+            <div className="mt-3 rounded-2xl bg-zion-canvas p-3 ring-1 ring-zion-border">
               <div className="flex flex-wrap items-center gap-3">
                 {simulatedPendingAttachment.previewUrl ? (
                   <img
                     src={simulatedPendingAttachment.previewUrl}
                     alt={simulatedPendingAttachment.fileName}
-                    className="h-14 w-14 rounded-xl object-cover ring-1 ring-black/10"
+                    className="h-14 w-14 rounded-xl object-cover ring-1 ring-zion-border"
                   />
                 ) : (
-                  <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-white text-xs font-bold text-gray-500 ring-1 ring-black/10">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-zion-surface text-xs font-bold text-zion-muted ring-1 ring-zion-border">
                     ANEXO
                   </div>
                 )}
 
                 <div className="min-w-0 flex-1">
-                  <div className="break-words text-sm font-semibold text-gray-900">
+                  <div className="break-words text-sm font-semibold text-zion-ink">
                     {simulatedPendingAttachment.fileName}
                   </div>
-                  <div className="mt-1 break-words text-xs text-gray-500">
+                  <div className="mt-1 break-words text-xs text-zion-muted">
                     {formatFileSize(simulatedPendingAttachment.size)}
                     {simulatedPendingAttachment.mimeType
                       ? ` • ${simulatedPendingAttachment.mimeType}`
@@ -10106,7 +10119,7 @@ export default function LeadPage() {
                   type="button"
                   onClick={cancelPendingCustomerAttachment}
                   disabled={simulatingCustomer || uploadingCustomerAttachment}
-                  className="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg bg-zion-surface px-3 py-2 text-xs font-semibold text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Cancelar
                 </button>
@@ -10153,7 +10166,7 @@ export default function LeadPage() {
               type="button"
               onClick={() => customerAttachmentInputRef.current?.click()}
               disabled={!canSimulateCustomerAttachment}
-              className="rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-gray-900 shadow-sm ring-1 ring-black/10 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-zion-surface px-3.5 py-2 text-xs font-semibold text-zion-ink shadow-sm ring-1 ring-zion-border hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-50"
             >
               Anexar como cliente
             </button>
@@ -10162,7 +10175,7 @@ export default function LeadPage() {
               type="button"
               onClick={() => void submitSimulatedCustomerComposer()}
               disabled={!canSimulateCustomerMessage}
-              className="rounded-xl bg-black px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-zion-primary px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {simulatingCustomer || uploadingCustomerAttachment ? "Enviando..." : "Simular cliente"}
             </button>
@@ -10171,33 +10184,33 @@ export default function LeadPage() {
 
         {editingFactKey && editingFactConfig ? (
           <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4">
-            <div className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl ring-1 ring-black/10">
+            <div className="w-full max-w-lg rounded-2xl bg-zion-surface p-5 shadow-2xl ring-1 ring-zion-border">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-bold text-gray-950">Editar informação comercial</h2>
-                  <p className="mt-1 text-xs leading-5 text-gray-500">
+                  <h2 className="text-base font-bold text-zion-ink">Editar informação comercial</h2>
+                  <p className="mt-1 text-xs leading-5 text-zion-muted">
                     O registro será confirmado pelo responsável e ficará no histórico da oportunidade.
                   </p>
                 </div>
-                <button type="button" onClick={closeEditingFact} disabled={editingFactWorking} className="rounded-lg px-2 py-1 text-sm text-gray-500 hover:bg-gray-100 disabled:opacity-50">Fechar</button>
+                <button type="button" onClick={closeEditingFact} disabled={editingFactWorking} className="rounded-lg px-2 py-1 text-sm text-zion-muted hover:bg-zion-selected disabled:opacity-50">Fechar</button>
               </div>
 
               {editingFactKey === "interested_product_reference" ? (
                 <div className="mt-4">
-                  <button type="button" onClick={() => setCatalogPickerOpen((current) => !current)} disabled={editingFactWorking} className="rounded-xl bg-gray-900 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">
+                  <button type="button" onClick={() => setCatalogPickerOpen((current) => !current)} disabled={editingFactWorking} className="rounded-xl bg-zion-primary px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">
                     Selecionar produto do catálogo
                   </button>
                 </div>
               ) : null}
 
-              <label className="mt-4 block text-xs font-semibold text-gray-700">
+              <label className="mt-4 block text-xs font-semibold text-zion-muted">
                 {editingFactConfig.label}
                 {editingFactConfig.kind === "boolean" ? (
                   <select
                     value={typeof editingFactValue === "boolean" ? String(editingFactValue) : ""}
                     onChange={(event) => setEditingFactValue(event.target.value === "true" ? true : event.target.value === "false" ? false : "")}
                     disabled={editingFactWorking}
-                    className="mt-2 h-11 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 text-sm font-normal outline-none focus:border-black"
+                    className="mt-2 h-11 w-full rounded-xl border border-zion-border bg-zion-canvas px-3 text-sm font-normal outline-none focus:border-zion-accent"
                   >
                     <option value="">Selecione</option>
                     <option value="true">Sim</option>
@@ -10213,15 +10226,15 @@ export default function LeadPage() {
                     readOnly={editingFactKey === "interested_product_reference"}
                     placeholder={editingFactKey === "interested_product_reference" ? "Selecione no catálogo" : undefined}
                     disabled={editingFactWorking}
-                    className="mt-2 h-11 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 text-sm font-normal outline-none focus:border-black"
+                    className="mt-2 h-11 w-full rounded-xl border border-zion-border bg-zion-canvas px-3 text-sm font-normal outline-none focus:border-zion-accent"
                   />
                 )}
               </label>
 
               {editingFactError ? <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">{editingFactError}</div> : null}
               <div className="mt-5 flex justify-end gap-2">
-                <button type="button" onClick={closeEditingFact} disabled={editingFactWorking} className="rounded-xl px-3 py-2 text-xs font-semibold text-gray-700 ring-1 ring-black/10 disabled:opacity-50">Cancelar</button>
-                <button type="button" onClick={() => void saveEditingFact()} disabled={editingFactWorking} className="rounded-xl bg-black px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{editingFactWorking ? "Salvando..." : "Salvar informação"}</button>
+                <button type="button" onClick={closeEditingFact} disabled={editingFactWorking} className="rounded-xl px-3 py-2 text-xs font-semibold text-zion-muted ring-1 ring-zion-border disabled:opacity-50">Cancelar</button>
+                <button type="button" onClick={() => void saveEditingFact()} disabled={editingFactWorking} className="rounded-xl bg-zion-primary px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{editingFactWorking ? "Salvando..." : "Salvar informação"}</button>
               </div>
             </div>
           </div>

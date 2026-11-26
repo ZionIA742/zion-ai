@@ -166,7 +166,7 @@ type CatalogScreenProps = Omit<PickerProps, "open"> & {
 
 function CatalogScreen(props: CatalogScreenProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [, setLogoUrl] = useState<string | null>(null);
 
   const { organizationId, storeId } = props.scope;
 
@@ -986,42 +986,24 @@ function CatalogScreen(props: CatalogScreenProps) {
         event.preventDefault();
         props.onClose();
       }}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-white p-0 text-gray-950 backdrop:bg-white"
+      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-zion-canvas p-0 text-zion-ink backdrop:bg-zion-canvas"
     >
       <div className="flex h-full min-h-0 flex-col">
-        <header className="shrink-0 border-b border-gray-200 bg-white">
+        <header className="shrink-0 border-b border-zion-border bg-zion-surface">
           <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-5 sm:px-8">
-            <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-              {logoUrl ? (
-                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-white sm:h-16 sm:w-16">
-                  <img
-                    src={logoUrl}
-                    alt={`Logo de ${props.scope.name}`}
-                    onError={() => setLogoUrl(null)}
-                    className="h-full w-full object-contain"
-                  />
-                </div>
-              ) : null}
-
-              <div className="min-w-0">
-                <h1
-                  id="catalog-fullscreen-title"
-                  className="break-words text-xl font-bold sm:text-2xl"
-                >
-                  {props.scope.name}
-                </h1>
-
-                <p className="mt-1 text-sm text-gray-500">
-                  Catálogo de produtos
-                </p>
-              </div>
-            </div>
+            <h1
+              id="catalog-fullscreen-title"
+              className="min-w-0 break-words text-xl font-bold tracking-tight text-zion-brand sm:text-3xl"
+            >
+              Catálogo de produtos
+            </h1>
 
             <button
               type="button"
               onClick={props.onClose}
-              className="shrink-0 rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold hover:bg-gray-50"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-zion-primary px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-zion-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zion-accent"
             >
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="m12 19-7-7 7-7 M5 12h14" /></svg>
               Voltar ao CRM
             </button>
           </div>
@@ -1032,27 +1014,27 @@ function CatalogScreen(props: CatalogScreenProps) {
             {authorityBlocked ? (
               <section
                 role="alert"
-                className="rounded-xl border border-gray-200 p-6"
+                className="rounded-xl border border-zion-border p-6"
               >
                 <h2 className="font-semibold">
                   {"Acesso ao cat\u00e1logo indispon\u00edvel"}
                 </h2>
 
-                <p className="mt-2 text-sm text-gray-600">
+                <p className="mt-2 text-sm text-zion-muted">
                   {"Volte ao CRM e abra novamente o cat\u00e1logo para validar seu acesso."}
                 </p>
               </section>
             ) : (
               <>
 
-            <div className="mb-5 flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 focus-within:border-gray-500">
+            <div className="mb-6 flex items-center gap-3 rounded-2xl border border-zion-border bg-zion-surface px-5 py-4 shadow-sm transition focus-within:border-zion-accent focus-within:ring-2 focus-within:ring-zion-accent/10">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.8"
                 strokeLinecap="round"
-                className="h-5 w-5 shrink-0 text-gray-500"
+                className="h-5 w-5 shrink-0 text-zion-accent"
                 aria-hidden="true"
               >
                 <circle cx="11" cy="11" r="7" />
@@ -1068,14 +1050,14 @@ function CatalogScreen(props: CatalogScreenProps) {
                 onChange={(event) =>
                   resetCatalogList(null, event.target.value)
                 }
-                className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-gray-400 sm:text-base"
+                className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-zion-muted sm:text-base"
               />
 
               {searchText ? (
                 <button
                   type="button"
                   onClick={() => resetCatalogList(null, "")}
-                  className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-gray-500 hover:bg-gray-100"
+                  className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-zion-muted hover:bg-zion-selected"
                 >
                   Limpar
                 </button>
@@ -1084,7 +1066,7 @@ function CatalogScreen(props: CatalogScreenProps) {
 
             <nav
               aria-label="Categorias do catalogo"
-              className="grid grid-cols-4 gap-2 sm:gap-4"
+              className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4"
             >
               {CATEGORIES.map((entry) => (
                 <button
@@ -1094,16 +1076,30 @@ function CatalogScreen(props: CatalogScreenProps) {
                   onClick={() => {
                     resetCatalogList(entry.id, "");
                   }}
-                  className={`flex min-h-24 min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border p-2 text-center transition sm:min-h-32 sm:p-4 ${
+                  className={`group relative isolate flex min-h-40 min-w-0 flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border p-3 text-center shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zion-accent sm:min-h-52 sm:p-5 ${
                     category === entry.id
-                      ? "border-gray-950 bg-gray-950 text-white"
-                      : "border-gray-200 bg-white text-gray-800 hover:bg-gray-50"
+                      ? "border-zion-accent bg-zion-selected text-zion-primary ring-1 ring-zion-accent"
+                      : "border-zion-border bg-zion-surface text-zion-ink hover:border-zion-accent hover:shadow-md"
                   }`}
                 >
-                  <CategoryIcon category={entry.id} />
-                  <span className="break-words text-[11px] font-semibold sm:text-sm">
+                  <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 -z-10 h-32 w-32 rounded-full border border-zion-accent/10 bg-zion-accent/5" />
+                  <div aria-hidden="true" className="pointer-events-none absolute -right-4 -top-4 -z-10 h-20 w-20 rounded-full border border-zion-accent/10" />
+                  <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-zion-selected text-zion-accent sm:h-20 sm:w-20 [&>svg]:h-9 [&>svg]:w-9">
+                    <CategoryIcon category={entry.id} />
+                  </span>
+                  <span className="break-words text-sm font-bold sm:text-base">
                     {entry.label}
                   </span>
+                  <span className="min-h-8 text-xs leading-4 text-zion-muted">
+                    {entry.id === "piscinas"
+                      ? "Modelos e tamanhos"
+                      : entry.id === "quimicos"
+                        ? "Tratamento da água"
+                        : entry.id === "acessorios"
+                          ? "Equipamentos e acessórios"
+                          : "Demais produtos"}
+                  </span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="absolute bottom-3 right-3 h-4 w-4 text-zion-accent"><path d="m9 18 6-6-6-6" /></svg>
                 </button>
               ))}
             </nav>
@@ -1113,7 +1109,7 @@ function CatalogScreen(props: CatalogScreenProps) {
                 <button
                   type="button"
                   onClick={returnToList}
-                  className="mb-5 rounded-lg px-3 py-2 text-sm font-semibold hover:bg-gray-100"
+                  className="mb-5 rounded-lg px-3 py-2 text-sm font-semibold hover:bg-zion-selected"
                 >
                   Voltar aos produtos
                 </button>
@@ -1123,7 +1119,7 @@ function CatalogScreen(props: CatalogScreenProps) {
                 </h2>
 
                 {detailLoading ? (
-                  <p role="status" className="mt-5 text-sm text-gray-500">
+                  <p role="status" className="mt-5 text-sm text-zion-muted">
                     Carregando detalhes e fotografias...
                   </p>
                 ) : null}
@@ -1156,7 +1152,7 @@ function CatalogScreen(props: CatalogScreenProps) {
                           {detail.photos.map((photo, index) => (
                             <div
                               key={photo.id ?? `legacy-${index}`}
-                              className="overflow-hidden rounded-2xl border border-gray-200 bg-gray-50"
+                              className="overflow-hidden rounded-2xl border border-zion-border bg-zion-canvas"
                             >
                               <img
                                 src={photo.previewUrl}
@@ -1170,25 +1166,25 @@ function CatalogScreen(props: CatalogScreenProps) {
                         <button
                           type="button"
                           onClick={reloadDetail}
-                          className="mt-3 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold"
+                          className="mt-3 rounded-lg border border-zion-border px-3 py-2 text-xs font-semibold"
                         >
                           Atualizar fotografias
                         </button>
                       </>
                     ) : (
-                      <p className="rounded-xl border border-dashed border-gray-200 p-5 text-sm text-gray-500">
+                      <p className="rounded-xl border border-dashed border-zion-border p-5 text-sm text-zion-muted">
                         Sem foto cadastrada
                       </p>
                     )}
 
-                    <section className="mt-6 rounded-2xl border border-gray-200 p-4 sm:p-6">
+                    <section className="mt-6 rounded-2xl border border-zion-border bg-zion-surface p-4 shadow-sm sm:p-6">
                       <h3 className="mb-4 text-base font-bold">
                         Informações do produto
                       </h3>
 
                       <dl className="grid gap-4 sm:grid-cols-2">
                         <div>
-                          <dt className="text-xs text-gray-500">
+                          <dt className="text-xs text-zion-muted">
                             Categoria
                           </dt>
 
@@ -1199,7 +1195,7 @@ function CatalogScreen(props: CatalogScreenProps) {
 
                         {detail.sku ? (
                           <div>
-                            <dt className="text-xs text-gray-500">
+                            <dt className="text-xs text-zion-muted">
                               SKU
                             </dt>
 
@@ -1210,7 +1206,7 @@ function CatalogScreen(props: CatalogScreenProps) {
                         ) : null}
 
                         <div>
-                          <dt className="text-xs text-gray-500">
+                          <dt className="text-xs text-zion-muted">
                             Preço cadastrado
                           </dt>
 
@@ -1223,7 +1219,7 @@ function CatalogScreen(props: CatalogScreenProps) {
                         detail.stockStatus &&
                         ["available", "zero"].includes(detail.stockStatus) ? (
                           <div>
-                            <dt className="text-xs text-gray-500">
+                            <dt className="text-xs text-zion-muted">
                               Estoque
                             </dt>
 
@@ -1241,7 +1237,7 @@ function CatalogScreen(props: CatalogScreenProps) {
                           )
                           .map(([key, value]) => (
                             <div key={key}>
-                              <dt className="text-xs text-gray-500">
+                              <dt className="text-xs text-zion-muted">
                                 {CHARACTERISTIC_LABELS[key] || key}
                               </dt>
 
@@ -1253,12 +1249,12 @@ function CatalogScreen(props: CatalogScreenProps) {
                       </dl>
 
                       {detail.description ? (
-                        <div className="mt-5 border-t border-gray-100 pt-4">
+                        <div className="mt-5 border-t border-zion-border pt-4">
                           <h4 className="text-sm font-semibold">
                             Descrição
                           </h4>
 
-                          <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-gray-700">
+                          <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-zion-muted">
                             {detail.description}
                           </p>
                         </div>
@@ -1269,13 +1265,13 @@ function CatalogScreen(props: CatalogScreenProps) {
                       type="button"
                       disabled={false}
                       onClick={() => confirmProduct(detail)}
-                      className="mt-6 w-full rounded-xl bg-gray-950 px-5 py-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                      className="mt-6 w-full rounded-xl bg-zion-primary px-5 py-4 text-sm font-semibold text-white shadow-sm transition hover:bg-zion-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       Adicionar produto
                     </button>
 
                     {detail.photos.length === 0 ? (
-                      <p className="mt-2 text-center text-xs text-gray-500">
+                      <p className="mt-2 text-center text-xs text-zion-muted">
                         Este produto será enviado sem fotografia.
                       </p>
                     ) : null}
@@ -1289,7 +1285,7 @@ function CatalogScreen(props: CatalogScreenProps) {
                 </h2>
 
                 {loading ? (
-                  <p role="status" className="mt-3 text-sm text-gray-500">
+                  <p role="status" className="mt-3 text-sm text-zion-muted">
                     Pesquisando produtos...
                   </p>
                 ) : null}
@@ -1320,19 +1316,19 @@ function CatalogScreen(props: CatalogScreenProps) {
                   </div>
                 ) : null}
 
-                <div className="mt-4 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200">
+                <div className="mt-4 divide-y divide-zion-border overflow-hidden rounded-2xl border border-zion-border bg-zion-surface shadow-sm">
                   {visibleProducts.map((product) => (
                     <button
                       key={`${product.sourceKind}:${product.sourceId}`}
                       type="button"
                       onClick={() => openProduct(product)}
-                      className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-gray-50"
+                      className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-zion-selected"
                     >
                       <span className="break-words text-sm font-medium">
                         {product.name}
                       </span>
 
-                      <span aria-hidden="true" className="text-gray-400">
+                      <span aria-hidden="true" className="text-zion-muted">
                         &rsaquo;
                       </span>
                     </button>
@@ -1342,7 +1338,7 @@ function CatalogScreen(props: CatalogScreenProps) {
                 {!loading &&
                 !error &&
                 visibleProducts.length === 0 ? (
-                  <p className="mt-4 text-sm text-gray-500">
+                  <p className="mt-4 text-sm text-zion-muted">
                     {hasMore
                       ? "Carregue mais produtos."
                       : searchText.trim()
@@ -1359,19 +1355,32 @@ function CatalogScreen(props: CatalogScreenProps) {
                       setLoading(true);
                       setPage((value) => value + 1);
                     }}
-                    className="mt-5 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold disabled:opacity-40"
+                    className="mt-5 w-full rounded-xl border border-zion-border px-4 py-3 text-sm font-semibold disabled:opacity-40"
                   >
                     Carregar mais produtos
                   </button>
                 ) : null}
               </section>
             ) : (
-              <section className="mt-10 rounded-2xl border border-dashed border-gray-200 p-8 text-center">
-                <h2 className="font-semibold">
+              <section className="relative mt-8 overflow-hidden rounded-3xl border border-dashed border-zion-border bg-zion-surface px-5 py-10 text-center sm:py-12">
+                <div className="mx-auto mb-5 flex w-fit items-center justify-center" aria-hidden="true">
+                  <svg viewBox="0 0 160 120" fill="none" className="h-28 w-36">
+                    <ellipse cx="80" cy="107" rx="49" ry="7" fill="#DCE9FB" />
+                    <circle cx="80" cy="57" r="48" fill="#F4F6FA" />
+                    <path d="M44 58L80 40L116 58V88L80 106L44 88Z" fill="#DCE9FB" stroke="#073B66" strokeWidth="2" strokeLinejoin="round" />
+                    <path d="M44 58L80 75L116 58M80 75V106" stroke="#073B66" strokeWidth="2" strokeLinejoin="round" />
+                    <path d="M44 58L28 38L64 21L80 40L116 23L132 42L116 58L80 75Z" fill="#FFFFFF" stroke="#0563E8" strokeWidth="2" strokeLinejoin="round" />
+                    <path d="M80 40L80 75" stroke="#0563E8" strokeWidth="2" />
+                    <path d="M80 8V15M45 13L50 20M116 11L111 18" stroke="#0563E8" strokeWidth="2.5" strokeLinecap="round" />
+                    <circle cx="24" cy="74" r="3" fill="#0563E8" opacity=".4" />
+                    <circle cx="139" cy="67" r="3" fill="#0563E8" opacity=".4" />
+                  </svg>
+                </div>
+                <h2 className="text-xl font-bold text-zion-brand">
                   Selecione uma categoria
                 </h2>
 
-                <p className="mt-2 text-sm text-gray-500">
+                <p className="mt-2 text-sm text-zion-muted">
                   Ou pesquise diretamente pelo produto desejado.
                 </p>
               </section>

@@ -84,8 +84,8 @@ export default function QuoteEditorModal({
 }: QuoteEditorModalProps) {
   return (
   <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-0 sm:px-3 sm:py-3 lg:px-6 lg:py-5">
-    <div className="flex h-dvh max-h-dvh w-full min-w-0 max-w-6xl flex-col overflow-hidden rounded-none bg-white shadow-2xl ring-1 ring-black/10 sm:h-auto sm:max-h-[92vh] sm:rounded-3xl">
-      <div className="flex min-w-0 items-start justify-between gap-2 border-b border-gray-100 bg-gray-950 px-3 py-3 text-white sm:gap-4 sm:px-5 sm:py-4">
+    <div className="flex h-dvh max-h-dvh w-full min-w-0 max-w-6xl flex-col overflow-hidden rounded-none bg-zion-surface shadow-2xl ring-1 ring-zion-border sm:h-auto sm:max-h-[92vh] sm:rounded-3xl">
+      <div className="flex min-w-0 items-start justify-between gap-2 border-b border-zion-border bg-zion-primary px-3 py-3 text-white sm:gap-4 sm:px-5 sm:py-4">
         <div>
           <div className="text-[11px] font-semibold uppercase tracking-[0.25em] text-white/50">
             {isEditingQuote ? "Edicao de orcamento" : "Orçamento manual"}
@@ -109,12 +109,12 @@ export default function QuoteEditorModal({
         <div className="grid gap-4">
           <div>
             {!isEditingQuote ? creationLinkSection : null}
-            <p className="text-sm leading-6 text-gray-700">
+            <p className="text-sm leading-6 text-zion-muted">
               {isEditingQuote
                 ? (humanQuoteEditView ? "Revise os dados atuais e salve as alterações." : "Revise os dados atuais do orcamento antes de gerar uma nova versao.")
                 : "Crie um orçamento com ou sem vínculo com o cliente."}
             </p>
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-zion-muted">
               {isEditingQuote
                 ? editingQuoteNumber
                   ? `Edicao carregada de ${editingQuoteNumber}.`
@@ -125,60 +125,60 @@ export default function QuoteEditorModal({
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="md:col-span-2">
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <label className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                 Título do orçamento
               </label>
               <input
                 value={quoteTitle}
                 onChange={(event) => setQuoteTitle(event.target.value)}
-                className="mt-1 w-full min-w-0 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900 outline-none transition focus:border-black sm:text-sm"
+                className="mt-1 w-full min-w-0 rounded-2xl border border-zion-border bg-zion-canvas px-4 py-3 text-base text-zion-ink outline-none transition focus:border-zion-accent sm:text-sm"
                 placeholder="Ex.: Orçamento piscina premium"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <label className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                 Garantia
               </label>
               <input
                 value={quoteWarrantyTerms}
                 onChange={(event) => setQuoteWarrantyTerms(event.target.value)}
-                className="mt-1 w-full min-w-0 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900 outline-none transition focus:border-black sm:text-sm"
+                className="mt-1 w-full min-w-0 rounded-2xl border border-zion-border bg-zion-canvas px-4 py-3 text-base text-zion-ink outline-none transition focus:border-zion-accent sm:text-sm"
                 placeholder="Ex.: 12 meses"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <label className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                 Validade em dias
               </label>
               <input
                 value={quoteValidityDays}
                 onChange={(event) => setQuoteValidityDays(event.target.value)}
-                className="mt-1 w-full min-w-0 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900 outline-none transition focus:border-black sm:text-sm"
+                className="mt-1 w-full min-w-0 rounded-2xl border border-zion-border bg-zion-canvas px-4 py-3 text-base text-zion-ink outline-none transition focus:border-zion-accent sm:text-sm"
                 placeholder="Ex.: 7"
                 inputMode="numeric"
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <label className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                 Observações para o cliente
               </label>
               <textarea
                 value={quoteCustomerNotes}
                 onChange={(event) => setQuoteCustomerNotes(event.target.value)}
-                className="mt-1 min-h-[96px] w-full min-w-0 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900 outline-none transition focus:border-black sm:text-sm"
+                className="mt-1 min-h-[96px] w-full min-w-0 rounded-2xl border border-zion-border bg-zion-canvas px-4 py-3 text-base text-zion-ink outline-none transition focus:border-zion-accent sm:text-sm"
                 placeholder="Ex.: Condições comerciais, escopo, observações gerais..."
               />
             </div>
           </div>
 
-          <div className="rounded-3xl bg-gray-50 p-4 ring-1 ring-black/5">
+          <div className="rounded-3xl bg-zion-canvas p-4 ring-1 ring-zion-border">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-sm font-bold text-gray-900">Itens do orçamento</div>
-                <div className="text-xs text-gray-500">
+                <div className="text-sm font-bold text-zion-ink">Itens do orçamento</div>
+                <div className="text-xs text-zion-muted">
                   Adicione produtos ou serviços manualmente.
                 </div>
               </div>
@@ -196,17 +196,17 @@ export default function QuoteEditorModal({
                 return (
                   <div
                     key={item.id}
-                    className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/10"
+                    className="rounded-2xl bg-zion-surface p-4 shadow-sm ring-1 ring-zion-border"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="text-sm font-semibold text-gray-900">
+                      <div className="text-sm font-semibold text-zion-ink">
                         Item {index + 1}
                       </div>
 
                       <button
                         type="button"
                         onClick={() => removeQuoteItem(item.id)}
-                        className="rounded-xl bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-200"
+                        className="rounded-xl bg-zion-canvas px-3 py-2 text-xs font-semibold text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected"
                       >
                         Remover
                       </button>
@@ -214,7 +214,7 @@ export default function QuoteEditorModal({
 
                     <div className="mt-4 grid gap-4 md:grid-cols-2">
                       <div>
-                        <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        <label className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                           Tipo do item
                         </label>
                         <select
@@ -232,7 +232,7 @@ export default function QuoteEditorModal({
 
                             updateQuoteItem(item.id, "itemType", nextItemType);
                           }}
-                          className="mt-1 w-full min-w-0 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900 outline-none transition focus:border-black sm:text-sm"
+                          className="mt-1 w-full min-w-0 rounded-2xl border border-zion-border bg-zion-canvas px-4 py-3 text-base text-zion-ink outline-none transition focus:border-zion-accent sm:text-sm"
                         >
                           <option value="pool_installation">
                             {getQuoteItemTypeLabel("pool_installation")}
@@ -264,7 +264,7 @@ export default function QuoteEditorModal({
                       ) : null}
 
                       <div>
-                        <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        <label className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                           Quantidade
                         </label>
                         <input
@@ -272,14 +272,14 @@ export default function QuoteEditorModal({
                           onChange={(event) =>
                             updateQuoteItem(item.id, "quantity", event.target.value)
                           }
-                          className="mt-1 w-full min-w-0 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900 outline-none transition focus:border-black sm:text-sm"
+                          className="mt-1 w-full min-w-0 rounded-2xl border border-zion-border bg-zion-canvas px-4 py-3 text-base text-zion-ink outline-none transition focus:border-zion-accent sm:text-sm"
                           placeholder="1"
                           inputMode="decimal"
                         />
                       </div>
 
                       <div className="md:col-span-2">
-                        <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        <label className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                           Nome
                         </label>
                         <input
@@ -287,13 +287,13 @@ export default function QuoteEditorModal({
                           onChange={(event) =>
                             updateQuoteItem(item.id, "name", event.target.value)
                           }
-                          className="mt-1 w-full min-w-0 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900 outline-none transition focus:border-black sm:text-sm"
+                          className="mt-1 w-full min-w-0 rounded-2xl border border-zion-border bg-zion-canvas px-4 py-3 text-base text-zion-ink outline-none transition focus:border-zion-accent sm:text-sm"
                           placeholder="Ex.: Piscina Premium"
                         />
                       </div>
 
                       <div className="md:col-span-2">
-                        <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        <label className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                           Descrição
                         </label>
                         <textarea
@@ -301,13 +301,13 @@ export default function QuoteEditorModal({
                           onChange={(event) =>
                             updateQuoteItem(item.id, "description", event.target.value)
                           }
-                          className="mt-1 min-h-[88px] w-full min-w-0 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900 outline-none transition focus:border-black sm:text-sm"
+                          className="mt-1 min-h-[88px] w-full min-w-0 rounded-2xl border border-zion-border bg-zion-canvas px-4 py-3 text-base text-zion-ink outline-none transition focus:border-zion-accent sm:text-sm"
                           placeholder="Detalhes do item ou serviço"
                         />
                       </div>
 
                       <div>
-                        <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        <label className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                           Preço unitário (R$)
                         </label>
                         <input
@@ -315,14 +315,14 @@ export default function QuoteEditorModal({
                           onChange={(event) =>
                             updateQuoteItem(item.id, "unitPriceReais", event.target.value)
                           }
-                          className="mt-1 w-full min-w-0 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900 outline-none transition focus:border-black sm:text-sm"
+                          className="mt-1 w-full min-w-0 rounded-2xl border border-zion-border bg-zion-canvas px-4 py-3 text-base text-zion-ink outline-none transition focus:border-zion-accent sm:text-sm"
                           placeholder="0,00"
                           inputMode="decimal"
                         />
                       </div>
 
                       <div>
-                        <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        <label className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                           Desconto (R$)
                         </label>
                         <input
@@ -330,7 +330,7 @@ export default function QuoteEditorModal({
                           onChange={(event) =>
                             updateQuoteItem(item.id, "discountReais", event.target.value)
                           }
-                          className="mt-1 w-full min-w-0 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-base text-gray-900 outline-none transition focus:border-black sm:text-sm"
+                          className="mt-1 w-full min-w-0 rounded-2xl border border-zion-border bg-zion-canvas px-4 py-3 text-base text-zion-ink outline-none transition focus:border-zion-accent sm:text-sm"
                           placeholder="0,00"
                           inputMode="decimal"
                         />
@@ -338,25 +338,25 @@ export default function QuoteEditorModal({
                     </div>
 
                     <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                      <div className="rounded-2xl bg-gray-50 px-4 py-3 ring-1 ring-black/5">
-                        <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+                      <div className="rounded-2xl bg-zion-canvas px-4 py-3 ring-1 ring-zion-border">
+                        <div className="text-[11px] font-semibold uppercase tracking-wide text-zion-muted">
                           Subtotal
                         </div>
-                        <div className="mt-1 text-sm font-bold text-gray-900">
+                        <div className="mt-1 text-sm font-bold text-zion-ink">
                           {formatCurrencyBRL(itemSubtotal)}
                         </div>
                       </div>
 
-                      <div className="rounded-2xl bg-gray-50 px-4 py-3 ring-1 ring-black/5">
-                        <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+                      <div className="rounded-2xl bg-zion-canvas px-4 py-3 ring-1 ring-zion-border">
+                        <div className="text-[11px] font-semibold uppercase tracking-wide text-zion-muted">
                           Desconto
                         </div>
-                        <div className="mt-1 text-sm font-bold text-gray-900">
+                        <div className="mt-1 text-sm font-bold text-zion-ink">
                           {formatCurrencyBRL(discount)}
                         </div>
                       </div>
 
-                      <div className="rounded-2xl bg-gray-950 px-4 py-3 text-white ring-1 ring-black/5">
+                      <div className="rounded-2xl bg-zion-primary px-4 py-3 text-white ring-1 ring-zion-border">
                         <div className="text-[11px] font-semibold uppercase tracking-wide text-white/60">
                           Total do item
                         </div>
@@ -373,7 +373,7 @@ export default function QuoteEditorModal({
                 <button
                   type="button"
                   onClick={addQuoteItem}
-                  className="rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-gray-900 shadow-sm ring-1 ring-black/10 hover:bg-gray-50"
+                  className="rounded-xl bg-zion-surface px-3.5 py-2 text-xs font-semibold text-zion-ink shadow-sm ring-1 ring-zion-border hover:bg-zion-selected"
                 >
                   Adicionar item
                 </button>
@@ -381,7 +381,7 @@ export default function QuoteEditorModal({
             </div>
           </div>
 
-          <div className="rounded-3xl bg-gray-950 p-4 text-white ring-1 ring-black/5">
+          <div className="rounded-3xl bg-zion-primary p-4 text-white ring-1 ring-zion-border">
             {quoteFormError ? (
               <div className="mb-4 rounded-2xl bg-red-500/15 px-4 py-3 text-sm text-red-100 ring-1 ring-red-300/20">
                 {quoteFormError}
@@ -449,7 +449,7 @@ export default function QuoteEditorModal({
                   isGeneratingManualQuote ||
                   (isEditingQuote ? !canGenerateQuotePdf : !canGenerateQuotePdf)
                 }
-                className="min-h-11 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-white/15 disabled:cursor-not-allowed disabled:text-gray-400"
+                className="min-h-11 rounded-xl bg-zion-surface px-4 py-2 text-sm font-semibold text-zion-ink ring-1 ring-white/15 disabled:cursor-not-allowed disabled:text-gray-400"
               >
                 {isEditingQuote
                   ? isGeneratingManualQuote

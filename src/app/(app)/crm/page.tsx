@@ -632,28 +632,28 @@ export default function CrmPage() {
         key={card.commercialOpportunityId}
         type="button"
         onClick={() => setSelectedCardId(card.commercialOpportunityId)}
-        className="group relative w-full min-w-0 overflow-hidden rounded-2xl bg-white text-left shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20"
+        className="group relative w-full min-w-0 overflow-hidden rounded-2xl bg-zion-surface text-left shadow-sm ring-1 ring-zion-border transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zion-accent"
       >
         <div className={cx("absolute inset-x-0 top-0 h-1", ui.bar)} />
 
         <div className="p-4">
           <div className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:justify-between sm:gap-3">
             <div className="min-w-0">
-              <div className="break-words text-[15px] font-semibold leading-5 text-gray-950 sm:truncate">
+              <div className="break-words text-[15px] font-semibold leading-5 text-zion-ink sm:truncate">
                 {cardTitle(card)}
               </div>
-              <div className="mt-1 truncate text-[13px] text-gray-500">
+              <div className="mt-1 truncate text-[13px] text-zion-muted">
                 {cardPhone(card) || "Sem telefone"}
               </div>
             </div>
 
-            <span className="shrink-0 rounded-full bg-gray-50 px-2.5 py-1 text-[11px] font-medium text-gray-500 ring-1 ring-black/5">
+            <span className="shrink-0 rounded-full bg-zion-canvas px-2.5 py-1 text-[11px] font-medium text-zion-muted ring-1 ring-zion-border">
               {formatCardDate(card)}
             </span>
           </div>
 
           {showStage ? (
-            <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-gray-50 px-2.5 py-1 text-[11px] font-semibold text-gray-700 ring-1 ring-black/5">
+            <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-zion-canvas px-2.5 py-1 text-[11px] font-semibold text-zion-muted ring-1 ring-zion-border">
               <span className={cx("h-1.5 w-1.5 rounded-full", ui.dot)} />
               <span className="truncate">{stage ? stage.title : "Ação necessária"}</span>
             </div>
@@ -685,11 +685,11 @@ export default function CrmPage() {
             ) : null}
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-black/5 pt-3 text-xs">
-            <span className="text-gray-400">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zion-border pt-3 text-xs">
+            <span className="text-zion-muted">
               {card.isFollowUpActive ? "Acompanhamento ativo" : "Oportunidade"}
             </span>
-            <span className="font-semibold text-gray-700 transition group-hover:translate-x-0.5">
+            <span className="font-semibold text-zion-muted transition group-hover:translate-x-0.5">
               Ver detalhes →
             </span>
           </div>
@@ -699,14 +699,14 @@ export default function CrmPage() {
   }
 
   return (
-    <div className="min-h-[calc(100dvh-4rem)] min-w-0 overflow-x-hidden bg-gray-100 md:min-h-[calc(100vh-151px)]">
+    <div className="min-h-[calc(100dvh-4rem)] min-w-0 overflow-x-hidden bg-zion-canvas md:min-h-[calc(100vh-151px)]">
       <div className="min-h-[calc(100dvh-4rem)] md:min-h-[calc(100vh-151px)]">
-        <div className="border-b border-black/5 bg-white">
+        <div className="border-b border-zion-border bg-zion-surface">
           <div className="w-full min-w-0 px-3 py-4 sm:px-5 sm:py-5">
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <h1 className="text-xl font-bold text-gray-950">Oportunidades de venda</h1>
+                  <h1 className="text-xl font-bold text-zion-ink">Oportunidades de venda</h1>
                 </div>
 
                 <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto sm:shrink-0">
@@ -715,16 +715,16 @@ export default function CrmPage() {
                     onClick={() => void fetchPageData()}
                     title="Recarregar CRM"
                     aria-label="Recarregar CRM"
-                    className="grid h-10 w-10 place-items-center rounded-xl bg-white text-base font-semibold text-gray-700 ring-1 ring-black/10 transition hover:bg-gray-50"
+                    className="grid h-10 w-10 place-items-center rounded-xl bg-zion-surface text-base font-semibold text-zion-accent ring-1 ring-zion-border transition hover:bg-zion-selected"
                   >
-                    ↻
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M20 4v6h-6 M20 10a8 8 0 1 0 0 5" /></svg>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setQuoteEditorScope(crmScopeKey)}
                     disabled={!canOpenGeneralQuoteEditor || isCreateModalOpen}
-                    className="rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-xl bg-zion-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     + Orçamento
                   </button>
@@ -733,7 +733,7 @@ export default function CrmPage() {
                     type="button"
                     onClick={openManualLeadModal}
                     disabled={!canOpenManualLeadModal}
-                    className="rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-xl bg-zion-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     + Novo lead
                   </button>
@@ -741,20 +741,20 @@ export default function CrmPage() {
               </div>
 
               <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-                <div className="flex w-full min-w-0 flex-1 items-center gap-2 rounded-xl bg-gray-50 px-3 py-3 ring-1 ring-black/5 sm:px-4 xl:max-w-[720px]">
-                  <span className="shrink-0 text-sm text-gray-400">⌕</span>
+                <div className="flex w-full min-w-0 flex-1 items-center gap-2 rounded-xl bg-zion-canvas px-3 py-3 ring-1 ring-zion-border sm:px-4 xl:max-w-[720px]">
+                  <span className="shrink-0 text-sm text-zion-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg></span>
                   <input
                     id="crm-search"
                     value={searchText}
                     onChange={(event) => setSearchText(event.target.value)}
                     placeholder="Buscar oportunidade por nome, telefone ou identificadores"
-                    className="min-w-0 flex-1 bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-400 sm:text-sm"
+                    className="min-w-0 flex-1 bg-transparent text-base text-zion-ink outline-none placeholder:text-zion-muted sm:text-sm"
                   />
                   {searchText.trim() ? (
                     <button
                       type="button"
                       onClick={() => setSearchText("")}
-                      className="shrink-0 rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-600 ring-1 ring-black/10 hover:bg-gray-50"
+                      className="shrink-0 rounded-lg bg-zion-surface px-2.5 py-1.5 text-xs font-semibold text-zion-muted ring-1 ring-zion-border hover:bg-zion-selected"
                     >
                       Limpar
                     </button>
@@ -784,15 +784,15 @@ export default function CrmPage() {
                           className={cx(
                             "flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold ring-1 transition",
                             selected
-                              ? "bg-black text-white ring-black"
-                              : "bg-white text-gray-600 ring-black/10 hover:bg-gray-50",
+                              ? "bg-zion-primary text-white ring-zion-primary"
+                              : "bg-zion-surface text-zion-muted ring-zion-border hover:bg-zion-selected",
                           )}
                         >
                           <span>{option.label}</span>
                           <span
                             className={cx(
                               "rounded-full px-1.5 py-0.5 text-[10px]",
-                              selected ? "bg-white/15 text-white" : "bg-gray-100 text-gray-600",
+                              selected ? "bg-white/15 text-white" : "bg-zion-canvas text-zion-muted",
                             )}
                           >
                             {count}
@@ -816,21 +816,21 @@ export default function CrmPage() {
           ) : null}
 
           {loading ? (
-            <div className="rounded-2xl bg-white p-6 text-sm shadow-sm ring-1 ring-black/5">
+            <div className="rounded-2xl bg-zion-surface p-6 text-sm shadow-sm ring-1 ring-zion-border">
               Carregando oportunidades...
             </div>
           ) : searchText.trim() ? (
-            <div className="rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
-              <div className="border-b border-black/5 px-5 py-4">
-                <div className="text-base font-semibold text-gray-900">Resultados da busca</div>
-                <div className="mt-1 text-sm text-gray-500">
+            <div className="rounded-2xl bg-zion-surface shadow-sm ring-1 ring-zion-border">
+              <div className="border-b border-zion-border px-5 py-4">
+                <div className="text-base font-semibold text-zion-ink">Resultados da busca</div>
+                <div className="mt-1 text-sm text-zion-muted">
                   {searchResults.length} resultado(s) encontrado(s)
                 </div>
               </div>
 
-              <div className="min-w-0 bg-gray-50/70 p-3 sm:p-5">
+              <div className="min-w-0 bg-zion-canvas/70 p-3 sm:p-5">
                 {searchResults.length === 0 ? (
-                  <div className="rounded-xl bg-white p-5 text-sm text-gray-600 ring-1 ring-black/5">
+                  <div className="rounded-xl bg-zion-surface p-5 text-sm text-zion-muted ring-1 ring-zion-border">
                     Nenhuma oportunidade encontrada com essa busca.
                   </div>
                 ) : (
@@ -842,12 +842,12 @@ export default function CrmPage() {
             </div>
           ) : boardView === "active" ? (
             <div className="space-y-4">
-              <section className="rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-black/5 px-5 py-4">
+              <section className="rounded-2xl bg-zion-surface shadow-sm ring-1 ring-zion-border">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zion-border px-5 py-4">
                   <div>
-                    <div className="text-base font-semibold text-gray-900">Etapas da venda</div>
+                    <div className="text-base font-semibold text-zion-ink">Etapas da venda</div>
                   </div>
-                  <div className="text-sm font-medium text-gray-400">
+                  <div className="text-sm font-medium text-zion-muted">
                     {pipelineCards.length} oportunidade(s) ativas
                   </div>
                 </div>
@@ -869,8 +869,8 @@ export default function CrmPage() {
                         className={cx(
                           "group flex min-h-[48px] items-center gap-3 rounded-xl px-4 py-2 text-left ring-1 transition",
                           selected
-                            ? "bg-gray-950 text-white shadow-md ring-gray-950"
-                            : "bg-gray-50 text-gray-900 ring-black/5 hover:bg-white hover:shadow-sm hover:ring-black/10",
+                            ? "bg-zion-primary text-white shadow-md ring-zion-primary"
+                            : "bg-zion-canvas text-zion-ink ring-zion-border hover:bg-white hover:shadow-sm hover:ring-zion-accent",
                         )}
                       >
                         <div className="min-w-0 flex-1">
@@ -883,7 +883,7 @@ export default function CrmPage() {
                         <span
                           className={cx(
                             "shrink-0 rounded-full px-2 py-1 text-xs font-semibold",
-                            selected ? "bg-white/10 text-white" : "bg-white text-gray-600 ring-1 ring-black/5",
+                            selected ? "bg-white/10 text-white" : "bg-zion-surface text-zion-muted ring-1 ring-zion-border",
                           )}
                         >
                           {items.length}
@@ -894,8 +894,8 @@ export default function CrmPage() {
                 </div>
               </section>
 
-              <section className="rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/5 px-5 py-4">
+              <section className="rounded-2xl bg-zion-surface shadow-sm ring-1 ring-zion-border">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zion-border px-5 py-4">
                   <div className="flex min-w-0 items-center gap-3">
                     <span
                       className={cx(
@@ -904,10 +904,10 @@ export default function CrmPage() {
                       )}
                     />
                     <div className="min-w-0">
-                      <div className="truncate text-base font-semibold text-gray-950">
+                      <div className="truncate text-base font-semibold text-zion-ink">
                         {selectedPipelineStage?.title || "Etapa"}
                       </div>
-                      <div className="mt-0.5 text-sm text-gray-500">
+                      <div className="mt-0.5 text-sm text-zion-muted">
                         {selectedPipelineStageCards.length} oportunidade(s) nesta etapa
                       </div>
                     </div>
@@ -917,7 +917,7 @@ export default function CrmPage() {
                     <button
                       type="button"
                       onClick={() => setShowAllSelectedStageCards((current) => !current)}
-                      className="rounded-xl bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 ring-1 ring-black/10 transition hover:bg-gray-100"
+                      className="rounded-xl bg-zion-canvas px-3.5 py-2 text-xs font-semibold text-zion-muted ring-1 ring-zion-border transition hover:bg-zion-selected"
                     >
                       {showAllSelectedStageCards
                         ? "Mostrar menos"
@@ -926,9 +926,9 @@ export default function CrmPage() {
                   ) : null}
                 </div>
 
-                <div className="min-w-0 bg-gray-50/60 p-3 sm:p-4">
+                <div className="min-w-0 bg-zion-canvas/60 p-3 sm:p-4">
                   {selectedPipelineStageCards.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-gray-200 bg-white px-5 py-10 text-center text-sm text-gray-400">
+                    <div className="rounded-xl border border-dashed border-zion-border bg-zion-surface px-5 py-10 text-center text-sm text-zion-muted">
                       Nenhuma oportunidade nesta etapa.
                     </div>
                   ) : (
@@ -940,15 +940,15 @@ export default function CrmPage() {
               </section>
             </div>
           ) : (
-            <div className="rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
-              <div className="border-b border-black/5 px-5 py-4">
-                <div className="text-base font-semibold text-gray-900">{selectedViewMeta.title}</div>
-                <div className="mt-1 text-sm text-gray-500">{selectedViewMeta.description}</div>
+            <div className="rounded-2xl bg-zion-surface shadow-sm ring-1 ring-zion-border">
+              <div className="border-b border-zion-border px-5 py-4">
+                <div className="text-base font-semibold text-zion-ink">{selectedViewMeta.title}</div>
+                <div className="mt-1 text-sm text-zion-muted">{selectedViewMeta.description}</div>
               </div>
 
-              <div className="min-w-0 bg-gray-50/70 p-3 sm:p-5">
+              <div className="min-w-0 bg-zion-canvas/70 p-3 sm:p-5">
                 {selectedViewCards.length === 0 ? (
-                  <div className="rounded-xl bg-white p-5 text-sm text-gray-600 ring-1 ring-black/5">
+                  <div className="rounded-xl bg-zion-surface p-5 text-sm text-zion-muted ring-1 ring-zion-border">
                     Nenhuma oportunidade nesta visão.
                   </div>
                 ) : (
@@ -968,19 +968,19 @@ export default function CrmPage() {
           onClick={() => setSelectedCardId(null)}
         >
           <aside
-            className="flex h-dvh w-full min-w-0 max-w-none flex-col bg-white shadow-2xl sm:max-w-md"
+            className="flex h-dvh w-full min-w-0 max-w-none flex-col bg-zion-surface shadow-2xl sm:max-w-md"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="shrink-0 border-b border-black/10 px-3 py-3 sm:px-5 sm:py-4">
+            <div className="shrink-0 border-b border-zion-border px-3 py-3 sm:px-5 sm:py-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-400">
+                  <div className="text-xs font-semibold uppercase tracking-[0.16em] text-zion-muted">
                     Oportunidade comercial
                   </div>
-                  <h2 className="mt-1 break-words text-lg font-bold text-gray-950 sm:truncate sm:text-xl">
+                  <h2 className="mt-1 break-words text-lg font-bold text-zion-ink sm:truncate sm:text-xl">
                     {cardTitle(selectedCard)}
                   </h2>
-                  <div className="mt-1 text-sm text-gray-500">
+                  <div className="mt-1 text-sm text-zion-muted">
                     {cardPhone(selectedCard) || "Sem telefone"}
                   </div>
                 </div>
@@ -988,7 +988,7 @@ export default function CrmPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedCardId(null)}
-                  className="grid h-11 sm:h-9 w-11 sm:w-9 shrink-0 place-items-center rounded-xl bg-gray-50 text-sm font-semibold text-gray-600 ring-1 ring-black/10 hover:bg-gray-100"
+                  className="grid h-11 sm:h-9 w-11 sm:w-9 shrink-0 place-items-center rounded-xl bg-zion-canvas text-sm font-semibold text-zion-muted ring-1 ring-zion-border hover:bg-zion-selected"
                   aria-label="Fechar detalhes da oportunidade"
                 >
                   ×
@@ -996,10 +996,10 @@ export default function CrmPage() {
               </div>
             </div>
 
-            <div className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-gray-50 p-3 sm:p-5">
+            <div className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-zion-canvas p-3 sm:p-5">
               <div className="space-y-3">
-                <div className="rounded-2xl bg-white p-4 ring-1 ring-black/5">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                <div className="rounded-2xl bg-zion-surface p-4 ring-1 ring-zion-border">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                     Etapa atual
                   </div>
                   <div className="mt-2 flex items-center gap-2">
@@ -1009,17 +1009,17 @@ export default function CrmPage() {
                         getStageUi(selectedCard.canonicalStage).dot,
                       )}
                     />
-                    <span className="text-sm font-semibold text-gray-900">
+                    <span className="text-sm font-semibold text-zion-ink">
                       {selectedCard.canonicalStage?.title || "Ação necessária"}
                     </span>
                   </div>
-                  <div className="mt-2 text-xs text-gray-500">
+                  <div className="mt-2 text-xs text-zion-muted">
                     Atualizada em {formatCardDate(selectedCard)}.
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white p-4 ring-1 ring-black/5">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                <div className="rounded-2xl bg-zion-surface p-4 ring-1 ring-zion-border">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                     Situação operacional
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -1028,7 +1028,7 @@ export default function CrmPage() {
                         Follow-up ativo
                       </span>
                     ) : (
-                      <span className="rounded-full bg-gray-50 px-2.5 py-1 text-xs font-semibold text-gray-600 ring-1 ring-black/5">
+                      <span className="rounded-full bg-zion-canvas px-2.5 py-1 text-xs font-semibold text-zion-muted ring-1 ring-zion-border">
                         Sem follow-up ativo
                       </span>
                     )}
@@ -1051,33 +1051,33 @@ export default function CrmPage() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white p-4 ring-1 ring-black/5">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                <div className="rounded-2xl bg-zion-surface p-4 ring-1 ring-zion-border">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                     Vínculos
                   </div>
                   <dl className="mt-3 space-y-2 text-xs">
                     <div className="flex items-center justify-between gap-4">
-                      <dt className="text-gray-500">Conversa</dt>
-                      <dd className="font-semibold text-gray-800">
+                      <dt className="text-zion-muted">Conversa</dt>
+                      <dd className="font-semibold text-zion-ink">
                         {selectedCard.conversationId ? "Vinculada" : "Não vinculada"}
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-4">
-                      <dt className="text-gray-500">Lead</dt>
-                      <dd className="font-semibold text-gray-800">
+                      <dt className="text-zion-muted">Lead</dt>
+                      <dd className="font-semibold text-zion-ink">
                         {selectedCard.leadId ? "Vinculado" : "Não vinculado"}
                       </dd>
                     </div>
                   </dl>
                 </div>
 
-                <div className="rounded-2xl border border-dashed border-gray-200 bg-white/70 p-4 text-xs text-gray-500">
+                <div className="rounded-2xl border border-dashed border-zion-border bg-zion-surface/70 p-4 text-xs text-zion-muted">
                   {selectedCard.canonicalStage ? MOVEMENT_LOCK_MESSAGE : getAttentionReason()}
                 </div>
               </div>
             </div>
 
-            <div className="shrink-0 border-t border-black/10 bg-white p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-4">
+            <div className="shrink-0 border-t border-zion-border bg-zion-surface p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-4">
               {buildCrmLeadConversationHref({
                 leadId: selectedCard.leadId,
                 conversationId: selectedCard.conversationId,
@@ -1091,12 +1091,12 @@ export default function CrmPage() {
                       opportunityId: selectedCard.commercialOpportunityId,
                     })!
                   }
-                  className="flex w-full items-center justify-center rounded-xl bg-black px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
+                  className="flex w-full items-center justify-center rounded-xl bg-zion-primary px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
                 >
                   Abrir oportunidade
                 </Link>
               ) : (
-                <div className="rounded-xl bg-gray-100 px-4 py-3 text-center text-sm font-semibold text-gray-500 ring-1 ring-gray-200">
+                <div className="rounded-xl bg-zion-canvas px-4 py-3 text-center text-sm font-semibold text-zion-muted ring-1 ring-zion-border">
                   Oportunidade sem navegação disponível
                 </div>
               )}
@@ -1111,13 +1111,13 @@ export default function CrmPage() {
           onClick={closeManualLeadModal}
         >
           <div
-            className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-2xl bg-white shadow-2xl ring-1 ring-black/10"
+            className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-2xl bg-zion-surface shadow-2xl ring-1 ring-zion-border"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-3 border-b border-black/5 px-5 py-4">
+            <div className="flex items-start justify-between gap-3 border-b border-zion-border px-5 py-4">
               <div className="min-w-0">
-                <h2 className="text-lg font-bold text-gray-900">Novo lead</h2>
-                <p className="mt-1 text-sm text-gray-600">
+                <h2 className="text-lg font-bold text-zion-ink">Novo lead</h2>
+                <p className="mt-1 text-sm text-zion-muted">
                   Cadastre um novo lead comercial manual sem criar conversa ou mensagem fictícia.
                 </p>
               </div>
@@ -1126,7 +1126,7 @@ export default function CrmPage() {
                 type="button"
                 onClick={closeManualLeadModal}
                 disabled={isCreatingManualLead}
-                className="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-gray-700 ring-1 ring-black/10 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg bg-zion-surface px-3 py-2 text-xs font-semibold text-zion-muted ring-1 ring-zion-border hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label="Fechar modal de novo lead"
               >
                 X
@@ -1136,7 +1136,7 @@ export default function CrmPage() {
             <form onSubmit={handleCreateManualLeadSubmit} className="px-5 py-4">
               <div className="space-y-4">
                 <label className="block space-y-1">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                     Nome
                   </span>
                   <input
@@ -1146,12 +1146,12 @@ export default function CrmPage() {
                     }
                     disabled={isCreatingManualLead}
                     placeholder="Ex.: Cliente interessado em piscina"
-                    className="w-full min-w-0 rounded-xl bg-white px-3 py-2 text-base text-gray-900 ring-1 ring-black/10 outline-none transition focus:ring-2 focus:ring-black/20 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+                    className="w-full min-w-0 rounded-xl bg-zion-surface px-3 py-2 text-base text-zion-ink ring-1 ring-zion-border outline-none transition focus:ring-2 focus:ring-zion-accent disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
                   />
                 </label>
 
                 <label className="block space-y-1">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                     Telefone
                   </span>
                   <input
@@ -1165,11 +1165,11 @@ export default function CrmPage() {
                     disabled={isCreatingManualLead}
                     inputMode="numeric"
                     placeholder="Ex.: (11) 99999-9999"
-                    className="w-full min-w-0 rounded-xl bg-white px-3 py-2 text-base text-gray-900 ring-1 ring-black/10 outline-none transition focus:ring-2 focus:ring-black/20 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+                    className="w-full min-w-0 rounded-xl bg-zion-surface px-3 py-2 text-base text-zion-ink ring-1 ring-zion-border outline-none transition focus:ring-2 focus:ring-zion-accent disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
                   />
                 </label>
 
-                <div className="rounded-xl bg-gray-50 px-3 py-3 text-xs text-gray-600 ring-1 ring-black/5">
+                <div className="rounded-xl bg-zion-canvas px-3 py-3 text-xs text-zion-muted ring-1 ring-zion-border">
                   Preencha pelo menos nome ou telefone. O telefone informado aqui não
                   define identidade WhatsApp.
                 </div>
@@ -1186,7 +1186,7 @@ export default function CrmPage() {
                   type="button"
                   onClick={closeManualLeadModal}
                   disabled={isCreatingManualLead}
-                  className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 ring-1 ring-black/10 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg bg-zion-surface px-4 py-2 text-sm font-semibold text-zion-muted ring-1 ring-zion-border hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Cancelar
                 </button>
@@ -1194,7 +1194,7 @@ export default function CrmPage() {
                 <button
                   type="submit"
                   disabled={isCreatingManualLead}
-                  className="rounded-lg bg-black px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg bg-zion-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isCreatingManualLead ? "Criando lead..." : "Criar lead"}
                 </button>

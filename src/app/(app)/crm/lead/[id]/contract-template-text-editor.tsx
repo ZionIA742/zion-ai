@@ -352,7 +352,7 @@ export function ContractTemplateTextEditor({
   }
 
   if (loading) {
-    return <div className="p-5 text-sm text-gray-600">Carregando o texto e o rascunho do contrato...</div>;
+    return <div className="p-5 text-sm text-zion-muted">Carregando o texto e o rascunho do contrato...</div>;
   }
   if (!ready) {
     return (

@@ -212,13 +212,13 @@ export default function QuoteCatalogPrefillPicker({
       <button
         type="button"
         onClick={() => void togglePicker()}
-        className="min-h-11 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-gray-900 shadow-sm ring-1 ring-black/10 hover:bg-gray-50"
+        className="min-h-11 rounded-xl bg-zion-surface px-3.5 py-2 text-xs font-semibold text-zion-ink shadow-sm ring-1 ring-zion-border hover:bg-zion-selected"
       >
         Selecionar do catálogo
       </button>
 
       {isOpen ? (
-        <div className="mt-3 min-w-0 rounded-2xl bg-gray-50 p-2 ring-1 ring-black/10 sm:p-3">
+        <div className="mt-3 min-w-0 rounded-2xl bg-zion-canvas p-2 ring-1 ring-zion-border sm:p-3">
           <div className="flex min-w-0 items-center gap-2">
             <input
               value={search}
@@ -226,14 +226,14 @@ export default function QuoteCatalogPrefillPicker({
                 setSearch(event.target.value)
               }
               placeholder={searchPlaceholder}
-              className="w-0 min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-base text-gray-900 outline-none transition focus:border-black sm:text-sm"
+              className="w-0 min-w-0 flex-1 rounded-xl border border-zion-border bg-zion-surface px-3 py-2.5 text-base text-zion-ink outline-none transition focus:border-zion-accent sm:text-sm"
             />
 
             <button
               type="button"
               onClick={() => void loadCatalog()}
               disabled={loading}
-              className="min-h-11 shrink-0 rounded-xl bg-white px-3 py-2.5 text-xs font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-11 shrink-0 rounded-xl bg-zion-surface px-3 py-2.5 text-xs font-semibold text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? "Carregando..." : "Atualizar"}
             </button>
@@ -248,7 +248,7 @@ export default function QuoteCatalogPrefillPicker({
           {!loading &&
           loaded &&
           visibleItems.length === 0 ? (
-            <div className="mt-3 text-xs text-gray-500">
+            <div className="mt-3 text-xs text-zion-muted">
               {emptyText}
             </div>
           ) : null}
@@ -270,27 +270,27 @@ export default function QuoteCatalogPrefillPicker({
                     onClick={() =>
                       selectItem(catalogItem)
                     }
-                    className="flex w-full min-w-0 flex-col items-start gap-2 rounded-xl bg-white px-3 py-3 text-left ring-1 ring-black/10 hover:bg-gray-100 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                    className="flex w-full min-w-0 flex-col items-start gap-2 rounded-xl bg-zion-surface px-3 py-3 text-left ring-1 ring-zion-border hover:bg-zion-selected sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                   >
                     <div className="min-w-0">
-                      <div className="break-words text-sm font-semibold text-gray-900 sm:truncate">
+                      <div className="break-words text-sm font-semibold text-zion-ink sm:truncate">
                         {catalogItem.name}
                       </div>
 
                       {catalogItem.sku ? (
-                        <div className="mt-0.5 break-words text-xs text-gray-500 sm:truncate">
+                        <div className="mt-0.5 break-words text-xs text-zion-muted sm:truncate">
                           SKU: {catalogItem.sku}
                         </div>
                       ) : null}
 
                       {categoryText ? (
-                        <div className="mt-0.5 break-words text-xs text-gray-500 sm:truncate">
+                        <div className="mt-0.5 break-words text-xs text-zion-muted sm:truncate">
                           {categoryText}
                         </div>
                       ) : null}
                     </div>
 
-                    <div className="max-w-full break-words text-sm font-semibold text-gray-900 sm:shrink-0">
+                    <div className="max-w-full break-words text-sm font-semibold text-zion-ink sm:shrink-0">
                       {catalogItem.source_kind ===
                       "service"
                         ? "Preço manual"

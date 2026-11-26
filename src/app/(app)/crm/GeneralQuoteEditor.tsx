@@ -470,14 +470,14 @@ export default function GeneralQuoteEditor({
   if (loading || !userId) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-        <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl">
-          <p className="text-sm text-gray-700">
+        <div className="w-full max-w-md rounded-2xl bg-zion-surface p-5 shadow-xl">
+          <p className="text-sm text-zion-muted">
             {loading ? "Carregando editor..." : error || "Sessao indisponivel."}
           </p>
           <button
             type="button"
             onClick={onClose}
-            className="mt-4 rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white"
+            className="mt-4 rounded-xl bg-zion-primary px-4 py-2 text-sm font-semibold text-white"
           >
             Fechar
           </button>
@@ -508,9 +508,9 @@ export default function GeneralQuoteEditor({
   }
 
   const creationLinkSection = (
-    <div className="mb-4 grid gap-3 rounded-2xl border border-gray-200 bg-gray-50 p-3">
+    <div className="mb-4 grid gap-3 rounded-2xl border border-zion-border bg-zion-canvas p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-semibold text-gray-800">
+        <span className="text-sm font-semibold text-zion-ink">
           {draft.linkedLead
             ? "Lead vinculado"
             : "Or\u00e7amento sem v\u00ednculo"}
@@ -526,7 +526,7 @@ export default function GeneralQuoteEditor({
               setSelectingLead(current => !current);
             }
           }}
-          className="rounded-xl bg-white px-3 py-2 text-xs font-semibold text-gray-800 ring-1 ring-black/10 hover:bg-gray-50 disabled:opacity-50"
+          className="rounded-xl bg-zion-surface px-3 py-2 text-xs font-semibold text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected disabled:opacity-50"
         >
           {draft.linkedLead
             ? "Desvincular lead"
@@ -546,7 +546,7 @@ export default function GeneralQuoteEditor({
       ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="grid gap-1 text-xs font-semibold text-gray-600">
+        <label className="grid gap-1 text-xs font-semibold text-zion-muted">
           Nome do cliente (opcional)
           <input
             value={draft.linkedLead
@@ -555,11 +555,11 @@ export default function GeneralQuoteEditor({
             readOnly={Boolean(draft.linkedLead)}
             disabled={busy || Boolean(success)}
             onChange={event => setField("customerName", event.target.value)}
-            className="min-w-0 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900"
+            className="min-w-0 rounded-xl border border-zion-border bg-zion-surface px-3 py-2 text-sm text-zion-ink"
           />
         </label>
 
-        <label className="grid gap-1 text-xs font-semibold text-gray-600">
+        <label className="grid gap-1 text-xs font-semibold text-zion-muted">
           Telefone (opcional)
           <input
             type="tel"
@@ -569,7 +569,7 @@ export default function GeneralQuoteEditor({
             readOnly={Boolean(draft.linkedLead)}
             disabled={busy || Boolean(success)}
             onChange={event => setField("customerPhone", event.target.value)}
-            className="min-w-0 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900"
+            className="min-w-0 rounded-xl border border-zion-border bg-zion-surface px-3 py-2 text-sm text-zion-ink"
           />
         </label>
       </div>

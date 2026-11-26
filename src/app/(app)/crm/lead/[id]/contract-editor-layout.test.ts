@@ -6,8 +6,8 @@ const root = join(process.cwd(), "src/app/(app)/crm/lead/[id]");
 const page = readFileSync(join(root, "page.tsx"), "utf8");
 const editor = readFileSync(join(root, "contract-template-text-editor.tsx"), "utf8");
 
-assert.match(page, /activeDetailsTab === "pdfs" \? "px-4 py-4 lg:px-10 lg:py-8"/);
-assert.match(page, /!max-h-\[90dvh\] h-\[90dvh\] max-w-\[1480px\] !rounded-2xl/);
+assert.match(page, /activeDetailsTab === "pdfs" \? "p-0 sm:px-4 sm:py-4 lg:px-10 lg:py-8"/);
+assert.match(page, /!max-h-dvh h-dvh max-w-\[1480px\] !rounded-none sm:!max-h-\[90dvh\] sm:h-\[90dvh\] sm:!rounded-2xl/);
 assert.match(page, /lg:grid-cols-\[minmax\(0,1fr\)_minmax\(320px,360px\)\]/);
 assert.match(page, /Dados do cliente/);
 assert.match(page, /Ainda não coletado/);

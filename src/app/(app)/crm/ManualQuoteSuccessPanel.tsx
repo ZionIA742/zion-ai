@@ -293,13 +293,13 @@ function SuccessPanel({
         role="dialog"
         aria-modal="true"
         aria-label="Orcamento gerado"
-        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-xl"
+        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl bg-zion-surface p-5 shadow-xl"
       >
-        <h2 className="text-lg font-bold text-gray-900">
+        <h2 className="text-lg font-bold text-zion-ink">
           {"Or\u00e7amento gerado com sucesso!"}
         </h2>
 
-        <p className="mt-1 text-sm text-gray-600">
+        <p className="mt-1 text-sm text-zion-muted">
           Seu documento foi salvo no ZION.
         </p>
 
@@ -367,7 +367,7 @@ function SuccessPanel({
           ):null}
 
           {kind==="lead" && lead ? (
-            <div className="rounded-xl bg-gray-50 p-3 text-sm">
+            <div className="rounded-xl bg-zion-canvas p-3 text-sm">
               <p>{lead.name || "Lead sem nome"}</p>
               <p>{lead.phone || "Telefone nao informado"}</p>
               <button type="button"
@@ -396,13 +396,13 @@ function SuccessPanel({
           ):null}
 
           {kind==="responsible" ? (
-            <p className="text-xs text-gray-600">
+            <p className="text-xs text-zion-muted">
               O documento sera enviado ao responsavel cadastrado na loja.
             </p>
           ):null}
 
           {result ? (
-            <p role="status" className="rounded-xl bg-gray-50 p-3 text-sm">
+            <p role="status" className="rounded-xl bg-zion-canvas p-3 text-sm">
               {result.providerAccepted
                 ? "Envio aceito pelo WhatsApp. Entrega ainda nao confirmada."
                 : result.message}
@@ -419,7 +419,7 @@ function SuccessPanel({
               (kind==="lead" && !lead) ||
               (kind==="phone" && !phone.trim())}
             onClick={()=>void send(terminal)}
-            className="rounded-xl bg-gray-950 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
+            className="rounded-xl bg-zion-primary px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
           >
             {busy?"Processando...":
               terminal?"Iniciar novo envio":
