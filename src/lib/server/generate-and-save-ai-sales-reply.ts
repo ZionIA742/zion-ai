@@ -1640,6 +1640,56 @@ export async function findExistingHumanHandoffTask(args: {
 
   return (data as OpenOperationalTaskRow | null) || null;
 }
+
+async function findHandoffTaskByOperationKey(args: {
+  supabase: any;
+  organizationId: string;
+  storeId: string;
+  conversationId: string;
+  leadId: string | null;
+  commercialOpportunityId: string | null;
+  taskType:
+    | "commercial_visit_request"
+    | "commercial_quote_request"
+    | "customer_human_handoff_request";
+  operationKey: string;
+}) {
+  const { data, error } = await args.supabase
+    .from("store_assistant_operational_tasks")
+    .select("id, task_type, status, related_lead_id, related_conversation_id, commercial_opportunity_id, task_payload")
+    .eq("organization_id", args.organizationId)
+    .eq("store_id", args.storeId)
+    .eq("related_conversation_id", args.conversationId)
+    .eq("task_type", args.taskType)
+    .eq("task_payload->>operation_key", args.operationKey)
+    .limit(2);
+
+  if (error) {
+    throw new Error(
+      `Falha ao verificar identidade de pendencia comercial existente: ${error.message}`,
+    );
+  }
+
+  const matches = ((data || []) as OpenOperationalTaskRow[]).filter((task) => {
+    const payload =
+      task.task_payload && typeof task.task_payload === "object"
+        ? task.task_payload
+        : {};
+    return (
+      String(payload.operation_key || "") === args.operationKey &&
+      String(task.related_conversation_id || "") === args.conversationId &&
+      String(task.related_lead_id || "") === String(args.leadId || "") &&
+      String(task.commercial_opportunity_id || "") ===
+        String(args.commercialOpportunityId || "")
+    );
+  });
+
+  if (matches.length > 1) {
+    throw new Error("P9_B11_DUPLICATE_HANDOFF_OPERATION_KEY");
+  }
+
+  return matches[0] || null;
+}
 function buildCommercialHandoffNotificationBody(handoff: CommercialHandoffContext) {
   const headline =
     handoff.taskType === "commercial_quote_request"
@@ -2112,6 +2162,49 @@ function normalizeText(value: string | null | undefined): string {
 function cleanText(value: unknown): string | null {
   const text = String(value || "").trim();
   return text || null;
+}
+
+function buildCommercialHandoffOperationKey(args: {
+  organizationId: string;
+  storeId: string;
+  conversationId: string;
+  leadId: string | null;
+  commercialOpportunityId: string | null;
+  taskType:
+    | "commercial_visit_request"
+    | "commercial_quote_request"
+    | "customer_human_handoff_request";
+  sourceObjectId?: string | null;
+  fallbackParts?: unknown[];
+}): string {
+  const sourceObjectId = cleanText(args.sourceObjectId);
+  const sourceIdentity =
+    sourceObjectId ||
+    createHash("sha256")
+      .update(
+        JSON.stringify(
+          (args.fallbackParts || []).map((part) =>
+            typeof part === "string" ? normalizeText(part) : part,
+          ),
+        ),
+      )
+      .digest("hex");
+
+  return [
+    "p9_b11_handoff",
+    "v1",
+    args.organizationId,
+    args.storeId,
+    args.conversationId,
+    args.leadId || "",
+    args.commercialOpportunityId || "",
+    args.taskType,
+    sourceIdentity,
+  ].join(":");
+}
+
+function isUniqueViolation(error: unknown): boolean {
+  return String((error as { code?: unknown } | null)?.code || "") === "23505";
 }
 
 function hasAnyPhrase(text: string, phrases: string[]) {
@@ -6028,6 +6121,7 @@ export type HumanHandoffCreationResult = {
     | "handoff_not_requested"
     | "human_handoff_not_enabled"
     | "similar_open_human_handoff_already_exists"
+    | "same_handoff_operation_already_exists"
     | "created";
   taskId?: string | null;
   notificationResult?: {
@@ -6045,6 +6139,7 @@ export async function createHumanAssistantHandoff(
     conversationId: string;
     leadId: string | null;
     humanHandoff: HumanHandoffContext | null | undefined;
+    sourceMessageId?: string | null;
     timezoneName?: string | null;
   },
   deps: HumanAssistantHandoffDeps = {
@@ -6074,6 +6169,50 @@ export async function createHumanAssistantHandoff(
     };
   }
 
+  const operationKey = buildCommercialHandoffOperationKey({
+    organizationId: args.organizationId,
+    storeId: args.storeId,
+    conversationId: args.conversationId,
+    leadId: args.leadId,
+    commercialOpportunityId: null,
+    taskType: "customer_human_handoff_request",
+    sourceObjectId: args.sourceMessageId,
+    fallbackParts: [
+      humanHandoff.lastCustomerMessage,
+      humanHandoff.reason,
+    ],
+  });
+
+  const exactTask = await findHandoffTaskByOperationKey({
+    supabase: args.supabase,
+    organizationId: args.organizationId,
+    storeId: args.storeId,
+    conversationId: args.conversationId,
+    leadId: args.leadId,
+    commercialOpportunityId: null,
+    taskType: "customer_human_handoff_request",
+    operationKey,
+  });
+
+  if (exactTask) {
+    const notificationResult = await deps.enqueueNotification({
+      supabase: args.supabase,
+      organizationId: args.organizationId,
+      storeId: args.storeId,
+      conversationId: args.conversationId,
+      leadId: args.leadId || null,
+      taskId: String(exactTask.id),
+      humanHandoff,
+    });
+    return {
+      created: false,
+      skipped: true,
+      reason: "same_handoff_operation_already_exists",
+      taskId: exactTask.id || null,
+      notificationResult,
+    };
+  }
+
   const similarTask = await deps.findExistingTask({
     supabase: args.supabase,
     organizationId: args.organizationId,
@@ -6095,6 +6234,7 @@ export async function createHumanAssistantHandoff(
     needs_human_action: true,
     handoff_created: true,
     handoff_type: "customer_human_handoff_request",
+    operation_key: operationKey,
     reason: "explicit_customer_request",
     last_customer_message: humanHandoff.lastCustomerMessage,
     created_by: "generate-and-save-ai-sales-reply",
@@ -6129,6 +6269,37 @@ export async function createHumanAssistantHandoff(
     })
     .select("id")
     .maybeSingle();
+
+  if (error && isUniqueViolation(error)) {
+    const racedTask = await findHandoffTaskByOperationKey({
+      supabase: args.supabase,
+      organizationId: args.organizationId,
+      storeId: args.storeId,
+      conversationId: args.conversationId,
+      leadId: args.leadId,
+      commercialOpportunityId: null,
+      taskType: "customer_human_handoff_request",
+      operationKey,
+    });
+    if (racedTask) {
+      const notificationResult = await deps.enqueueNotification({
+        supabase: args.supabase,
+        organizationId: args.organizationId,
+        storeId: args.storeId,
+        conversationId: args.conversationId,
+        leadId: args.leadId || null,
+        taskId: String(racedTask.id),
+        humanHandoff,
+      });
+      return {
+        created: false,
+        skipped: true,
+        reason: "same_handoff_operation_already_exists",
+        taskId: racedTask.id || null,
+        notificationResult,
+      };
+    }
+  }
 
   if (error || !data?.id) {
     throw new Error(
@@ -6191,7 +6362,70 @@ export async function createCommercialAssistantHandoff(
   const commercialOpportunityId =
     getRequiredCommercialOpportunityIdFromHandoff(handoff);
 
-  const similarTask = await deps.findExistingTask({
+  const operationKey = buildCommercialHandoffOperationKey({
+    organizationId: args.organizationId,
+    storeId: args.storeId,
+    conversationId: args.conversationId,
+    leadId: args.leadId,
+    commercialOpportunityId,
+    taskType: handoff.taskType,
+    sourceObjectId: args.generationAnchorMessageId,
+    fallbackParts: [
+      handoff.intent,
+      handoff.lastCustomerMessage,
+      handoff.locationText,
+      handoff.preferredPeriodText,
+      handoff.requestedAreaM2,
+      handoff.recommendedModel,
+    ],
+  });
+
+  const exactTask = await findHandoffTaskByOperationKey({
+    supabase: args.supabase,
+    organizationId: args.organizationId,
+    storeId: args.storeId,
+    conversationId: args.conversationId,
+    leadId: args.leadId,
+    commercialOpportunityId,
+    taskType: handoff.taskType,
+    operationKey,
+  });
+
+  const exactTaskNotification = exactTask
+    ? await deps.enqueueNotification({
+        supabase: args.systemSupabase || args.supabase,
+        organizationId: args.organizationId,
+        storeId: args.storeId,
+        conversationId: args.conversationId,
+        leadId: args.leadId || null,
+        taskId: String(exactTask.id),
+        handoff,
+        recoveryResponseSetId: args.recoveryResponseSetId,
+        recoveryBinding: args.recoveryBinding,
+      })
+    : null;
+
+  if (
+    exactTask &&
+    !getOpenCommercialHandoffStatuses().some(
+      (status) => status === String(exactTask.status),
+    )
+  ) {
+    return {
+      created: false,
+      skipped: true,
+      reason: "same_handoff_operation_already_exists",
+      taskId: exactTask.id || null,
+      ...(exactTaskNotification
+        ? {
+            notificationCreated: exactTaskNotification.created,
+            notificationError: exactTaskNotification.error,
+          }
+        : {}),
+    };
+  }
+
+  const similarTask = exactTask || await deps.findExistingTask({
     supabase: args.supabase,
     organizationId: args.organizationId,
     storeId: args.storeId,
@@ -6219,8 +6453,8 @@ export async function createCommercialAssistantHandoff(
           })
         : null;
 
-    const recoveredNotification =
-      args.recoveryBinding && similarTask.id
+    const recoveredNotification = exactTaskNotification ||
+      (args.recoveryBinding && similarTask.id
         ? await deps.enqueueNotification({
             supabase: args.systemSupabase || args.supabase,
             organizationId: args.organizationId,
@@ -6232,7 +6466,7 @@ export async function createCommercialAssistantHandoff(
             recoveryResponseSetId: args.recoveryResponseSetId,
             recoveryBinding: args.recoveryBinding,
           })
-        : null;
+        : null);
     if (handoff.taskType === "commercial_quote_request" && isQuotePreparationTaskAuthorizationEnabled()) {
       const recovery = await reconcileExistingQuotePreparationTask({
         supabase: args.systemSupabase || args.supabase,
@@ -6307,6 +6541,7 @@ export async function createCommercialAssistantHandoff(
     needs_human_action: true,
     handoff_created: true,
     handoff_type: handoff.taskType,
+    operation_key: operationKey,
     space_text: handoff.spaceText,
     requested_area_m2: handoff.requestedAreaM2,
     location_text: handoff.locationText,
@@ -6371,6 +6606,42 @@ export async function createCommercialAssistantHandoff(
     })
     .select("id")
     .maybeSingle();
+
+  if (error && isUniqueViolation(error)) {
+    const racedTask = await findHandoffTaskByOperationKey({
+      supabase: args.recoveryBinding
+        ? args.systemSupabase || args.supabase
+        : args.supabase,
+      organizationId: args.organizationId,
+      storeId: args.storeId,
+      conversationId: args.conversationId,
+      leadId: args.leadId,
+      commercialOpportunityId,
+      taskType: handoff.taskType,
+      operationKey,
+    });
+    if (racedTask) {
+      const racedNotification = await deps.enqueueNotification({
+        supabase: args.systemSupabase || args.supabase,
+        organizationId: args.organizationId,
+        storeId: args.storeId,
+        conversationId: args.conversationId,
+        leadId: args.leadId || null,
+        taskId: String(racedTask.id),
+        handoff,
+        recoveryResponseSetId: args.recoveryResponseSetId,
+        recoveryBinding: args.recoveryBinding,
+      });
+      return {
+        created: false,
+        skipped: true,
+        reason: "same_handoff_operation_already_exists",
+        taskId: racedTask.id || null,
+        notificationCreated: racedNotification.created,
+        notificationError: racedNotification.error,
+      };
+    }
+  }
 
   if (error || !data?.id) {
     throw new Error(
@@ -7532,6 +7803,7 @@ export async function generateAndSaveAiSalesReply(
             conversationId: canonicalConversationId,
             leadId: normalizedConversation.lead_id || null,
             humanHandoff: requestedHumanHandoff,
+            sourceMessageId: generationAnchorMessageId,
           });
       } catch (humanHandoffError: any) {
         return {
@@ -7547,7 +7819,8 @@ export async function generateAndSaveAiSalesReply(
       const humanHandoffConfirmed =
         humanHandoffResult.created ||
         humanHandoffResult.reason ===
-          "similar_open_human_handoff_already_exists";
+          "similar_open_human_handoff_already_exists" ||
+        humanHandoffResult.reason === "same_handoff_operation_already_exists";
 
       if (!humanHandoffConfirmed) {
         return {
