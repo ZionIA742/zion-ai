@@ -94,6 +94,31 @@ function setup(options={}){
         return {withBackendDiagnosticRoute:(_p,_m,h)=>h};
       }
 
+      if(name.endsWith("/document-pdf-scope")){
+        const source=fs.readFileSync(
+          "src/lib/server/document-pdf-scope.ts","utf8"
+        );
+
+        const compiled=ts.transpileModule(source,{
+          compilerOptions:{
+            module:ts.ModuleKind.CommonJS,
+            target:ts.ScriptTarget.ES2022
+          }
+        }).outputText;
+
+        const helperExports={};
+        new Function("exports",compiled)(helperExports);
+        return helperExports;
+      }
+
+      if(name.endsWith("/store-api-access")){
+        return {
+          resolveStoreApiAccess:async()=>{
+            throw Error("UNEXPECTED_LEGACY_STORE_ACCESS");
+          }
+        };
+      }
+
       if(name.endsWith("/quote-auth")){
         return {
           QuoteAccessError,

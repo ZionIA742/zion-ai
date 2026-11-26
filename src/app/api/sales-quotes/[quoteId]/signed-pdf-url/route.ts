@@ -1,3 +1,10 @@
+import {
+  readDocumentPdfRequest,
+  documentPdfBrowserResponse,
+  matchesDocumentPdfScope,
+  isDocumentPdfUuid,
+} from "@/lib/server/document-pdf-scope";
+import { resolveStoreApiAccess } from "@/lib/server/store-api-access";
 import { withBackendDiagnosticRoute } from "../../../../../lib/server/zion-admin-diagnostic-backend-next";
 import { NextResponse } from "next/server";
 import {
@@ -36,7 +43,58 @@ async function zionBackendOriginalGET(
       );
     }
 
+    const documentRequest = readDocumentPdfRequest(
+      _request, "expectedQuoteVersionId",
+    );
+
+    if (
+      documentRequest.mode === "invalid" ||
+      (documentRequest.mode === "strict" && !isDocumentPdfUuid(quoteId))
+    ) {
+      return buildJsonResponse({
+        ok: false,
+        error: "INVALID_DOCUMENT_PDF_REQUEST",
+        message: "Identidade do documento invalida.",
+      }, 400);
+    }
+
+    const expectedScope = documentRequest.mode === "strict"
+      ? documentRequest.scope
+      : null;
+
+    if (expectedScope) {
+      const access = await resolveStoreApiAccess({ requirement: "active" });
+
+      if (!access.ok) {
+        return buildJsonResponse(access.payload, access.httpStatus);
+      }
+
+      if (!matchesDocumentPdfScope(expectedScope, access)) {
+        return buildJsonResponse({
+          ok: false,
+          error: "DOCUMENT_PDF_SCOPE_MISMATCH",
+          message: "Documento fora do contexto autorizado.",
+        }, 403);
+      }
+    }
+
     const scope = await resolveAuthorizedExistingQuote(quoteId);
+
+    if (expectedScope && (
+      scope.user.id !== expectedScope.userId ||
+      scope.organizationId !== expectedScope.organizationId ||
+      scope.store.id !== expectedScope.storeId ||
+      scope.store.organization_id !== expectedScope.organizationId ||
+      scope.quote.id !== quoteId ||
+      scope.quote.organization_id !== expectedScope.organizationId ||
+      scope.quote.store_id !== expectedScope.storeId
+    )) {
+      return buildJsonResponse({
+        ok: false,
+        error: "DOCUMENT_PDF_SCOPE_MISMATCH",
+        message: "Documento fora do contexto autorizado.",
+      }, 403);
+    }
     const currentVersionId = String(scope.quote.current_version_id || "").trim();
 
     const expectedVersions = new URL(_request.url)
@@ -109,6 +167,20 @@ async function zionBackendOriginalGET(
       );
     }
 
+    if (documentRequest.mode === "strict" && (
+      version.id !== documentRequest.versionId ||
+      version.quote_id !== quoteId ||
+      version.organization_id !== documentRequest.scope.organizationId ||
+      version.store_id !== documentRequest.scope.storeId ||
+      version.mime_type !== "application/pdf"
+    )) {
+      return buildJsonResponse({
+        ok: false,
+        error: "DOCUMENT_PDF_IDENTITY_INVALID",
+        message: "Nao foi possivel validar o PDF selecionado.",
+      }, 409);
+    }
+
     const storageBucket = String(version.storage_bucket || "").trim();
     const storagePath = String(version.storage_path || "").trim();
 
@@ -143,6 +215,11 @@ async function zionBackendOriginalGET(
       ok: true,
       quoteId: scope.quote.id,
       quoteVersionId: version.id,
+      ...(expectedScope ? {
+        organizationId: expectedScope.organizationId,
+        storeId: expectedScope.storeId,
+        userId: expectedScope.userId,
+      } : {}),
       signedUrl: signedData.signedUrl,
       originalFilename: version.original_filename || null,
       mimeType: version.mime_type || "application/pdf",
@@ -179,5 +256,7 @@ const zionBackendObservedGET = withBackendDiagnosticRoute(
 );
 
 export async function GET(_request: Request, context: { params: Promise<{ quoteId: string }> }) {
-  return zionBackendObservedGET(_request, context);
+  return documentPdfBrowserResponse(
+    _request, await zionBackendObservedGET(_request, context)
+  );
 }

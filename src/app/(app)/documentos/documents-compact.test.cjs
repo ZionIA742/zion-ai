@@ -220,3 +220,211 @@ test("all canonical commercial statuses have friendly labels",()=>{
 
   assert.equal(label("expired"),"Expirado");
 });
+
+
+const pdfId=n=>String(n).repeat(8)+"-1111-4111-8111-111111111111";
+
+const pdfScope={
+  organizationId:pdfId(1),
+  storeId:pdfId(2),
+  userId:pdfId(3)
+};
+
+function pdfDocument(kind="quote",overrides={}){
+  return {
+    kind,
+    id:pdfId(4),
+    currentVersionId:pdfId(5),
+    currentVersion:{id:pdfId(5)},
+    pdfState:"metadata_ready",
+    ...overrides
+  };
+}
+
+function pdfResponse(kind="quote",overrides={},status=200){
+  return Response.json({
+    ok:true,
+    ...pdfScope,
+    [kind+"Id"]:pdfId(4),
+    [kind+"VersionId"]:pdfId(5),
+    mimeType:"application/pdf",
+    expiresIn:900,
+    signedUrl:"https://storage.invalid/document.pdf",
+    originalFilename:"document.pdf",
+    ...overrides
+  },{status});
+}
+
+test("only documents with exact PDF metadata can be opened",()=>{
+  const available=exportsObject.canOpenDocumentPdf;
+
+  assert.equal(available(pdfDocument()),true);
+  assert.equal(available(pdfDocument("contract")),true);
+
+  for(const document of [
+    pdfDocument("quote",{pdfState:"no_version"}),
+    pdfDocument("quote",{pdfState:"metadata_incomplete"}),
+    pdfDocument("quote",{pdfState:"version_inconsistent"}),
+    pdfDocument("quote",{currentVersionId:null}),
+    pdfDocument("quote",{currentVersion:{id:pdfId(9)}}),
+    pdfDocument("quote",{id:"invalid"})
+  ]){
+    assert.equal(available(document),false);
+  }
+});
+
+for(const kind of ["quote","contract"]){
+
+  test(kind+" PDF client requests the exact authorized scope",async()=>{
+    const document=pdfDocument(kind);
+
+    const link=await exportsObject.loadDocumentPdfLink(
+      pdfScope,document,async(url,options)=>{
+        const target=new URL(url,"https://zion.invalid");
+
+        assert.equal(
+          target.pathname,
+          "/api/sales-"+kind+"s/"+document.id+"/signed-pdf-url"
+        );
+
+        assert.equal(
+          target.searchParams.get("organizationId"),
+          pdfScope.organizationId
+        );
+
+        assert.equal(target.searchParams.get("storeId"),pdfScope.storeId);
+        assert.equal(target.searchParams.get("userId"),pdfScope.userId);
+
+        assert.equal(
+          target.searchParams.get(
+            kind==="quote"
+              ?"expectedQuoteVersionId"
+              :"expectedContractVersionId"
+          ),
+          document.currentVersionId
+        );
+
+        assert.equal(options.cache,"no-store");
+        assert.equal(options.method,"GET");
+        assert.equal(options.credentials,"same-origin");
+
+        return pdfResponse(kind);
+      }
+    );
+
+    assert.equal(link.signedUrl,"https://storage.invalid/document.pdf");
+    assert.equal(link.filename,"document.pdf");
+  });
+}
+
+test("invalid scope or unavailable PDF cannot fetch",async()=>{
+  let calls=0;
+  const fetcher=async()=>{calls++;return pdfResponse();};
+
+  await assert.rejects(
+    exportsObject.loadDocumentPdfLink(
+      {...pdfScope,userId:"invalid"},
+      pdfDocument(),fetcher
+    )
+  );
+
+  await assert.rejects(
+    exportsObject.loadDocumentPdfLink(
+      pdfScope,pdfDocument("quote",{pdfState:"no_version"}),fetcher
+    )
+  );
+
+  assert.equal(calls,0);
+});
+
+test("foreign identity and invalid PDF responses are rejected",async()=>{
+  for(const kind of ["quote","contract"]){
+
+    for(const overrides of [
+      {organizationId:pdfId(9)},
+      {storeId:pdfId(9)},
+      {userId:pdfId(9)},
+      {[kind+"Id"]:pdfId(9)},
+      {[kind+"VersionId"]:pdfId(9)},
+      {mimeType:"text/html"},
+      {expiresIn:undefined},
+      {ok:false}
+    ]){
+      await assert.rejects(
+        exportsObject.loadDocumentPdfLink(
+          pdfScope,pdfDocument(kind),
+          async()=>pdfResponse(kind,overrides)
+        )
+      );
+    }
+  }
+});
+
+test("unsafe URLs and stale versions are rejected",async()=>{
+  for(const signedUrl of [
+    "http://storage.invalid/document.pdf",
+    "https://user:secret@storage.invalid/document.pdf",
+    "javascript:alert(1)"
+  ]){
+    await assert.rejects(
+      exportsObject.loadDocumentPdfLink(
+        pdfScope,pdfDocument(),
+        async()=>pdfResponse("quote",{signedUrl})
+      )
+    );
+  }
+
+  await assert.rejects(
+    exportsObject.loadDocumentPdfLink(
+      pdfScope,pdfDocument(),
+      async()=>pdfResponse("quote",{ok:false},409)
+    ),
+    /DOCUMENT_PDF_STALE/
+  );
+});
+
+test("aborted PDF requests cannot release a link",async()=>{
+  const controller=new AbortController();
+
+  await assert.rejects(
+    exportsObject.loadDocumentPdfLink(
+      pdfScope,pdfDocument(),
+      async()=>{
+        controller.abort();
+        return pdfResponse();
+      },
+      controller.signal
+    )
+  );
+});
+
+
+test("native PDF navigation preserves exact scope and version",()=>{
+  for(const kind of ["quote","contract"]){
+    const doc=pdfDocument(kind);
+
+    const url=new URL(
+      exportsObject.documentPdfRequestUrl(pdfScope,doc,true),
+      "https://zion.invalid"
+    );
+
+    assert.equal(url.searchParams.get("view"),"1");
+
+    for(const key of ["organizationId","storeId","userId"]){
+      assert.equal(url.searchParams.get(key),pdfScope[key]);
+    }
+
+    assert.equal(
+      url.searchParams.get(
+        kind==="quote"
+          ?"expectedQuoteVersionId"
+          :"expectedContractVersionId"
+      ),
+      doc.currentVersionId
+    );
+  }
+
+  assert.ok(source.includes('target="_blank"'));
+  assert.ok(source.includes('rel="noopener noreferrer"'));
+  assert.ok(!source.includes('window.open("about:blank"'));
+});

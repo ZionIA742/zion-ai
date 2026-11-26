@@ -201,3 +201,27 @@ test("documents is registered consistently in diagnostics",()=>{
     ));
   }
 });
+
+
+test("documents begins the secondary navigation group",()=>{
+
+  const assistant=
+    '{ label: "Assistente", href: "/assistant", icon: "assistant" },';
+
+  const documents=
+    '{ label: "Documentos", href: "/documentos", icon: "documents" },';
+
+  const schedule=
+    '{ label: "Agenda", href: "/schedule", icon: "schedule" },';
+
+  assert.ok(sidebar.replace(/\r\n/g,"\n").includes(
+    [assistant,documents,schedule].join("\n  ")
+  ));
+
+  assert.match(
+    sidebar,
+    /<div key=\{item\.href\}>\s*\{item\.href === "\/documentos" \? \(\s*<div className="mx-3 my-4 border-t border-gray-100" \/>/
+  );
+
+  assert.ok(!sidebar.includes("{index === 5 ? ("));
+});

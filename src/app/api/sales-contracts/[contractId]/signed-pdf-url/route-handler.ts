@@ -1,3 +1,9 @@
+import {
+  readDocumentPdfRequest,
+  documentPdfBrowserResponse,
+  matchesDocumentPdfScope,
+  isDocumentPdfUuid,
+} from "@/lib/server/document-pdf-scope";
 import { withBackendDiagnosticRoute } from "../../../../../lib/server/zion-admin-diagnostic-backend-next";
 import { NextResponse } from "next/server";
 import {
@@ -184,6 +190,32 @@ export function createSignedContractPdfUrlGetHandler(
       const { contractId: rawContractId } = await context.params;
       const contractId = String(rawContractId || "").trim();
       const expectedContractVersionId = readExpectedContractVersionId(request);
+      const documentRequest = readDocumentPdfRequest(
+        request, "expectedContractVersionId",
+      );
+
+      if (
+        documentRequest.mode === "invalid" ||
+        (documentRequest.mode === "strict" && !isDocumentPdfUuid(contractId))
+      ) {
+        return buildJsonResponse({
+          ok: false,
+          error: "INVALID_DOCUMENT_PDF_REQUEST",
+          message: "Identidade do documento invalida.",
+        }, 400);
+      }
+
+      const expectedScope = documentRequest.mode === "strict"
+        ? documentRequest.scope
+        : null;
+
+      if (expectedScope && !matchesDocumentPdfScope(expectedScope, access)) {
+        return buildJsonResponse({
+          ok: false,
+          error: "DOCUMENT_PDF_SCOPE_MISMATCH",
+          message: "Documento fora do contexto autorizado.",
+        }, 403);
+      }
 
       if (!contractId) {
         return buildJsonResponse(
@@ -215,6 +247,17 @@ export function createSignedContractPdfUrlGetHandler(
           "CONTRACT_SCOPE_MISMATCH",
           "O contrato retornado esta fora do escopo canonico autorizado.",
         );
+      }
+
+      if (expectedScope && (
+        scope.contract.id !== contractId ||
+        scope.userId !== expectedScope.userId
+      )) {
+        return buildJsonResponse({
+          ok: false,
+          error: "DOCUMENT_PDF_SCOPE_MISMATCH",
+          message: "Documento fora do contexto autorizado.",
+        }, 403);
       }
 
       const currentVersionId = String(scope.contract.current_version_id || "").trim();
@@ -265,6 +308,17 @@ export function createSignedContractPdfUrlGetHandler(
         );
       }
 
+      if (documentRequest.mode === "strict" && (
+        version.id !== documentRequest.versionId ||
+        version.mime_type !== "application/pdf"
+      )) {
+        return buildJsonResponse({
+          ok: false,
+          error: "DOCUMENT_PDF_IDENTITY_INVALID",
+          message: "Nao foi possivel validar o PDF selecionado.",
+        }, 409);
+      }
+
       const versionIdentity = buildVersionIdentity(
         version as unknown as Record<string, unknown>,
         scope.contract.id,
@@ -303,6 +357,12 @@ export function createSignedContractPdfUrlGetHandler(
         ok: true,
         signedUrl: signedData.signedUrl,
         ...versionIdentity,
+        ...(expectedScope ? {
+          contractId: scope.contract.id,
+          organizationId: expectedScope.organizationId,
+          storeId: expectedScope.storeId,
+          userId: expectedScope.userId,
+        } : {}),
         originalFilename: version.original_filename || null,
         mimeType: version.mime_type || "application/pdf",
         expiresIn: SIGNED_URL_EXPIRATION_SECONDS,
@@ -321,6 +381,8 @@ const zionBackendObservedGET = withBackendDiagnosticRoute(
   zionBackendOriginalGET,
 );
 
-export const GET: typeof zionBackendOriginalGET = async function GET(request: Request, context: { params: Promise<{ contractId: string }> }) {
-  return zionBackendObservedGET(request, context);
+export const GET = async function GET(request: Request, context: { params: Promise<{ contractId: string }> }) {
+  return documentPdfBrowserResponse(
+    request, await zionBackendObservedGET(request, context)
+  );
 };

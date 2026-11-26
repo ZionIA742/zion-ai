@@ -9,6 +9,7 @@ import {
   periodBounds,
   filterDocumentOrigin,
   type DocumentItem,
+  type DocumentScope,
   type DocumentFilters,
   type DocumentOrigin,
   type DocumentSelection,
@@ -87,8 +88,184 @@ function PdfIndicator({document}:{document:DocumentItem}) {
   );
 }
 
-function DocumentTable({rows}:{rows:DocumentItem[]}) {
+const PDF_UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+function validPdfId(value:unknown):value is string {
+  return typeof value==="string" &&
+    PDF_UUID.test(value) &&
+    value!=="00000000-0000-0000-0000-000000000000";
+}
+
+export function canOpenDocumentPdf(document:DocumentItem){
+  return (
+    (document.kind==="quote" || document.kind==="contract") &&
+    validPdfId(document.id) &&
+    document.pdfState==="metadata_ready" &&
+    validPdfId(document.currentVersionId) &&
+    document.currentVersion?.id===document.currentVersionId
+  );
+}
+
+export function documentPdfRequestUrl(
+  scope:DocumentScope,
+  document:DocumentItem,
+  browserView=false
+){
+  if(
+    !canOpenDocumentPdf(document) ||
+    !validPdfId(scope.organizationId) ||
+    !validPdfId(scope.storeId) ||
+    !validPdfId(scope.userId) ||
+    !document.currentVersionId
+  ){
+    throw new Error("DOCUMENT_PDF_UNAVAILABLE");
+  }
+
+  const route=document.kind==="quote"
+    ?"/api/sales-quotes/"
+    :"/api/sales-contracts/";
+
+  const versionParam=document.kind==="quote"
+    ?"expectedQuoteVersionId"
+    :"expectedContractVersionId";
+
+  const params=new URLSearchParams({
+    organizationId:scope.organizationId,
+    storeId:scope.storeId,
+    userId:scope.userId,
+    [versionParam]:document.currentVersionId
+  });
+
+  if(browserView)params.set("view","1");
+
+  return route+encodeURIComponent(document.id)+
+    "/signed-pdf-url?"+params.toString();
+}
+
+export async function loadDocumentPdfLink(
+  scope:DocumentScope,
+  document:DocumentItem,
+  fetcher:typeof fetch=fetch,
+  signal?:AbortSignal
+){
+  signal?.throwIfAborted();
+
+  const kind=document.kind;
+
+  const response=await fetcher(
+    documentPdfRequestUrl(scope,document),
+    {
+      method:"GET",
+      cache:"no-store",
+      credentials:"same-origin",
+      signal
+    }
+  );
+
+  signal?.throwIfAborted();
+
+  if(!response.ok){
+    throw new Error(
+      response.status===409
+        ?"DOCUMENT_PDF_STALE"
+        :"DOCUMENT_PDF_UNAVAILABLE"
+    );
+  }
+
+  const row=await response.json();
+
+  signal?.throwIfAborted();
+
+  if(
+    row?.ok!==true ||
+    row[kind+"Id"]!==document.id ||
+    row[kind+"VersionId"]!==document.currentVersionId ||
+    row.organizationId!==scope.organizationId ||
+    row.storeId!==scope.storeId ||
+    row.userId!==scope.userId ||
+    row.mimeType!=="application/pdf" ||
+    row.expiresIn!==900 ||
+    typeof row.signedUrl!=="string"
+  ){
+    throw new Error("DOCUMENT_PDF_IDENTITY_INVALID");
+  }
+
+  const url=new URL(row.signedUrl);
+
+  if(url.protocol!=="https:" || url.username || url.password){
+    throw new Error("DOCUMENT_PDF_URL_INVALID");
+  }
+
+  const fallback=kind==="quote"?"orcamento.pdf":"contrato.pdf";
+
+  const filename=typeof row.originalFilename==="string"
+    ?row.originalFilename
+      .replace(/[\\/:*?"<>|\x00-\x1f]/g,"_")
+      .trim()
+    :fallback;
+
+  return {
+    signedUrl:url.href,
+    filename:filename.toLowerCase().endsWith(".pdf")
+      ?filename
+      :fallback
+  };
+}
+
+function DocumentPdfActions({
+  scope,document
+}:{
+  scope:DocumentScope;
+  document:DocumentItem;
+}){
+  const available=canOpenDocumentPdf(document) &&
+    validPdfId(scope.organizationId) &&
+    validPdfId(scope.storeId) &&
+    validPdfId(scope.userId);
+
+  const buttonClass=
+    "inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-blue-50";
+
+  return (
+    <div className="min-w-0 border-t border-gray-100 bg-gray-50/70 px-4 py-3">
+      <div className="flex flex-wrap items-center gap-2">
+        {available ? (
+          <a
+            href={documentPdfRequestUrl(scope,document,true)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClass}
+          >
+            <svg viewBox="0 0 24 24"
+              fill="none" stroke="currentColor"
+              strokeWidth="1.7"
+              className="h-4 w-4 text-blue-600"
+              aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            Abrir PDF
+          </a>
+        ):(
+          <>
+            <button type="button" disabled
+              className={buttonClass+" opacity-50"}>
+              Abrir PDF
+            </button>
+            <span className="text-xs text-slate-500">
+              {"PDF indispon\u00edvel neste documento."}
+            </span>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function DocumentTable({rows,scope}:{rows:DocumentItem[];scope:DocumentScope}) {
   const [page,setPage]=useState(0);
+  const [expanded,setExpanded]=useState<string|null>(null);
   const pageSize=10;
   const pageCount=Math.max(1,Math.ceil(rows.length/pageSize));
   const currentPage=Math.min(page,pageCount-1);
@@ -124,6 +301,8 @@ function DocumentTable({rows}:{rows:DocumentItem[]}) {
 
       <ul className="min-w-0 divide-y divide-gray-100">
         {visible.map(document=>{
+          const rowKey=document.kind+":"+document.id;
+          const isExpanded=expanded===rowKey;
           const kindLabel=document.kind==="quote"
             ?"Or\u00e7amento":"Contrato";
 
@@ -146,9 +325,10 @@ function DocumentTable({rows}:{rows:DocumentItem[]}) {
 
           return (
             <li
-              key={document.kind+":"+document.id}
-              className={columns+" px-4 py-2.5 hover:bg-gray-50"}
+              key={rowKey}
+              className="min-w-0"
             >
+              <div className={columns+" px-4 py-2.5 hover:bg-gray-50"}>
               <div className="flex min-w-0 items-center gap-3">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-blue-100 bg-blue-50 text-blue-600">
                   <svg viewBox="0 0 24 24"
@@ -197,7 +377,46 @@ function DocumentTable({rows}:{rows:DocumentItem[]}) {
                   {documentStatusLabel(document.status)}
                 </span>
                 <PdfIndicator document={document}/>
+
+                <button
+                  type="button"
+                  aria-label={
+                    isExpanded
+                      ?"Recolher documento"
+                      :"Expandir documento"
+                  }
+                  aria-expanded={isExpanded}
+                  title={isExpanded?"Recolher":"Expandir"}
+                  onClick={()=>setExpanded(
+                    previous=>previous===rowKey?null:rowKey
+                  )}
+                  className="ml-auto shrink-0 rounded-md p-1.5 text-slate-500 hover:bg-gray-100"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={
+                      "h-4 w-4 transition-transform "+
+                      (isExpanded?"rotate-180":"")
+                    }
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6"/>
+                  </svg>
+                </button>
               </div>
+              </div>
+
+              {isExpanded ? (
+                <DocumentPdfActions
+                  key={rowKey+":"+(document.currentVersionId||"none")}
+                  scope={scope}
+                  document={document}
+                />
+              ):null}
             </li>
           );
         })}
@@ -214,7 +433,7 @@ function DocumentTable({rows}:{rows:DocumentItem[]}) {
             type="button"
             className={fieldClass+" disabled:opacity-40"}
             disabled={currentPage===0}
-            onClick={()=>setPage(currentPage-1)}
+            onClick={()=>{setExpanded(null);setPage(currentPage-1);}}
           >
             Anterior
           </button>
@@ -223,7 +442,7 @@ function DocumentTable({rows}:{rows:DocumentItem[]}) {
             type="button"
             className={fieldClass+" disabled:opacity-40"}
             disabled={currentPage+1>=pageCount}
-            onClick={()=>setPage(currentPage+1)}
+            onClick={()=>{setExpanded(null);setPage(currentPage+1);}}
           >
             {"Pr\u00f3xima"}
           </button>
@@ -247,7 +466,8 @@ function DocumentResults({
   const [state,setState]=useState<{
     rows:DocumentItem[]|null;
     error:string|null;
-  }>({rows:null,error:null});
+    userId:string|null;
+  }>({rows:null,error:null,userId:null});
 
   useEffect(()=>{
     const controller=new AbortController();
@@ -281,7 +501,7 @@ function DocumentResults({
         }
 
         if(active && !controller.signal.aborted){
-          setState({rows,error:null});
+          setState({rows,error:null,userId});
         }
       }catch(error){
         if(!active || controller.signal.aborted)return;
@@ -297,7 +517,7 @@ function DocumentResults({
                 ?"Pesquisa ou filtros inv\u00e1lidos."
                 :"N\u00e3o foi poss\u00edvel carregar os documentos.";
 
-        setState({rows:null,error:message});
+        setState({rows:null,error:message,userId:null});
         controller.abort();
       }
     }
@@ -318,7 +538,7 @@ function DocumentResults({
     );
   }
 
-  if(state.rows===null){
+  if(state.rows===null || state.userId===null){
     return (
       <div role="status" className="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-slate-500">
         Carregando documentos...
@@ -333,7 +553,11 @@ function DocumentResults({
       <p className="text-xs text-slate-500" aria-live="polite">
         {rows.length+" documento(s) encontrado(s)"}
       </p>
-      <DocumentTable key={origin} rows={rows}/>
+      <DocumentTable
+        key={origin+":"+state.userId}
+        rows={rows}
+        scope={{organizationId,storeId,userId:state.userId}}
+      />
     </div>
   );
 }

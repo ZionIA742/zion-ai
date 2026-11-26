@@ -52,8 +52,8 @@ const items: Array<{
   { label: "Dashboard", href: "/dashboard", icon: "dashboard" },
   { label: "CRM", href: "/crm", icon: "crm" },
   { label: "Follow-up", href: "/inbox", icon: "inbox" },
-  { label: "Documentos", href: "/documentos", icon: "documents" },
   { label: "Assistente", href: "/assistant", icon: "assistant" },
+  { label: "Documentos", href: "/documentos", icon: "documents" },
   { label: "Agenda", href: "/schedule", icon: "schedule" },
   { label: "Configurações", href: "/configuracoes", icon: "settings" },
   { label: "Ajuda", href: "/help", icon: "help" },
@@ -486,7 +486,7 @@ export default function Sidebar({
 
         <nav className="flex-1 overflow-y-auto px-3 py-5">
           <div className="space-y-1.5">
-            {items.map((item, index) => {
+            {items.map((item) => {
               const isActive =
                 pathname === item.href ||
                 pathname.startsWith(`${item.href}/`);
@@ -513,7 +513,7 @@ export default function Sidebar({
 
               return (
                 <div key={item.href}>
-                  {index === 5 ? (
+                  {item.href === "/documentos" ? (
                     <div className="mx-3 my-4 border-t border-gray-100" />
                   ) : null}
 
