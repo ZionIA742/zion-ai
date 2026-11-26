@@ -1,5 +1,7 @@
 "use client";
 
+import ZionAdminComparisonsSection from "./ZionAdminComparisonsSection";
+
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import ZionAdminCostsSection from "./ZionAdminCostsSection";
@@ -5694,10 +5696,8 @@ export default function ZionAdminDashboardClient({
         ) : null}
 
         {!selectedStore && activeGlobalSection === "comparisons" ? (
-          <div id="comparisons" className="scroll-mt-4">
-            <OverviewInlineDetails
-              type="compare"
-              data={data}
+          <div id="comparisons" className="scroll-mt-4 min-w-0">
+            <ZionAdminComparisonsSection
               stores={stores}
               onClose={() => {
                 setActiveGlobalSection("overview");
