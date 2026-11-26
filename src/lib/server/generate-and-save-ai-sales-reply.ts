@@ -1305,18 +1305,74 @@ type OperationalTaskGuardResult =
       queueStatus?: string | null;
     };
 
-function isAiSalesCommercialHandoffTask(task: OpenOperationalTaskRow | null | undefined) {
+export type AssistantOperationalTaskClassification = {
+  kind: "informational" | "human_action" | "action_specific";
+  blocksSalesAi: boolean;
+  reason: string;
+};
+
+const SALES_AI_ACTION_SPECIFIC_TASK_TYPES = new Set([
+  "appointment_create_with_customer",
+  "appointment_reschedule_with_customer",
+  "appointment_reschedule_find_customer_availability",
+]);
+
+export function classifyAssistantOperationalTask(
+  task: OpenOperationalTaskRow | null | undefined,
+): AssistantOperationalTaskClassification {
   const taskType = normalizeText(task?.task_type);
   const payload =
     task?.task_payload && typeof task.task_payload === "object"
       ? task.task_payload
       : null;
 
-  return (
+  if (taskType === "customer_human_handoff_request") {
+    return {
+      kind: "human_action",
+      blocksSalesAi: true,
+      reason: "explicit_human_handoff_requires_human_control",
+    };
+  }
+
+  if (
     taskType === "commercial_visit_request" ||
-    taskType === "commercial_quote_request" ||
-    normalizeText(String(payload?.["handoff_origin"] || "")) === "ai_sales"
-  );
+    taskType === "commercial_quote_request"
+  ) {
+    if (payload?.["allow_sales_ai_while_pending"] === false) {
+      return {
+        kind: "human_action",
+        blocksSalesAi: true,
+        reason: "commercial_handoff_explicitly_blocks_sales_ai",
+      };
+    }
+
+    return {
+      kind: "human_action",
+      blocksSalesAi: false,
+      reason:
+        payload?.["allow_sales_ai_while_pending"] === true
+          ? "commercial_handoff_allows_sales_ai_while_pending"
+          : "legacy_commercial_handoff_allows_sales_ai",
+    };
+  }
+
+  if (SALES_AI_ACTION_SPECIFIC_TASK_TYPES.has(taskType)) {
+    return {
+      kind: "action_specific",
+      blocksSalesAi: false,
+      reason: "assistant_action_is_routed_before_sales_ai",
+    };
+  }
+
+  return {
+    kind: "action_specific",
+    blocksSalesAi: true,
+    reason: "unclassified_operational_task_fails_closed",
+  };
+}
+
+function isAiSalesCommercialHandoffTask(task: OpenOperationalTaskRow | null | undefined) {
+  return classifyAssistantOperationalTask(task).blocksSalesAi === false;
 }
 
 function getOpenCommercialHandoffStatuses() {
@@ -2072,7 +2128,7 @@ async function enqueueHumanHandoffNotification(args: {
     };
   }
 }
-async function detectOpenAssistantOperationalFlow(args: {
+export async function detectOpenAssistantOperationalFlow(args: {
   supabase: any;
   organizationId: string;
   storeId: string;
@@ -2090,7 +2146,7 @@ async function detectOpenAssistantOperationalFlow(args: {
 
   const { data: openTasks, error: openTaskError } = await supabase
     .from("store_assistant_operational_tasks")
-    .select("id, task_type, status, task_payload")
+    .select("id, organization_id, store_id, task_type, status, related_lead_id, related_conversation_id, commercial_opportunity_id, task_payload")
     .eq("organization_id", organizationId)
     .eq("store_id", storeId)
     .eq("related_conversation_id", conversationId)
@@ -2121,14 +2177,13 @@ async function detectOpenAssistantOperationalFlow(args: {
 
   const { data: pendingQueue, error: pendingQueueError } = await supabase
     .from("store_assistant_operational_task_queue")
-    .select("id, task_id, status")
+    .select("id, task_id, conversation_id, status")
     .eq("organization_id", organizationId)
     .eq("store_id", storeId)
     .eq("conversation_id", conversationId)
     .in("status", ["pending", "processing"])
     .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .limit(20);
 
   if (pendingQueueError) {
     throw new Error(
@@ -2136,14 +2191,69 @@ async function detectOpenAssistantOperationalFlow(args: {
     );
   }
 
-  if (pendingQueue) {
-    return {
-      blocked: true,
-      reason: "pending_operational_queue",
-      queueId: pendingQueue.id || null,
-      taskId: pendingQueue.task_id || null,
-      queueStatus: pendingQueue.status || null,
-    };
+  const pendingQueues = Array.isArray(pendingQueue)
+    ? pendingQueue
+    : pendingQueue
+      ? [pendingQueue]
+      : [];
+
+  for (const queue of pendingQueues) {
+    const queueTaskId = String(queue?.task_id || "").trim();
+    if (!queueTaskId) {
+      return {
+        blocked: true,
+        reason: "pending_operational_queue",
+        queueId: queue?.id || null,
+        taskId: null,
+        queueStatus: queue?.status || null,
+      };
+    }
+
+    let queuedTask = ((openTasks || []) as OpenOperationalTaskRow[]).find(
+      (task) => String(task.id || "") === queueTaskId,
+    ) || null;
+
+    if (!queuedTask) {
+      const { data: queuedTaskData, error: queuedTaskError } = await supabase
+        .from("store_assistant_operational_tasks")
+        .select("id, organization_id, store_id, task_type, status, related_lead_id, related_conversation_id, commercial_opportunity_id, task_payload")
+        .eq("id", queueTaskId)
+        .eq("organization_id", organizationId)
+        .eq("store_id", storeId)
+        .maybeSingle();
+
+      if (queuedTaskError) {
+        throw new Error(
+          `Falha ao classificar tarefa da fila operacional: ${queuedTaskError.message}`,
+        );
+      }
+      queuedTask = (queuedTaskData as OpenOperationalTaskRow | null) || null;
+    }
+
+    const taskIdentityMatches = Boolean(
+      queuedTask &&
+        String(queuedTask.organization_id || organizationId) === organizationId &&
+        String(queuedTask.store_id || storeId) === storeId &&
+        String(queuedTask.related_conversation_id || "") === conversationId &&
+        String(queue.conversation_id || conversationId) === conversationId &&
+        (queuedTask.task_type === "commercial_visit_request" ||
+          queuedTask.task_type === "commercial_quote_request"
+          ? Boolean(queuedTask.commercial_opportunity_id)
+          : true),
+    );
+
+    if (
+      !taskIdentityMatches ||
+      classifyAssistantOperationalTask(queuedTask).blocksSalesAi
+    ) {
+      return {
+        blocked: true,
+        reason: "pending_operational_queue",
+        queueId: queue?.id || null,
+        taskId: queueTaskId,
+        queueStatus: queue?.status || null,
+      };
+    }
   }
 
   return {
