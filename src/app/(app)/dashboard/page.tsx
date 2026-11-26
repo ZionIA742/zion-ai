@@ -240,6 +240,29 @@ const tabs: Array<{ id: DashboardTab; label: string; icon: string }> = [
   { id: "estoque", label: "Estoque", icon: "▤" },
 ];
 
+function DashboardIcon({ path, className = "h-5 w-5 shrink-0" }: {
+  path: string;
+  className?: string;
+}) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
+      className={className} aria-hidden="true">
+      <path d={path} />
+    </svg>
+  );
+}
+
+const dashboardTabIcons: Record<DashboardTab, string> = {
+  vendas: "",
+  leads: "M20 11a8 8 0 1 1-8-8 M16 11a4 4 0 1 1-4-4 M12 11l8-8 M16 3h4v4",
+  ia: "M7 7h10v10H7z M9 2v5 M15 2v5 M9 17v5 M15 17v5 M2 9h5 M2 15h5 M17 9h5 M17 15h5 M10 10h4v4h-4z",
+  agenda: "M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18",
+  estoque: "M12 3l9 5v8l-9 5-9-5V8z M3 8l9 5 9-5 M12 13v8",
+};
+
+const dashboardRefreshIcon = "M20 4v6h-6 M20 10a8 8 0 1 0 0 5";
+
 function formatNumber(value: number | null | undefined) {
   return new Intl.NumberFormat("pt-BR").format(Number(value || 0));
 }
@@ -392,8 +415,8 @@ function getMaxValue(values: number[]) {
 
 function EmptyState({ text }: { text: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50 px-4 py-5">
-      <p className="text-sm text-zinc-500">{text}</p>
+    <div className="rounded-xl border border-dashed border-zion-border bg-zion-canvas px-4 py-5">
+      <p className="text-sm text-zion-muted">{text}</p>
     </div>
   );
 }
@@ -401,7 +424,7 @@ function EmptyState({ text }: { text: string }) {
 function HorizontalBars({
   items,
   maxItems = 7,
-  barClassName = "bg-zinc-950",
+  barClassName = "bg-zion-primary",
 }: {
   items: Record<string, number>;
   maxItems?: number;
@@ -422,14 +445,14 @@ function HorizontalBars({
       {entries.map(([label, value]) => (
         <div key={label} className="min-w-0">
           <div className="mb-1 flex min-w-0 items-center justify-between gap-3 text-sm">
-            <span className="min-w-0 break-words text-zinc-700">
+            <span className="min-w-0 break-words text-zion-muted">
               {formatLabel(label)}
             </span>
-            <span className="shrink-0 font-medium text-zinc-950">
+            <span className="shrink-0 font-medium text-zion-ink">
               {formatNumber(value)}
             </span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-zinc-100">
+          <div className="h-2 overflow-hidden rounded-full bg-zion-canvas">
             <div
               className={`h-full rounded-full ${barClassName}`}
               style={{ width: `${Math.max(4, (value / max) * 100)}%` }}
@@ -457,13 +480,13 @@ function SplitProgress({
 
   return (
     <div className="min-w-0">
-      <div className="flex h-4 overflow-hidden rounded-full border border-zinc-200 bg-zinc-100">
+      <div className="flex h-4 overflow-hidden rounded-full border border-zion-border bg-zion-canvas">
         <div className="bg-blue-600" style={{ width: `${aiWidth}%` }} />
         <div className="bg-cyan-500" style={{ width: `${humanWidth}%` }} />
         <div className="bg-emerald-300" style={{ width: `${customerWidth}%` }} />
       </div>
 
-      <div className="mt-3 grid gap-2 text-xs text-zinc-600 sm:grid-cols-3">
+      <div className="mt-3 grid gap-2 text-xs text-zion-muted sm:grid-cols-3">
         <div className="break-words">
           <span className="mr-1 inline-block h-2 w-2 rounded-full bg-blue-600" />
           IA: {formatNumber(ai)}
@@ -483,7 +506,7 @@ function SplitProgress({
 
 function StatusPill({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex max-w-full rounded-full border border-zinc-200 bg-zinc-50 px-2 py-1 text-xs font-medium leading-tight text-zinc-700">
+    <span className="inline-flex max-w-full rounded-full border border-zion-border bg-zion-canvas px-2 py-1 text-xs font-medium leading-tight text-zion-muted">
       <span className="break-words">{children}</span>
     </span>
   );
@@ -507,23 +530,23 @@ function InfoList({
   }
 
   return (
-    <div className="divide-y divide-zinc-100 rounded-xl border border-zinc-200">
+    <div className="divide-y divide-zion-border rounded-xl border border-zion-border">
       {items.map((item) => (
         <div
           key={item.id}
           className="grid min-w-0 gap-3 px-4 py-3 text-sm md:grid-cols-[minmax(0,1fr)_auto]"
         >
           <div className="min-w-0">
-            <div className="break-words font-medium text-zinc-950">
+            <div className="break-words font-medium text-zion-ink">
               {item.title}
             </div>
             {item.subtitle ? (
-              <div className="mt-1 break-words leading-relaxed text-zinc-600">
+              <div className="mt-1 break-words leading-relaxed text-zion-muted">
                 {item.subtitle}
               </div>
             ) : null}
             {item.meta ? (
-              <div className="mt-2 flex min-w-0 flex-wrap gap-2 text-xs text-zinc-500">
+              <div className="mt-2 flex min-w-0 flex-wrap gap-2 text-xs text-zion-muted">
                 {item.meta}
               </div>
             ) : null}
@@ -569,14 +592,14 @@ function CatalogItemsList({
       {items.map((item) => (
         <div
           key={item.id}
-          className="rounded-2xl border border-zinc-200 bg-white p-4"
+          className="rounded-2xl border border-zion-border bg-zion-surface p-4"
         >
           <div className="flex min-w-0 items-start justify-between gap-3">
             <div className="min-w-0">
-              <h4 className="break-words text-base font-semibold text-zinc-950">
+              <h4 className="break-words text-base font-semibold text-zion-ink">
                 {item.name}
               </h4>
-              <p className="mt-1 break-words text-sm text-zinc-600">
+              <p className="mt-1 break-words text-sm text-zion-muted">
                 SKU: {item.sku || "Sem SKU"}
               </p>
               {lowStockItemIds?.has(item.id) ? (
@@ -590,26 +613,26 @@ function CatalogItemsList({
               ) : null}
             </div>
 
-            <span className="shrink-0 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-semibold text-zinc-700">
+            <span className="shrink-0 rounded-full border border-zion-border bg-zion-canvas px-3 py-1 text-xs font-semibold text-zion-muted">
               {item.isActive ? "Ativo" : "Inativo"}
             </span>
           </div>
 
-          <div className="mt-3 grid gap-2 text-sm text-zinc-600 sm:grid-cols-2">
+          <div className="mt-3 grid gap-2 text-sm text-zion-muted sm:grid-cols-2">
             <div>
-              <span className="font-medium text-zinc-950">Categoria: </span>
+              <span className="font-medium text-zion-ink">Categoria: </span>
               {item.categoryLabel || "Sem categoria"}
             </div>
             <div>
-              <span className="font-medium text-zinc-950">Estoque: </span>
+              <span className="font-medium text-zion-ink">Estoque: </span>
               {getDashboardItemStockValue(item)}
             </div>
             <div>
-              <span className="font-medium text-zinc-950">Valor unitário: </span>
+              <span className="font-medium text-zion-ink">Valor unitário: </span>
               {getDashboardItemPriceLabel(item)}
             </div>
             <div>
-              <span className="font-medium text-zinc-950">Valor em estoque: </span>
+              <span className="font-medium text-zion-ink">Valor em estoque: </span>
               {getDashboardInventoryValueLabel(item)}
             </div>
           </div>
@@ -630,7 +653,7 @@ function DashboardPanel({
 }) {
   return (
     <section
-      className={`min-w-0 rounded-[6px] border border-zinc-300 bg-white p-3 shadow-sm ${className}`}
+      className={`min-w-0 rounded-xl border border-zion-border bg-zion-surface p-3 shadow-sm ${className}`}
     >
       {children}
     </section>
@@ -646,11 +669,11 @@ function PanelTitle({
 }) {
   return (
     <div className="mb-2 min-w-0">
-      <h3 className="break-words text-sm font-semibold uppercase tracking-[0.08em] text-zinc-950">
-        {title}
+      <h3 className="break-words text-base font-semibold text-zion-ink">
+        <DashboardMetricHeading title={title} />
       </h3>
       {helper ? (
-        <p className="mt-1 break-words text-[11px] leading-relaxed text-zinc-500">
+        <p className="mt-1 break-words text-[11px] leading-relaxed text-zion-muted">
           {helper}
         </p>
       ) : null}
@@ -667,53 +690,79 @@ type DashboardMetricAccent =
   | "orange"
   | "red";
 
-const dashboardMetricAccentClasses: Record<
-  DashboardMetricAccent,
-  { border: string; top: string; value: string; hover: string }
-> = {
-  neutral: {
-    border: "border-zinc-300",
-    top: "border-t-zinc-700",
-    value: "text-zinc-950",
-    hover: "hover:border-zinc-950",
-  },
-  blue: {
-    border: "border-blue-200",
-    top: "border-t-blue-600",
-    value: "text-blue-700",
-    hover: "hover:border-blue-500",
-  },
-  cyan: {
-    border: "border-cyan-200",
-    top: "border-t-cyan-600",
-    value: "text-cyan-700",
-    hover: "hover:border-cyan-500",
-  },
-  green: {
-    border: "border-emerald-200",
-    top: "border-t-emerald-600",
-    value: "text-emerald-700",
-    hover: "hover:border-emerald-500",
-  },
-  amber: {
-    border: "border-amber-200",
-    top: "border-t-amber-500",
-    value: "text-amber-700",
-    hover: "hover:border-amber-500",
-  },
-  orange: {
-    border: "border-orange-200",
-    top: "border-t-orange-500",
-    value: "text-orange-700",
-    hover: "hover:border-orange-500",
-  },
-  red: {
-    border: "border-red-200",
-    top: "border-t-red-500",
-    value: "text-red-700",
-    hover: "hover:border-red-500",
-  },
-};
+
+
+function dashboardMetricTone(title: string) {
+  if (["Estoque baixo", "Pendentes", "Follow-ups pendentes"].includes(title)) {
+    return "text-zion-warning";
+  }
+
+  if (["Estoque zerado", "Estados urgentes", "Com erro"].includes(title)) {
+    return "text-zion-danger";
+  }
+
+  if (title === "Com estoque") {
+    return "text-zion-success";
+  }
+
+  return "text-zion-ink";
+}
+
+function DashboardMetricHeading({
+  title,
+  accent = "neutral",
+}: {
+  title: string;
+  accent?: DashboardMetricAccent;
+}) {
+  const tone = dashboardMetricTone(title);
+
+  const paths: Record<string, string> = {
+    "Leads recentes": "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-4 M17 3a4 4 0 0 1 0 8",
+    "Proximos compromissos": "M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M12 13v4l3 1",
+    "Itens que mais saem": "M3 17l6-6 4 4 8-9 M15 6h6v6",
+    "Processos com maior presenca da IA": "M7 7h10v10H7z M9 2v5 M15 2v5 M9 17v5 M15 17v5 M2 9h5 M2 15h5 M17 9h5 M17 15h5 M10 10h4v4h-4z",
+    "O que a IA esta fazendo": "M2 12h5l3-7 4 14 3-7h5",
+    "Formas de pagamento": "M3 5h18v14H3z M3 10h18 M6 15h4",
+    "Regiao que mais vende": "M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6",
+    "Produtos mais vendidos": "M12 3l9 5v8l-9 5-9-5V8z M3 8l9 5 9-5 M12 13v8",
+    "Leads hoje": salesMetricIcons.slate,
+    "Ultimos 7 dias": dashboardTabIcons.agenda,
+    "Leads no mes": salesMetricIcons.blue,
+    "Total de leads": salesMetricIcons.slate,
+    "Mensagens da IA": "M4 4h16v12H9l-5 4z",
+    "Conversas com IA": "M4 4h16v12H9l-5 4z",
+    "Pendencias da IA": "M12 3L2 21h20z M12 9v5 M12 17h.01",
+    "Compromisso do dia": dashboardTabIcons.agenda,
+    "Estados urgentes": "M12 3L2 21h20z M12 9v5 M12 17h.01",
+    "Follow-ups pendentes": "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18 M12 7v5l3 2",
+    "Follow-ups no mes": dashboardTabIcons.agenda,
+    "Itens no catalogo": dashboardTabIcons.estoque,
+    "Com estoque": "M4 12l5 5L20 6",
+    "Estoque baixo": "M12 3L2 21h20z M12 9v5 M12 17h.01",
+    "Estoque zerado": "M5 5l14 14 M19 5L5 19",
+    "Valor em estoque": salesMetricIcons.blue,
+    "Pendentes": "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18 M12 7v5l3 2",
+    "Com erro": "M5 5l14 14 M19 5L5 19",
+  };
+
+  const key = title.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+  const path = paths[key] ||
+    (accent === "cyan"
+      ? dashboardTabIcons.agenda
+      : salesMetricIcons.blue);
+
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <DashboardIcon
+        path={path}
+        className={`h-5 w-5 shrink-0 ${tone === "text-zion-ink" ? "text-zion-accent" : tone}`}
+      />
+      <span className="min-w-0 break-words">{title}</span>
+    </span>
+  );
+}
 
 function ExecutiveNumberCard({
   title,
@@ -728,20 +777,19 @@ function ExecutiveNumberCard({
   className?: string;
   accent?: DashboardMetricAccent;
 }) {
-  const classes = dashboardMetricAccentClasses[accent];
 
   return (
     <div
-      className={`min-w-0 rounded-[6px] border border-t-4 bg-white p-2.5 text-center shadow-sm ${classes.border} ${classes.top} ${className}`}
+      className={`min-w-0 rounded-xl border border-zion-border bg-zion-surface p-3 text-left shadow-sm ${className}`}
     >
-      <p className="break-words text-xs font-medium uppercase tracking-[0.1em] text-zinc-500">
-        {title}
+      <p className="text-sm font-semibold text-zion-ink">
+        <DashboardMetricHeading title={title} accent={accent} />
       </p>
-      <p className={`mt-1 break-words text-xl font-semibold tracking-tight ${classes.value}`}>
+      <p className={`mt-2 break-words text-2xl font-bold tracking-tight ${dashboardMetricTone(title)}`}>
         {value}
       </p>
       {helper ? (
-        <p className="mt-1 break-words text-[11px] leading-relaxed text-zinc-500">
+        <p className="mt-1 break-words text-[11px] leading-relaxed text-zion-muted">
           {helper}
         </p>
       ) : null}
@@ -762,22 +810,21 @@ function ClickableExecutiveNumberCard({
   onClick: () => void;
   accent?: DashboardMetricAccent;
 }) {
-  const classes = dashboardMetricAccentClasses[accent];
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`min-w-0 rounded-[6px] border border-t-4 bg-white p-2.5 text-center shadow-sm transition hover:shadow ${classes.border} ${classes.top} ${classes.hover}`}
+      className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-3 text-left shadow-sm transition hover:border-zion-accent hover:shadow"
     >
-      <p className="break-words text-xs font-medium uppercase tracking-[0.1em] text-zinc-500">
-        {title}
+      <p className="text-sm font-semibold text-zion-ink">
+        <DashboardMetricHeading title={title} accent={accent} />
       </p>
-      <p className={`mt-1 break-words text-xl font-semibold tracking-tight ${classes.value}`}>
+      <p className={`mt-2 break-words text-2xl font-bold tracking-tight ${dashboardMetricTone(title)}`}>
         {value}
       </p>
       {helper ? (
-        <p className="mt-1 break-words text-[11px] leading-relaxed text-zinc-500">
+        <p className="mt-1 break-words text-[11px] leading-relaxed text-zion-muted">
           {helper}
         </p>
       ) : null}
@@ -813,10 +860,13 @@ function GoalGauge({
     <button
       type="button"
       onClick={onClick}
-      className="min-h-0 min-w-0 rounded-[4px] border border-zinc-300 bg-white p-3 text-left shadow-sm transition hover:border-zinc-950 hover:shadow"
+      className="min-h-0 min-w-0 rounded-xl border border-zion-border bg-zion-surface p-3 text-left shadow-sm transition hover:border-zion-accent hover:shadow"
     >
       <div className="text-center">
-        <h3 className="text-base font-medium text-zinc-950">Meta do mês</h3>
+        <h3 className="flex items-center justify-center gap-2 text-base font-semibold text-zion-ink">
+  <DashboardIcon path={dashboardTabIcons.leads} className="h-5 w-5 text-zion-accent" />
+  Meta do mês
+</h3>
       </div>
 
       <div className="mt-2 flex flex-col items-center">
@@ -829,7 +879,7 @@ function GoalGauge({
             <path
               d="M 38 126 A 117 117 0 0 1 272 126"
               fill="none"
-              stroke="#e4e4e7"
+              stroke="var(--color-zion-border)"
               strokeWidth="22"
               strokeLinecap="round"
             />
@@ -837,7 +887,7 @@ function GoalGauge({
               <path
                 d="M 38 126 A 117 117 0 0 1 272 126"
                 fill="none"
-                stroke="#16a34a"
+                stroke="var(--color-zion-accent)"
                 strokeWidth="22"
                 strokeLinecap="round"
                 strokeDasharray={`${filledLength} ${arcLength}`}
@@ -846,24 +896,29 @@ function GoalGauge({
           </svg>
 
           <div className="absolute left-1/2 top-[82px] -translate-x-1/2 -translate-y-1/2">
-            <span className="inline-flex min-w-[62px] items-center justify-center rounded-full border border-zinc-200 bg-white px-3 py-2 text-lg font-semibold leading-none text-zinc-950 shadow-sm">
-              {canShowProgress ? formatPercent(displayPercent) : "--"}
-            </span>
+            <div className="flex flex-col items-center text-center">
+              <span className="text-3xl font-bold leading-none tracking-tight text-zion-ink sm:text-4xl">
+                {canShowProgress ? formatPercent(displayPercent) : "--"}
+              </span>
+              <span className="mt-1 text-xs font-medium text-zion-muted">
+                {canShowProgress ? "da meta" : "Sem dados"}
+              </span>
+            </div>
           </div>
 
-          <span className="absolute bottom-[6px] left-[24px] inline-flex min-w-[44px] -translate-x-1/2 items-center justify-center rounded-full bg-zinc-100 px-2 py-1 text-[11px] font-semibold leading-none text-zinc-700">
+          <span className="absolute bottom-[6px] left-[24px] inline-flex min-w-[44px] -translate-x-1/2 items-center justify-center rounded-full bg-zion-canvas px-2 py-1 text-[11px] font-semibold leading-none text-zion-muted">
             0%
           </span>
-          <span className="absolute bottom-[6px] right-[24px] inline-flex min-w-[44px] translate-x-1/2 items-center justify-center rounded-full bg-zinc-100 px-2 py-1 text-[11px] font-semibold leading-none text-zinc-700">
+          <span className="absolute bottom-[6px] right-[24px] inline-flex min-w-[44px] translate-x-1/2 items-center justify-center rounded-full bg-zion-canvas px-2 py-1 text-[11px] font-semibold leading-none text-zion-muted">
             100%
           </span>
         </div>
 
         <div className="-mt-1 w-full max-w-[270px] text-center">
-          <p className="break-words text-base font-medium leading-snug text-zinc-950">
+          <p className="break-words text-base font-medium leading-snug text-zion-ink">
             Meta: {hasGoal ? formatCurrencyFromCents(configuredGoalCents) : "Não definida"}
           </p>
-          <p className="mt-1 break-words text-base font-medium leading-snug text-zinc-950">
+          <p className="mt-1 break-words text-base font-medium leading-snug text-zion-ink">
             Hoje: {hasGoal && revenueKnown ? formatCurrencyFromCents(currentRevenueCents) : "Indisponivel"}
           </p>
         </div>
@@ -935,18 +990,18 @@ function CommercialReadingPanel({
     <button
       type="button"
       onClick={onClick}
-      className="block w-full min-w-0 rounded-[4px] border border-zinc-300 bg-white p-4 text-left shadow-sm transition hover:border-zinc-950 hover:shadow"
+      className="block w-full min-w-0 rounded-xl border border-zion-border bg-zion-surface p-4 text-left shadow-sm transition hover:border-zion-accent hover:shadow"
     >
       <div className="flex min-w-0 items-start justify-between gap-4">
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.08em] text-zinc-950">
+          <h3 className="text-sm font-semibold uppercase tracking-[0.08em] text-zion-ink">
             Leitura comercial
           </h3>
-          <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+          <p className="mt-1 text-xs leading-relaxed text-zion-muted">
             Resumo do que merece atenção comercial agora.
           </p>
         </div>
-        <span className="shrink-0 text-xs font-semibold text-zinc-600">
+        <span className="shrink-0 text-xs font-semibold text-zion-muted">
           Ver análise ›
         </span>
       </div>
@@ -957,29 +1012,29 @@ function CommercialReadingPanel({
         >
           {primaryInsight.eyebrow}
         </p>
-        <p className="mt-1 break-words text-lg font-semibold tracking-tight text-zinc-950">
+        <p className="mt-1 break-words text-lg font-semibold tracking-tight text-zion-ink">
           {primaryInsight.title}
         </p>
-        <p className="mt-1 max-w-4xl break-words text-sm leading-relaxed text-zinc-600">
+        <p className="mt-1 max-w-4xl break-words text-sm leading-relaxed text-zion-muted">
           {primaryInsight.text}
         </p>
       </div>
 
-      <div className="mt-5 grid min-w-0 border-t border-zinc-200 pt-4 sm:grid-cols-3">
+      <div className="mt-5 grid min-w-0 border-t border-zion-border pt-4 sm:grid-cols-3">
         {compactInsights.map((item, index) => (
           <div
             key={item.label}
             className={`min-w-0 py-2 sm:py-0 ${
-              index > 0 ? "sm:border-l sm:border-zinc-200 sm:pl-4" : ""
+              index > 0 ? "sm:border-l sm:border-zion-border sm:pl-4" : ""
             } ${index < compactInsights.length - 1 ? "sm:pr-4" : ""}`}
           >
             <div className="flex items-center gap-2">
               <span className={`h-2 w-2 shrink-0 rounded-full ${item.dot}`} />
-              <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-500">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-zion-muted">
                 {item.label}
               </span>
             </div>
-            <p className="mt-2 break-words text-sm font-semibold text-zinc-950">
+            <p className="mt-2 break-words text-sm font-semibold text-zion-ink">
               {item.value}
             </p>
           </div>
@@ -1049,7 +1104,7 @@ function CommercialReadingDetail({
           helper="Interpretação dos sinais comerciais que o dashboard já consegue comprovar."
         />
 
-        <div className="divide-y divide-zinc-100">
+        <div className="divide-y divide-zion-border">
           {items.map((item) => (
             <div
               key={item.label}
@@ -1057,13 +1112,13 @@ function CommercialReadingDetail({
             >
               <div className="flex items-center gap-2">
                 <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${item.dot}`} />
-                <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-zinc-500">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-zion-muted">
                   {item.label}
                 </span>
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-zinc-950">{item.value}</p>
-                <p className="mt-1 text-xs leading-relaxed text-zinc-600">{item.text}</p>
+                <p className="text-sm font-semibold text-zion-ink">{item.value}</p>
+                <p className="mt-1 text-xs leading-relaxed text-zion-muted">{item.text}</p>
               </div>
             </div>
           ))}
@@ -1086,7 +1141,7 @@ function CommercialReadingDetail({
           ].map((item) => (
             <div
               key={item}
-              className="border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-700"
+              className="border border-zion-border bg-zion-canvas px-3 py-2 text-sm text-zion-muted"
             >
               {item}
             </div>
@@ -1108,47 +1163,15 @@ const salesPeriodViews: Array<{ id: SalesPeriodView; label: string }> = [
   { id: "day", label: "Dia" },
 ];
 
-const salesAccentClasses: Record<
-  SalesAccent,
-  { border: string; bar: string; badge: string; value: string }
-> = {
-  blue: {
-    border: "border-blue-200",
-    bar: "bg-blue-600",
-    badge: "bg-blue-50 text-blue-700",
-    value: "text-blue-700",
-  },
-  green: {
-    border: "border-emerald-200",
-    bar: "bg-emerald-600",
-    badge: "bg-emerald-50 text-emerald-700",
-    value: "text-emerald-700",
-  },
-  cyan: {
-    border: "border-cyan-200",
-    bar: "bg-cyan-600",
-    badge: "bg-cyan-50 text-cyan-700",
-    value: "text-cyan-700",
-  },
-  amber: {
-    border: "border-amber-200",
-    bar: "bg-amber-500",
-    badge: "bg-amber-50 text-amber-700",
-    value: "text-amber-700",
-  },
-  orange: {
-    border: "border-orange-200",
-    bar: "bg-orange-500",
-    badge: "bg-orange-50 text-orange-700",
-    value: "text-orange-700",
-  },
-  slate: {
-    border: "border-slate-300",
-    bar: "bg-slate-700",
-    badge: "bg-slate-100 text-slate-700",
-    value: "text-slate-800",
-  },
+const salesMetricIcons: Record<SalesAccent, string> = {
+  blue: "M4 20V12h3v8 M10 20V8h3v12 M16 20V4h3v16",
+  green: "M2 3h3l3 12h11l3-9H6 M10 20a1 1 0 1 0 0 .01 M18 20a1 1 0 1 0 0 .01",
+  cyan: "M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18",
+  amber: "M12 3l9 5-9 5-9-5z M3 12l9 5 9-5 M3 16l9 5 9-5",
+  orange: "M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z",
+  slate: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-4 M17 3a4 4 0 0 1 0 8",
 };
+
 
 function SalesMetricTile({
   title,
@@ -1163,23 +1186,22 @@ function SalesMetricTile({
   accent?: SalesAccent;
   onClick: () => void;
 }) {
-  const classes = salesAccentClasses[accent];
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`relative min-w-0 overflow-hidden rounded-[4px] border bg-white p-3 text-left shadow-sm transition hover:border-zinc-950 hover:shadow ${classes.border}`}
+      className="relative min-w-0 overflow-hidden rounded-xl border border-zion-border bg-zion-surface p-3 text-left shadow-sm transition hover:border-zion-accent hover:shadow"
     >
-      <span className={`absolute inset-x-0 top-0 h-1 ${classes.bar}`} />
-      <p className="pt-1 text-[11px] font-semibold uppercase tracking-[0.11em] text-zinc-500">
-        {title}
+      <p className="flex items-center gap-2 text-sm font-semibold text-zion-ink">
+        <DashboardIcon path={salesMetricIcons[accent]} className="h-5 w-5 shrink-0 text-zion-accent" />
+        <span className="min-w-0 break-words">{title}</span>
       </p>
-      <p className={`mt-2 break-words text-xl font-semibold tracking-tight ${classes.value}`}>
+      <p className="mt-3 break-words text-2xl font-bold tracking-tight text-zion-ink">
         {value}
       </p>
       {helper ? (
-        <p className="mt-1 break-words text-[11px] leading-relaxed text-zinc-500">
+        <p className="mt-1 break-words text-[11px] leading-relaxed text-zion-muted">
           {helper}
         </p>
       ) : null}
@@ -1351,9 +1373,9 @@ function SalesCalendarPlaceholder({
   helper?: string;
 }) {
   return (
-    <div className="mt-3 border-t border-zinc-200 pt-3">
-      <p className="text-sm font-semibold text-zinc-800">{label}</p>
-      <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">{helper}</p>
+    <div className="mt-3 border-t border-zion-border pt-3">
+      <p className="text-sm font-semibold text-zion-ink">{label}</p>
+      <p className="mt-1 text-[11px] leading-relaxed text-zion-muted">{helper}</p>
     </div>
   );
 }
@@ -1440,15 +1462,16 @@ function SalesPeriodExplorer({
       ref={salesFullscreenRef}
       className={
         isSalesExpanded
-          ? "h-screen w-screen overflow-y-auto bg-zinc-100 text-zinc-950"
+          ? "h-screen w-screen overflow-y-auto bg-zion-canvas text-zion-ink"
           : "min-w-0"
       }
     >
-      <DashboardPanel className="rounded-[4px] border-zinc-400 p-0 shadow-sm">
-      <div className="border-b border-zinc-300 bg-zinc-950 px-4 py-3 text-white">
+      <DashboardPanel className="rounded-xl border-zion-border p-0 shadow-sm">
+      <div className="rounded-t-xl border-b border-zion-border bg-zion-surface px-4 py-3 text-zion-ink">
         <div className="flex min-w-0 flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+            <p className="flex items-center gap-2 text-lg font-semibold text-zion-ink">
+              <DashboardIcon path="M4 20V12h3v8 M10 20V8h3v12 M16 20V4h3v16" className="h-5 w-5 text-zion-accent" />
               Histórico de vendas
             </p>
             <h3 className="mt-1 break-words text-lg font-semibold">
@@ -1463,21 +1486,21 @@ function SalesPeriodExplorer({
                 onClick={() => void toggleSalesFullscreen()}
                 aria-pressed={isSalesExpanded}
                 title={isSalesExpanded ? "Sair do modo expandido" : "Expandir histórico de vendas"}
-                className={`min-h-11 rounded-[4px] px-3 py-2 text-xs font-semibold transition ${
+                className={`min-h-11 rounded-xl px-3 py-2 text-xs font-semibold transition ${
                   isSalesExpanded
-                    ? "bg-white text-zinc-950 hover:bg-zinc-200"
-                    : "border border-zinc-600 bg-zinc-900 text-white hover:bg-zinc-800"
+                    ? "bg-zion-primary text-white hover:bg-zion-primary-hover"
+                    : "border border-zion-border bg-zion-surface text-zion-primary hover:bg-zion-selected"
                 }`}
               >
                 {isSalesExpanded ? "Sair do modo expandido" : "Expandir"}
               </button>
             ) : null}
-            <div className="flex overflow-hidden rounded-[4px] border border-zinc-700 bg-zinc-900">
+            <div className="flex overflow-hidden rounded-lg border border-zion-border bg-zion-surface">
               {view !== "year" ? (
                 <button
                   type="button"
                   onClick={() => onAnchorDateChange(shiftSalesPeriod(anchorDate, view, -1))}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center border-r border-zinc-700 px-3 py-2 text-sm font-semibold text-zinc-200 transition hover:bg-zinc-800"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center border-r border-zion-border px-3 py-2 text-sm font-semibold text-zion-primary transition hover:bg-zion-selected"
                   aria-label="Período anterior"
                 >
                   ‹
@@ -1486,7 +1509,7 @@ function SalesPeriodExplorer({
               <button
                 type="button"
                 onClick={goToday}
-                className="inline-flex min-h-11 items-center justify-center px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-zinc-800"
+                className="inline-flex min-h-11 items-center justify-center px-3 py-2 text-xs font-semibold text-zion-primary transition hover:bg-zion-selected"
               >
                 Hoje
               </button>
@@ -1494,7 +1517,7 @@ function SalesPeriodExplorer({
                 <button
                   type="button"
                   onClick={() => onAnchorDateChange(shiftSalesPeriod(anchorDate, view, 1))}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center border-l border-zinc-700 px-3 py-2 text-sm font-semibold text-zinc-200 transition hover:bg-zinc-800"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center border-l border-zion-border px-3 py-2 text-sm font-semibold text-zion-primary transition hover:bg-zion-selected"
                   aria-label="Próximo período"
                 >
                   ›
@@ -1502,7 +1525,7 @@ function SalesPeriodExplorer({
               ) : null}
             </div>
 
-            <div className="flex flex-wrap gap-1 rounded-[4px] border border-zinc-700 bg-zinc-900 p-1">
+            <div className="flex flex-wrap gap-1 rounded-lg border border-zion-border bg-zion-canvas p-1">
               {salesPeriodViews.map((item) => {
                 const isActive = item.id === view;
                 return (
@@ -1510,10 +1533,10 @@ function SalesPeriodExplorer({
                     key={item.id}
                     type="button"
                     onClick={() => onViewChange(item.id)}
-                    className={`min-h-11 rounded-[3px] px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`min-h-11 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
                       isActive
-                        ? "bg-white text-zinc-950"
-                        : "text-zinc-300 hover:bg-zinc-800 hover:text-white"
+                        ? "bg-zion-primary text-white"
+                        : "text-zion-ink hover:bg-zion-selected"
                     }`}
                   >
                     {item.label}
@@ -1525,7 +1548,7 @@ function SalesPeriodExplorer({
         </div>
       </div>
 
-      <div className="bg-zinc-100 p-3">
+      <div className="bg-zion-canvas p-3">
         {salesFullscreenError ? (
           <p role="alert" className="mb-3 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">
             {salesFullscreenError}
@@ -1547,15 +1570,15 @@ function SalesPeriodExplorer({
                     setYearBreakdown("months");
                     onViewChange("month");
                   }}
-                  className={`min-h-[116px] min-w-0 rounded-[4px] border bg-white p-3 text-left shadow-sm transition hover:border-blue-500 hover:shadow ${
-                    isCurrentYear ? "border-blue-500 ring-1 ring-blue-100" : "border-zinc-300"
+                  className={`min-h-[116px] min-w-0 rounded-xl border bg-zion-surface p-3 text-left shadow-sm transition hover:border-blue-500 hover:shadow ${
+                    isCurrentYear ? "border-blue-500 ring-1 ring-blue-100" : "border-zion-border"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xl font-semibold text-zinc-950">
+                    <span className="text-xl font-semibold text-zion-ink">
                       {getSalesYear(yearDate)}
                     </span>
-                    <span className="rounded-[3px] bg-blue-50 px-2 py-1 text-[10px] font-semibold text-blue-700">
+                    <span className="rounded-md bg-blue-50 px-2 py-1 text-[10px] font-semibold text-blue-700">
                       {isCurrentYear ? "Atual" : "Ver meses"}
                     </span>
                   </div>
@@ -1568,16 +1591,16 @@ function SalesPeriodExplorer({
 
         {view === "month" ? (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-zinc-300 bg-white p-3">
-              <div className="flex flex-wrap gap-1 rounded-[4px] border border-zinc-200 bg-zinc-100 p-1">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zion-border bg-zion-surface p-3">
+              <div className="flex flex-wrap gap-1 rounded-xl border border-zion-border bg-zion-canvas p-1">
                 <button
                   type="button"
                   onClick={() => setYearBreakdown("months")}
                   aria-pressed={yearBreakdown === "months"}
-                  className={`rounded-[3px] px-3 py-2 text-xs font-semibold ${
+                  className={`rounded-md px-3 py-2 text-xs font-semibold ${
                     yearBreakdown === "months"
-                      ? "bg-zinc-950 text-white"
-                      : "text-zinc-700 hover:bg-zinc-200"
+                      ? "bg-zion-primary text-white"
+                      : "text-zion-muted hover:bg-zion-selected"
                   }`}
                 >
                   Meses
@@ -1586,17 +1609,17 @@ function SalesPeriodExplorer({
                   type="button"
                   onClick={() => setYearBreakdown("weeks")}
                   aria-pressed={yearBreakdown === "weeks"}
-                  className={`rounded-[3px] px-3 py-2 text-xs font-semibold ${
+                  className={`rounded-md px-3 py-2 text-xs font-semibold ${
                     yearBreakdown === "weeks"
-                      ? "bg-zinc-950 text-white"
-                      : "text-zinc-700 hover:bg-zinc-200"
+                      ? "bg-zion-primary text-white"
+                      : "text-zion-muted hover:bg-zion-selected"
                   }`}
                 >
                   Semanas do ano
                 </button>
               </div>
               {yearBreakdown === "weeks" ? (
-                <p className="text-xs font-medium text-zinc-600">
+                <p className="text-xs font-medium text-zion-muted">
                   {isoYearWeeks.length} semanas em {getSalesYear(anchorDate)}
                 </p>
               ) : null}
@@ -1605,7 +1628,7 @@ function SalesPeriodExplorer({
             {yearBreakdown === "weeks" ? (
               <div
                 aria-label={`Semanas do ano ${getSalesYear(anchorDate)}`}
-                className={`space-y-1 overflow-y-auto rounded-[4px] border border-zinc-300 bg-white p-2 ${
+                className={`space-y-1 overflow-y-auto rounded-xl border border-zion-border bg-zion-surface p-2 ${
                   isSalesExpanded
                     ? "max-h-[calc(100vh-210px)]"
                     : "max-h-[460px]"
@@ -1619,17 +1642,17 @@ function SalesPeriodExplorer({
                       onAnchorDateChange(weekDate);
                       onViewChange("week");
                     }}
-                    className="flex w-full flex-wrap items-center justify-between gap-3 rounded-[4px] border border-zinc-200 bg-white px-4 py-3 text-left transition hover:border-cyan-500 hover:bg-cyan-50"
+                    className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-zion-border bg-zion-surface px-4 py-3 text-left transition hover:border-cyan-500 hover:bg-cyan-50"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-zinc-950">
+                      <p className="text-sm font-semibold text-zion-ink">
                         Semana {String(index + 1).padStart(2, "0")}
                       </p>
-                      <p className="mt-1 text-xs text-zinc-500">
+                      <p className="mt-1 text-xs text-zion-muted">
                         {formatSalesISOWeekPeriod(weekDate)}
                       </p>
                     </div>
-                    <span className="text-sm font-semibold text-zinc-500">
+                    <span className="text-sm font-semibold text-zion-muted">
                       Sem dados
                     </span>
                   </button>
@@ -1658,12 +1681,12 @@ function SalesPeriodExplorer({
                     onAnchorDateChange(targetDate);
                     onViewChange("week");
                   }}
-                  className={`min-h-[126px] min-w-0 rounded-[4px] border bg-white p-3 text-left shadow-sm transition hover:border-cyan-500 hover:shadow ${
-                    isCurrentMonth ? "border-cyan-500 ring-1 ring-cyan-100" : "border-zinc-300"
+                  className={`min-h-[126px] min-w-0 rounded-xl border bg-zion-surface p-3 text-left shadow-sm transition hover:border-cyan-500 hover:shadow ${
+                    isCurrentMonth ? "border-cyan-500 ring-1 ring-cyan-100" : "border-zion-border"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-zinc-950">
+                    <span className="text-sm font-semibold text-zion-ink">
                       {capitalizeSalesLabel(
                         new Intl.DateTimeFormat("pt-BR", {
                           timeZone: "UTC",
@@ -1672,11 +1695,11 @@ function SalesPeriodExplorer({
                       )}
                     </span>
                     {isCurrentMonth ? (
-                      <span className="rounded-[3px] bg-cyan-600 px-2 py-1 text-[10px] font-semibold text-white">
+                      <span className="rounded-md bg-cyan-600 px-2 py-1 text-[10px] font-semibold text-white">
                         Atual
                       </span>
                     ) : (
-                      <span className="rounded-[3px] bg-cyan-50 px-2 py-1 text-[10px] font-semibold text-cyan-700">
+                      <span className="rounded-md bg-cyan-50 px-2 py-1 text-[10px] font-semibold text-cyan-700">
                         Ver semana
                       </span>
                     )}
@@ -1702,18 +1725,18 @@ function SalesPeriodExplorer({
                       key={`${getSalesYear(day)}-${getSalesMonth(day)}-${getSalesDate(day)}`}
                       type="button"
                       onClick={() => onAnchorDateChange(day)}
-                      className={`relative min-h-[112px] min-w-0 rounded-[6px] border bg-white px-3 py-3 text-left shadow-sm transition hover:border-cyan-500 hover:shadow ${
+                      className={`relative min-h-[112px] min-w-0 rounded-xl border bg-zion-surface px-3 py-3 text-left shadow-sm transition hover:border-cyan-500 hover:shadow ${
                         isSelected
                           ? "border-cyan-500 ring-2 ring-cyan-100"
-                          : "border-zinc-300"
+                          : "border-zion-border"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-500">
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-zion-muted">
                             {formatSalesDay(day)}
                           </p>
-                          <p className="mt-1 text-2xl font-semibold text-zinc-950">
+                          <p className="mt-1 text-2xl font-semibold text-zion-ink">
                             {formatSalesDayNumber(day)}
                           </p>
                         </div>
@@ -1724,11 +1747,11 @@ function SalesPeriodExplorer({
                         ) : null}
                       </div>
 
-                      <div className="mt-3 border-t border-zinc-200 pt-2">
+                      <div className="mt-3 border-t border-zion-border pt-2">
                         <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-emerald-700">
                           Vendas
                         </p>
-                        <p className="mt-1 text-sm font-semibold text-zinc-950">
+                        <p className="mt-1 text-sm font-semibold text-zion-ink">
                           Sem dados
                         </p>
                       </div>
@@ -1738,13 +1761,13 @@ function SalesPeriodExplorer({
               </div>
             </div>
 
-            <div className="rounded-[6px] border border-zinc-300 bg-white p-4 shadow-sm">
-              <div className="flex min-w-0 flex-col gap-3 border-b border-zinc-200 pb-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="rounded-xl border border-zion-border bg-zion-surface p-4 shadow-sm">
+              <div className="flex min-w-0 flex-col gap-3 border-b border-zion-border pb-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-cyan-700">
                     Dia selecionado
                   </p>
-                  <h4 className="mt-1 text-base font-semibold text-zinc-950">
+                  <h4 className="mt-1 text-base font-semibold text-zion-ink">
                     {capitalizeSalesLabel(
                       new Intl.DateTimeFormat("pt-BR", {
                         timeZone: "UTC",
@@ -1754,7 +1777,7 @@ function SalesPeriodExplorer({
                       }).format(anchorDate)
                     )}
                   </h4>
-                  <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+                  <p className="mt-1 text-xs leading-relaxed text-zion-muted">
                     Selecione outro dia acima para comparar a semana sem sair desta visão.
                   </p>
                 </div>
@@ -1762,7 +1785,7 @@ function SalesPeriodExplorer({
                 <button
                   type="button"
                   onClick={() => onViewChange("day")}
-                  className="shrink-0 rounded-[4px] border border-zinc-300 bg-zinc-950 px-3 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800"
+                  className="shrink-0 rounded-xl border border-zion-border bg-zion-primary px-3 py-2 text-xs font-semibold text-white transition hover:bg-zion-primary-hover"
                 >
                   Abrir dia
                 </button>
@@ -1773,25 +1796,25 @@ function SalesPeriodExplorer({
                   <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-emerald-700">
                     Vendas
                   </p>
-                  <p className="mt-1 text-base font-semibold text-zinc-950">Sem dados</p>
+                  <p className="mt-1 text-base font-semibold text-zion-ink">Sem dados</p>
                 </div>
                 <div className="border-l-4 border-blue-500 bg-blue-50 px-3 py-3">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-blue-700">
                     Faturamento
                   </p>
-                  <p className="mt-1 text-base font-semibold text-zinc-950">Sem dados</p>
+                  <p className="mt-1 text-base font-semibold text-zion-ink">Sem dados</p>
                 </div>
                 <div className="border-l-4 border-amber-500 bg-amber-50 px-3 py-3">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-amber-700">
                     Ticket médio
                   </p>
-                  <p className="mt-1 text-base font-semibold text-zinc-950">Sem dados</p>
+                  <p className="mt-1 text-base font-semibold text-zion-ink">Sem dados</p>
                 </div>
                 <div className="border-l-4 border-slate-500 bg-slate-50 px-3 py-3">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-700">
                     Conversão
                   </p>
-                  <p className="mt-1 text-base font-semibold text-zinc-950">Sem dados</p>
+                  <p className="mt-1 text-base font-semibold text-zion-ink">Sem dados</p>
                 </div>
               </div>
             </div>
@@ -1805,45 +1828,45 @@ function SalesPeriodExplorer({
                 <p className="text-[10px] font-semibold uppercase tracking-[0.11em] text-emerald-700">
                   Vendas do dia
                 </p>
-                <p className="mt-2 text-xl font-semibold text-zinc-950">Sem dados</p>
+                <p className="mt-2 text-xl font-semibold text-zion-ink">Sem dados</p>
               </div>
               <div className="border-l-4 border-blue-500 bg-blue-50 p-3">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.11em] text-blue-700">
                   Faturamento
                 </p>
-                <p className="mt-2 text-xl font-semibold text-zinc-950">Sem dados</p>
+                <p className="mt-2 text-xl font-semibold text-zion-ink">Sem dados</p>
               </div>
               <div className="border-l-4 border-amber-500 bg-amber-50 p-3">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.11em] text-amber-700">
                   Ticket médio
                 </p>
-                <p className="mt-2 text-xl font-semibold text-zinc-950">Sem dados</p>
+                <p className="mt-2 text-xl font-semibold text-zion-ink">Sem dados</p>
               </div>
             </div>
 
-            <div className="rounded-[4px] border border-zinc-300 bg-white p-4 shadow-sm">
-              <div className="flex min-w-0 items-center justify-between gap-3 border-b border-zinc-200 pb-3">
+            <div className="rounded-xl border border-zion-border bg-zion-surface p-4 shadow-sm">
+              <div className="flex min-w-0 items-center justify-between gap-3 border-b border-zion-border pb-3">
                 <div className="min-w-0">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-blue-700">
                     Vendas de {formatSalesDayNumber(anchorDate)} {formatSalesMonthShort(anchorDate)}
                   </p>
-                  <p className="mt-1 text-sm text-zinc-600">
+                  <p className="mt-1 text-sm text-zion-muted">
                     Cada venda aparecerá individualmente aqui, com cliente, itens, valor, forma de pagamento e status.
                   </p>
                 </div>
-                <span className="shrink-0 rounded-[3px] bg-zinc-100 px-2 py-1 text-xs font-semibold text-zinc-600">
+                <span className="shrink-0 rounded-md bg-zion-canvas px-2 py-1 text-xs font-semibold text-zion-muted">
                   0 registros
                 </span>
               </div>
-              <div className="mt-3 border border-dashed border-zinc-300 bg-zinc-50 p-4 text-sm leading-relaxed text-zinc-500">
+              <div className="mt-3 border border-dashed border-zion-border bg-zion-canvas p-4 text-sm leading-relaxed text-zion-muted">
                 {statusText}
               </div>
             </div>
           </div>
         ) : null}
 
-        <div className="mt-3 border-t border-zinc-300 pt-3">
-          <p className="text-xs leading-relaxed text-zinc-500">
+        <div className="mt-3 border-t border-zion-border pt-3">
+          <p className="text-xs leading-relaxed text-zion-muted">
             Nenhum valor de venda é estimado. A navegação temporal está pronta e será preenchida apenas com dados reais da operação.
           </p>
         </div>
@@ -1901,11 +1924,11 @@ function PaymentDonut({
     <div className="grid min-w-0 gap-3 sm:grid-cols-[88px_minmax(0,1fr)] sm:items-center">
       <div className="flex justify-center">
         <div
-          className="relative h-20 w-20 rounded-full border border-zinc-200 shadow-sm"
+          className="relative h-20 w-20 rounded-full border border-zion-border shadow-sm"
           style={{ background: `conic-gradient(${gradient})` }}
         >
-          <div className="absolute inset-4 flex flex-col items-center justify-center rounded-full border border-zinc-200 bg-white text-center">
-            <span className="text-xs font-semibold leading-tight text-zinc-950">
+          <div className="absolute inset-4 flex flex-col items-center justify-center rounded-full border border-zion-border bg-zion-surface text-center">
+            <span className="text-xs font-semibold leading-tight text-zion-ink">
               {total ? `${formatNumber(total)}%` : "Sem dados"}
             </span>
           </div>
@@ -1920,17 +1943,17 @@ function PaymentDonut({
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
                 style={{ backgroundColor: slice.color }}
               />
-              <span className="min-w-0 flex-1 break-words text-zinc-700">
+              <span className="min-w-0 flex-1 break-words text-zion-muted">
                 {slice.label}
               </span>
-              <span className="shrink-0 font-medium text-zinc-950">
+              <span className="shrink-0 font-medium text-zion-ink">
                 {formatPercent(slice.percent)}
               </span>
             </div>
           ))}
         </div>
         {!total ? (
-          <p className="mt-3 break-words rounded-[6px] border border-dashed border-zinc-300 bg-zinc-50 p-2 text-xs leading-relaxed text-zinc-500">
+          <p className="mt-3 break-words rounded-xl border border-dashed border-zion-border bg-zion-canvas p-2 text-xs leading-relaxed text-zion-muted">
             {emptyText}
           </p>
         ) : null}
@@ -1990,7 +2013,7 @@ function LeadSourceDonut({
     : "#e4e4e7 0% 100%";
 
   return (
-    <DashboardPanel className="min-h-0 border-cyan-200">
+    <DashboardPanel className="min-h-0 border-zion-border">
       <PanelTitle
         title="De onde os leads vêm"
         helper="Participação de cada origem no total de leads com origem identificada."
@@ -1999,16 +2022,16 @@ function LeadSourceDonut({
       <div className="grid min-w-0 gap-5 sm:grid-cols-[178px_minmax(0,1fr)] sm:items-center">
         <div className="mx-auto flex w-full items-center justify-center">
           <div
-            className="relative h-[148px] w-[148px] shrink-0 rounded-full border border-zinc-300 shadow-sm"
+            className="relative h-[148px] w-[148px] shrink-0 rounded-full border border-zion-border shadow-sm"
             style={{ background: `conic-gradient(${gradient})` }}
             aria-label="Distribuição percentual da origem dos leads"
           >
-            <div className="absolute inset-[31px] flex items-center justify-center overflow-hidden rounded-full border border-zinc-200 bg-white text-center shadow-inner">
+            <div className="absolute inset-[31px] flex items-center justify-center overflow-hidden rounded-full border border-zion-border bg-zion-surface text-center shadow-inner">
               <div className="flex w-[78px] flex-col items-center justify-center px-1">
-                <span className="block text-xl font-semibold leading-none text-zinc-950">
+                <span className="block text-xl font-semibold leading-none text-zion-ink">
                   {segments.length ? "100%" : "—"}
                 </span>
-                <span className="mt-2 block whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+                <span className="mt-2 block whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.08em] text-zion-muted">
                   {segments.length ? "dos leads" : "sem dados"}
                 </span>
               </div>
@@ -2021,21 +2044,21 @@ function LeadSourceDonut({
             {segments.map((segment) => (
               <div
                 key={segment.label}
-                className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-zinc-100 pb-2 last:border-b-0"
+                className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-zion-border pb-2 last:border-b-0"
               >
                 <span
                   className="h-3 w-3 shrink-0 rounded-[2px]"
                   style={{ backgroundColor: segment.color }}
                 />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-zinc-800">
+                  <p className="truncate text-sm font-medium text-zion-ink">
                     {formatLabel(segment.label)}
                   </p>
-                  <p className="text-[10px] text-zinc-500">
+                  <p className="text-[10px] text-zion-muted">
                     {formatNumber(segment.value)} lead(s)
                   </p>
                 </div>
-                <span className="shrink-0 text-sm font-semibold text-zinc-950">
+                <span className="shrink-0 text-sm font-semibold text-zion-ink">
                   {new Intl.NumberFormat("pt-BR", {
                     minimumFractionDigits: 0,
                     maximumFractionDigits: 1,
@@ -2045,7 +2068,7 @@ function LeadSourceDonut({
             ))}
           </div>
         ) : (
-          <p className="rounded-[6px] border border-dashed border-zinc-300 bg-zinc-50 p-3 text-xs leading-relaxed text-zinc-500">
+          <p className="rounded-xl border border-dashed border-zion-border bg-zion-canvas p-3 text-xs leading-relaxed text-zion-muted">
             {emptyText}
           </p>
         )}
@@ -2143,8 +2166,8 @@ function MapsRouteButton({
         "shrink-0 rounded-full border font-semibold transition",
         compact ? "px-2 py-0.5 text-[10px]" : "px-3 py-1.5 text-xs",
         disabled
-          ? "cursor-not-allowed border-zinc-200 bg-zinc-100 text-zinc-400"
-          : "border-zinc-950 bg-zinc-950 text-white hover:bg-zinc-800",
+          ? "cursor-not-allowed border-zion-border bg-zion-canvas text-zinc-400"
+          : "border-zion-primary bg-zion-primary text-white hover:bg-zion-primary-hover",
       ].join(" ")}
     >
       {compact ? "Rota" : "Abrir rota"}
@@ -2174,13 +2197,13 @@ function TodayAppointmentsDrawer({
         className="absolute inset-0 bg-black/35"
       />
 
-      <aside className="relative z-10 flex h-dvh w-full min-w-0 max-w-[560px] flex-col overflow-hidden bg-white shadow-2xl sm:h-full">
-        <div className="flex min-w-0 flex-wrap items-start justify-between gap-2 border-b border-zinc-200 px-3 py-3 sm:gap-4 sm:px-5 sm:py-4">
+      <aside className="relative z-10 flex h-dvh w-full min-w-0 max-w-[560px] flex-col overflow-hidden bg-zion-surface shadow-2xl sm:h-full">
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-2 border-b border-zion-border px-3 py-3 sm:gap-4 sm:px-5 sm:py-4">
           <div className="min-w-0">
-            <h3 className="break-words text-lg font-semibold text-zinc-950">
+            <h3 className="break-words text-lg font-semibold text-zion-ink">
               Compromissos do dia
             </h3>
-            <p className="mt-1 break-words text-sm text-zinc-500">
+            <p className="mt-1 break-words text-sm text-zion-muted">
               Todos os compromissos encontrados para hoje.
             </p>
           </div>
@@ -2188,7 +2211,7 @@ function TodayAppointmentsDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 shrink-0 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-950 transition hover:border-zinc-950"
+            className="min-h-11 shrink-0 rounded-xl border border-zion-border bg-zion-surface px-4 py-2 text-sm font-medium text-zion-ink transition hover:border-zion-accent"
           >
             Fechar
           </button>
@@ -2200,20 +2223,20 @@ function TodayAppointmentsDrawer({
               {appointments.map((appointment) => (
                 <div
                   key={appointment.id}
-                  className="rounded-2xl border border-zinc-200 bg-white p-4"
+                  className="rounded-2xl border border-zion-border bg-zion-surface p-4"
                 >
                   <div className="flex min-w-0 items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h4 className="break-words text-base font-semibold text-zinc-950">
+                      <h4 className="break-words text-base font-semibold text-zion-ink">
                         {appointment.customerName || "Cliente sem nome"}
                       </h4>
-                      <p className="mt-1 break-words text-sm text-zinc-600">
+                      <p className="mt-1 break-words text-sm text-zion-muted">
                         {appointment.title}
                       </p>
                     </div>
 
                     <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                      <span className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-semibold text-zinc-700">
+                      <span className="rounded-full border border-zion-border bg-zion-canvas px-3 py-1 text-xs font-semibold text-zion-muted">
                         {formatLabel(appointment.status)}
                       </span>
                       <MapsRouteButton
@@ -2223,23 +2246,23 @@ function TodayAppointmentsDrawer({
                     </div>
                   </div>
 
-                  <div className="mt-3 grid gap-2 text-sm text-zinc-600 sm:grid-cols-2">
+                  <div className="mt-3 grid gap-2 text-sm text-zion-muted sm:grid-cols-2">
                     <div>
-                      <span className="font-medium text-zinc-950">Tipo: </span>
+                      <span className="font-medium text-zion-ink">Tipo: </span>
                       {formatLabel(appointment.appointmentType)}
                     </div>
                     <div>
-                      <span className="font-medium text-zinc-950">Horário: </span>
+                      <span className="font-medium text-zion-ink">Horário: </span>
                       {formatDateTime(appointment.scheduledStart, timeZone)}
                     </div>
                     {appointment.customerPhone ? (
                       <div className="sm:col-span-2">
-                        <span className="font-medium text-zinc-950">Telefone: </span>
+                        <span className="font-medium text-zion-ink">Telefone: </span>
                         {appointment.customerPhone}
                       </div>
                     ) : null}
                     <div className="sm:col-span-2">
-                      <span className="font-medium text-zinc-950">Endereço: </span>
+                      <span className="font-medium text-zion-ink">Endereço: </span>
                       {getAppointmentRouteAddress(appointment) || "Não informado"}
                     </div>
                   </div>
@@ -2280,13 +2303,13 @@ function DashboardDetailDrawer({
         className="absolute inset-0 bg-black/35"
       />
 
-      <aside className="relative z-10 flex h-dvh w-full min-w-0 max-w-[560px] flex-col overflow-hidden bg-white shadow-2xl sm:h-full">
-        <div className="flex min-w-0 flex-wrap items-start justify-between gap-2 border-b border-zinc-200 px-3 py-3 sm:gap-4 sm:px-5 sm:py-4">
+      <aside className="relative z-10 flex h-dvh w-full min-w-0 max-w-[560px] flex-col overflow-hidden bg-zion-surface shadow-2xl sm:h-full">
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-2 border-b border-zion-border px-3 py-3 sm:gap-4 sm:px-5 sm:py-4">
           <div className="min-w-0">
-            <h3 className="break-words text-lg font-semibold text-zinc-950">
+            <h3 className="break-words text-lg font-semibold text-zion-ink">
               {title}
             </h3>
-            <p className="mt-1 break-words text-sm text-zinc-500">
+            <p className="mt-1 break-words text-sm text-zion-muted">
               {description}
             </p>
           </div>
@@ -2294,7 +2317,7 @@ function DashboardDetailDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 shrink-0 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-950 transition hover:border-zinc-950"
+            className="min-h-11 shrink-0 rounded-xl border border-zion-border bg-zion-surface px-4 py-2 text-sm font-medium text-zion-ink transition hover:border-zion-accent"
           >
             Fechar
           </button>
@@ -2517,16 +2540,16 @@ export default function DashboardPage() {
 
   if (isLoading) {
     return (
-      <main className="min-h-screen overflow-x-hidden bg-zinc-50 p-4 md:p-6">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-          <p className="text-sm font-medium text-zinc-700">
+      <main className="min-h-screen overflow-x-hidden bg-zion-canvas p-4 md:p-6">
+        <div className="rounded-2xl border border-zion-border bg-zion-surface p-6 shadow-sm">
+          <p className="text-sm font-medium text-zion-muted">
             Carregando dashboard da loja...
           </p>
           <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             {Array.from({ length: 8 }).map((_, index) => (
               <div
                 key={index}
-                className="h-24 animate-pulse rounded-2xl bg-zinc-100"
+                className="h-24 animate-pulse rounded-2xl bg-zion-canvas"
               />
             ))}
           </div>
@@ -2537,16 +2560,16 @@ export default function DashboardPage() {
 
   if (errorMessage || !metrics) {
     return (
-      <main className="min-h-screen overflow-x-hidden bg-zinc-50 p-4 md:p-6">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-          <h1 className="text-xl font-semibold text-zinc-950">
+      <main className="min-h-screen overflow-x-hidden bg-zion-canvas p-4 md:p-6">
+        <div className="rounded-2xl border border-zion-border bg-zion-surface p-6 shadow-sm">
+          <h1 className="text-xl font-semibold text-zion-ink">
             Dashboard da Loja
           </h1>
-          <p className="mt-2 text-sm text-zinc-600">{errorMessage}</p>
+          <p className="mt-2 text-sm text-zion-muted">{errorMessage}</p>
           <button
             type="button"
             onClick={loadDashboardMetrics}
-            className="mt-4 rounded-xl border border-zinc-950 bg-zinc-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-800"
+            className="mt-4 rounded-xl border border-zion-primary bg-zion-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-zion-primary-hover"
           >
             Tentar novamente
           </button>
@@ -2740,13 +2763,13 @@ export default function DashboardPage() {
 
   return (
     <main
-      className={`overflow-x-hidden bg-zinc-50 text-zinc-950 ${
+      className={`overflow-x-hidden bg-zion-canvas text-zion-ink ${
         ["ia", "agenda", "estoque"].includes(activeTab)
           ? "h-auto min-h-0"
           : "min-h-screen"
       }`}
     >
-      <div className="border-b border-zinc-200 bg-white">
+      <div className="border-b border-zion-border bg-zion-surface">
         <div className="px-4 py-4 md:px-6">
           <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex w-full min-w-0 gap-2 overflow-x-auto overscroll-x-contain pb-1 lg:w-auto lg:flex-wrap lg:overflow-visible lg:pb-0">
@@ -2760,11 +2783,15 @@ export default function DashboardPage() {
                     onClick={() => setActiveTab(tab.id)}
                     className={`flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-3 py-2 text-sm font-medium transition sm:px-4 ${
                       isActive
-                        ? "border-zinc-950 bg-zinc-950 text-white"
-                        : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-950"
+                        ? "border-zion-primary bg-zion-primary text-white"
+                        : "border-zion-border bg-zion-surface text-zion-muted hover:border-zion-accent"
                     }`}
                   >
-                    <span className="shrink-0">{tab.icon}</span>
+                    {tab.id === "vendas" ? (
+  <span className="shrink-0">{tab.icon}</span>
+) : (
+  <DashboardIcon path={dashboardTabIcons[tab.id]} />
+)}
                     <span className="break-words">{tab.label}</span>
                   </button>
                 );
@@ -2774,9 +2801,11 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={loadDashboardMetrics}
-              className="min-h-11 w-full rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-800 shadow-sm transition hover:border-zinc-950 sm:w-fit"
+              aria-label="Atualizar dados"
+              title="Atualizar dados"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-zion-border bg-zion-surface px-3 text-zion-accent shadow-sm transition hover:border-zion-accent hover:bg-zion-selected focus-visible:outline-2 focus-visible:outline-zion-accent sm:w-11"
             >
-              Atualizar dados
+              <DashboardIcon path={dashboardRefreshIcon} className="h-6 w-6" />
             </button>
           </div>
         </div>
@@ -2825,7 +2854,7 @@ export default function DashboardPage() {
 
               <div className="grid min-w-0 gap-4 xl:grid-cols-[0.85fr_1.15fr]">
                 <div className="space-y-4">
-                  <DashboardPanel className="border-blue-200">
+                  <DashboardPanel className="border-zion-border">
                     <PanelTitle
                       title="Leads por estado atual"
                       helper="Distribuição usando os dados já existentes."
@@ -2839,7 +2868,7 @@ export default function DashboardPage() {
                   />
                 </div>
 
-                <DashboardPanel className="border-emerald-200">
+                <DashboardPanel className="border-zion-border">
                   <PanelTitle
                     title="Leads recentes"
                     helper="Role dentro do bloco para consultar os cadastros mais recentes."
@@ -2994,13 +3023,12 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setSalesDetailDrawer("payments")}
-                  className="flex min-h-[205px] min-w-0 flex-col rounded-[4px] border border-cyan-200 bg-white p-4 text-left shadow-sm transition hover:border-zinc-950 hover:shadow"
+                  className="flex min-h-[205px] min-w-0 flex-col rounded-xl border border-cyan-200 bg-zion-surface p-4 text-left shadow-sm transition hover:border-zion-accent hover:shadow"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <h3 className="text-sm font-semibold uppercase tracking-[0.08em] text-zinc-950">
-                      Formas de pagamento
+                    <h3 className="text-base font-semibold text-zion-ink">
+                      <DashboardMetricHeading title={"Formas de pagamento"} />
                     </h3>
-                    <span className="h-2.5 w-2.5 rounded-[2px] bg-cyan-600" />
                   </div>
 
                   {paymentSlices.some((slice) => slice.percent > 0) ? (
@@ -3012,16 +3040,16 @@ export default function DashboardPage() {
                     </div>
                   ) : (
                     <div className="mt-4 flex flex-1 items-center gap-4">
-                      <div className="relative h-24 w-24 shrink-0 rounded-full border border-zinc-200 bg-zinc-100">
-                        <div className="absolute inset-[18px] flex items-center justify-center rounded-full border border-zinc-200 bg-white">
-                          <span className="text-xs font-semibold text-zinc-500">—</span>
+                      <div className="relative h-24 w-24 shrink-0 rounded-full border border-zion-border bg-zion-canvas">
+                        <div className="absolute inset-[18px] flex items-center justify-center rounded-full border border-zion-border bg-zion-surface">
+                          <span className="text-xs font-semibold text-zion-muted">—</span>
                         </div>
                       </div>
                       <div className="min-w-0">
-                        <p className="text-base font-semibold text-zinc-950">
+                        <p className="text-base font-semibold text-zion-ink">
                           Sem dados ainda
                         </p>
-                        <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+                        <p className="mt-1 text-xs leading-relaxed text-zion-muted">
                           As formas de pagamento aparecerão quando houver vendas registradas.
                         </p>
                       </div>
@@ -3032,20 +3060,19 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setSalesDetailDrawer("region")}
-                  className="flex min-h-[205px] min-w-0 flex-col rounded-[4px] border border-blue-200 bg-white p-4 text-left shadow-sm transition hover:border-zinc-950 hover:shadow"
+                  className="flex min-h-[205px] min-w-0 flex-col rounded-xl border border-blue-200 bg-zion-surface p-4 text-left shadow-sm transition hover:border-zion-accent hover:shadow"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <h3 className="text-sm font-semibold uppercase tracking-[0.08em] text-zinc-950">
-                      Região que mais vende
+                    <h3 className="text-base font-semibold text-zion-ink">
+                      <DashboardMetricHeading title={"Região que mais vende"} />
                     </h3>
-                    <span className="h-2.5 w-2.5 rounded-[2px] bg-blue-600" />
                   </div>
 
                   <div className="flex flex-1 flex-col justify-center">
-                    <p className="text-2xl font-semibold tracking-tight text-zinc-950">
+                    <p className="text-2xl font-semibold tracking-tight text-zion-ink">
                       Sem dados
                     </p>
-                    <p className="mt-2 max-w-sm text-sm leading-relaxed text-zinc-500">
+                    <p className="mt-2 max-w-sm text-sm leading-relaxed text-zion-muted">
                       A região de maior resultado aparecerá quando houver vendas reais com localização identificada.
                     </p>
                   </div>
@@ -3058,16 +3085,15 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setSalesDetailDrawer("products")}
-                  className="flex min-h-[205px] min-w-0 flex-col rounded-[4px] border border-emerald-200 bg-white p-4 text-left shadow-sm transition hover:border-zinc-950 hover:shadow"
+                  className="flex min-h-[205px] min-w-0 flex-col rounded-xl border border-emerald-200 bg-zion-surface p-4 text-left shadow-sm transition hover:border-zion-accent hover:shadow"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <h3 className="text-sm font-semibold uppercase tracking-[0.08em] text-zinc-950">
-                      Produtos mais vendidos
+                    <h3 className="text-base font-semibold text-zion-ink">
+                      <DashboardMetricHeading title={"Produtos mais vendidos"} />
                     </h3>
-                    <span className="h-2.5 w-2.5 rounded-[2px] bg-emerald-600" />
                   </div>
 
-                  <div className="mt-3 divide-y divide-zinc-100">
+                  <div className="mt-3 divide-y divide-zion-border">
                     {["Piscinas", "Químicos", "Acessórios", "Outros"].map(
                       (category, index) => (
                         <div
@@ -3077,10 +3103,10 @@ export default function DashboardPage() {
                           <span className="text-xs font-semibold text-zinc-400">
                             {String(index + 1).padStart(2, "0")}
                           </span>
-                          <span className="min-w-0 font-medium text-zinc-800">
+                          <span className="min-w-0 font-medium text-zion-ink">
                             {category}
                           </span>
-                          <span className="text-zinc-500">—</span>
+                          <span className="text-zion-muted">—</span>
                         </div>
                       )
                     )}
@@ -3127,10 +3153,10 @@ export default function DashboardPage() {
                         {["Piscinas", "Químicos", "Acessórios", "Outros"].map((category) => (
                           <div
                             key={category}
-                            className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-3 border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm"
+                            className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-3 border border-zion-border bg-zion-canvas px-3 py-2 text-sm"
                           >
-                            <span className="font-medium text-zinc-800">{category}</span>
-                            <span className="text-zinc-500">Sem dados</span>
+                            <span className="font-medium text-zion-ink">{category}</span>
+                            <span className="text-zion-muted">Sem dados</span>
                           </div>
                         ))}
                       </div>
@@ -3142,8 +3168,8 @@ export default function DashboardPage() {
                     <EmptyState text={salesStatusText} />
                   </DashboardPanel>
 
-                  <div className="rounded-[4px] border border-zinc-200 bg-zinc-50 p-4">
-                    <p className="text-sm leading-relaxed text-zinc-700">
+                  <div className="rounded-xl border border-zion-border bg-zion-canvas p-4">
+                    <p className="text-sm leading-relaxed text-zion-muted">
                       Quando a origem real de vendas estiver conectada, este detalhe exibirá os registros que compõem o indicador sem estimar ou inventar valores.
                     </p>
                   </div>
@@ -3162,7 +3188,7 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => setAiDetailDrawer("distribution")}
-                    className="block w-full min-w-0 rounded-[6px] border border-blue-200 border-t-4 border-t-blue-600 bg-white p-3 text-left shadow-sm transition hover:border-blue-500"
+                    className="block w-full min-w-0 rounded-xl border border-zion-border bg-zion-surface p-3 text-left shadow-sm transition hover:border-zion-accent"
                   >
                     <PanelTitle
                       title="IA x loja x cliente"
@@ -3179,24 +3205,20 @@ export default function DashboardPage() {
                     <button
                       type="button"
                       onClick={() => setAiDetailDrawer("messages")}
-                      className="min-w-0 rounded-[6px] border border-cyan-200 border-t-4 border-t-cyan-600 bg-white p-2 text-center shadow-sm transition hover:border-cyan-500"
+                      className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-2 text-left shadow-sm transition hover:border-zion-accent"
                     >
-                      <p className="break-words text-[11px] font-medium uppercase tracking-[0.1em] text-zinc-500">
-                        Mensagens da IA
-                      </p>
-                      <p className="mt-0.5 break-words text-lg font-semibold tracking-tight text-cyan-700">
+                      <p className="text-sm font-semibold text-zion-ink"><DashboardMetricHeading title={"Mensagens da IA"} /></p>
+                      <p className="mt-2 break-words text-xl font-bold tracking-tight text-zion-ink">
                         {formatNumber(summary.messages.ai)}
                       </p>
                     </button>
                     <button
                       type="button"
                       onClick={() => setAiDetailDrawer("conversations")}
-                      className="min-w-0 rounded-[6px] border border-emerald-200 border-t-4 border-t-emerald-600 bg-white p-2 text-center shadow-sm transition hover:border-emerald-500"
+                      className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-2 text-left shadow-sm transition hover:border-zion-accent"
                     >
-                      <p className="break-words text-[11px] font-medium uppercase tracking-[0.1em] text-zinc-500">
-                        Conversas com IA
-                      </p>
-                      <p className="mt-0.5 break-words text-lg font-semibold tracking-tight text-emerald-700">
+                      <p className="text-sm font-semibold text-zion-ink"><DashboardMetricHeading title={"Conversas com IA"} /></p>
+                      <p className="mt-2 break-words text-xl font-bold tracking-tight text-zion-ink">
                         {formatNumber(lists.conversationsWithAiPresence.length)}
                       </p>
                     </button>
@@ -3205,23 +3227,23 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => setAiDetailDrawer("pending")}
-                    className="block w-full min-w-0 rounded-[6px] border border-amber-200 border-t-4 border-t-amber-500 bg-white p-3 text-left shadow-sm transition hover:border-amber-500"
+                    className="block w-full min-w-0 rounded-xl border border-zion-border bg-zion-surface p-3 text-left shadow-sm transition hover:border-zion-accent"
                   >
                     <PanelTitle title="Pendências da IA" />
                     <div className="grid min-w-0 gap-2 sm:grid-cols-2">
-                      <div className="rounded-[6px] border border-amber-200 bg-amber-50 p-2 text-center">
+                      <div className="rounded-xl border border-amber-200 bg-amber-50 p-2 text-center">
                         <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-amber-700">
                           Pendentes
                         </p>
-                        <p className="mt-0.5 text-lg font-semibold text-zinc-950">
+                        <p className="mt-0.5 text-lg font-semibold text-zion-ink">
                           {formatNumber(summary.ai.pendingQueueActions)}
                         </p>
                       </div>
-                      <div className="rounded-[6px] border border-orange-200 bg-orange-50 p-2 text-center">
-                        <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-orange-700">
+                      <div className="rounded-xl border border-red-200 bg-red-50 p-2 text-center">
+                        <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-zion-danger">
                           Com erro
                         </p>
-                        <p className="mt-0.5 text-lg font-semibold text-zinc-950">
+                        <p className="mt-0.5 text-lg font-semibold text-zion-ink">
                           {formatNumber(summary.ai.failedQueueActions)}
                         </p>
                       </div>
@@ -3233,7 +3255,7 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => setAiDetailDrawer("processes")}
-                    className="block w-full min-w-0 rounded-[6px] border border-cyan-200 border-t-4 border-t-cyan-600 bg-white p-3 text-left shadow-sm transition hover:border-cyan-500"
+                    className="block w-full min-w-0 rounded-xl border border-zion-border bg-zion-surface p-3 text-left shadow-sm transition hover:border-zion-accent"
                   >
                     <PanelTitle title="Processos com maior presença da IA" />
                     {lists.conversationsWithAiPresence.length ? (
@@ -3241,12 +3263,12 @@ export default function DashboardPage() {
                         {lists.conversationsWithAiPresence.slice(0, 3).map((item) => (
                           <div
                             key={item.conversationId}
-                            className="grid gap-2 border-b border-zinc-100 px-3 py-2 text-sm last:border-b-0 sm:grid-cols-[minmax(0,1fr)_auto]"
+                            className="grid gap-2 border-b border-zion-border px-3 py-2 text-sm last:border-b-0 sm:grid-cols-[minmax(0,1fr)_auto]"
                           >
-                            <span className="min-w-0 break-words font-medium text-zinc-950">
+                            <span className="min-w-0 break-words font-medium text-zion-ink">
                               {item.customerName}
                             </span>
-                            <span className="shrink-0 text-zinc-700">
+                            <span className="shrink-0 text-zion-muted">
                               {formatPercent(item.aiParticipationPercent)}
                             </span>
                           </div>
@@ -3260,7 +3282,7 @@ export default function DashboardPage() {
                   <button
                     type="button"
                     onClick={() => setAiDetailDrawer("actions")}
-                    className="block w-full min-w-0 rounded-[6px] border border-emerald-200 border-t-4 border-t-emerald-600 bg-white p-3 text-left shadow-sm transition hover:border-emerald-500"
+                    className="block w-full min-w-0 rounded-xl border border-zion-border bg-zion-surface p-3 text-left shadow-sm transition hover:border-zion-accent"
                   >
                     <PanelTitle
                       title="O que a IA está fazendo"
@@ -3300,7 +3322,7 @@ export default function DashboardPage() {
                       customer={summary.messages.customer}
                     />
                   </DashboardPanel>
-                  <p className="text-sm leading-relaxed text-zinc-700">
+                  <p className="text-sm leading-relaxed text-zion-muted">
                     Esse bloco mostra quem mais participou das conversas registradas no período: IA, loja ou clientes.
                   </p>
                 </div>
@@ -3321,7 +3343,7 @@ export default function DashboardPage() {
                           title: "IA",
                           subtitle: compactText(message.content, 130),
                           meta: <span>{formatLabel(message.direction)}</span>,
-                          right: <span className="text-xs text-zinc-500">{formatDateTime(message.createdAt, dashboardTimeZone)}</span>,
+                          right: <span className="text-xs text-zion-muted">{formatDateTime(message.createdAt, dashboardTimeZone)}</span>,
                         }))}
                     />
                   </DashboardPanel>
@@ -3354,7 +3376,7 @@ export default function DashboardPage() {
                     <ExecutiveNumberCard title="Pendentes" value={formatNumber(summary.ai.pendingQueueActions)} />
                     <ExecutiveNumberCard title="Com erro" value={formatNumber(summary.ai.failedQueueActions)} />
                   </div>
-                  <p className="text-sm leading-relaxed text-zinc-700">
+                  <p className="text-sm leading-relaxed text-zion-muted">
                     Esse bloco mostra ações automáticas que ainda precisam ser processadas ou que tiveram erro e exigem atenção.
                   </p>
                 </div>
@@ -3383,7 +3405,7 @@ export default function DashboardPage() {
                     <PanelTitle title="Ações registradas" />
                     <HorizontalBars items={summary.ai.decisionsByAction} />
                   </DashboardPanel>
-                  <p className="text-sm leading-relaxed text-zinc-700">
+                  <p className="text-sm leading-relaxed text-zion-muted">
                     Esse bloco mostra quais tipos de ações a IA registrou no sistema durante o mês.
                   </p>
                 </div>
@@ -3399,15 +3421,13 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setIsTodayAppointmentsDrawerOpen(true)}
-                  className="min-w-0 rounded-[6px] border border-blue-200 border-t-4 border-t-blue-600 bg-white p-2 text-center shadow-sm transition hover:border-blue-500"
+                  className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-2 text-left shadow-sm transition hover:border-zion-accent"
                 >
-                  <p className="break-words text-[11px] font-medium uppercase tracking-[0.1em] text-zinc-500">
-                    Compromisso do dia
-                  </p>
-                  <p className="mt-0.5 break-words text-lg font-semibold tracking-tight text-blue-700">
+                  <p className="text-sm font-semibold text-zion-ink"><DashboardMetricHeading title={"Compromisso do dia"} /></p>
+                  <p className="mt-2 break-words text-xl font-bold tracking-tight text-zion-ink">
                     {formatNumber(summary.appointments.today)}
                   </p>
-                  <p className="mt-0.5 break-words text-[10px] leading-relaxed text-zinc-500">
+                  <p className="mt-0.5 break-words text-[10px] leading-relaxed text-zion-muted">
                     Clique para ver todos
                   </p>
                 </button>
@@ -3415,15 +3435,13 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setIsUrgentStatesDrawerOpen(true)}
-                  className="min-w-0 rounded-[6px] border border-orange-200 border-t-4 border-t-orange-500 bg-white p-2 text-center shadow-sm transition hover:border-orange-500"
+                  className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-2 text-left shadow-sm transition hover:border-zion-accent"
                 >
-                  <p className="break-words text-[11px] font-medium uppercase tracking-[0.1em] text-zinc-500">
-                    Estados urgentes
-                  </p>
-                  <p className="mt-0.5 break-words text-lg font-semibold tracking-tight text-orange-700">
+                  <p className="text-sm font-semibold text-zion-ink"><DashboardMetricHeading title={"Estados urgentes"} /></p>
+                  <p className="mt-2 break-words text-xl font-bold tracking-tight text-zion-danger">
                     {formatNumber(urgentAgendaItems.length)}
                   </p>
-                  <p className="mt-0.5 break-words text-[10px] leading-relaxed text-zinc-500">
+                  <p className="mt-0.5 break-words text-[10px] leading-relaxed text-zion-muted">
                     Clique para ver detalhes
                   </p>
                 </button>
@@ -3431,15 +3449,13 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setIsPendingFollowupsDrawerOpen(true)}
-                  className="min-w-0 rounded-[6px] border border-amber-200 border-t-4 border-t-amber-500 bg-white p-2 text-center shadow-sm transition hover:border-amber-500"
+                  className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-2 text-left shadow-sm transition hover:border-zion-accent"
                 >
-                  <p className="break-words text-[11px] font-medium uppercase tracking-[0.1em] text-zinc-500">
-                    Follow-ups pendentes
-                  </p>
-                  <p className="mt-0.5 break-words text-lg font-semibold tracking-tight text-amber-700">
+                  <p className="text-sm font-semibold text-zion-ink"><DashboardMetricHeading title={"Follow-ups pendentes"} /></p>
+                  <p className="mt-2 break-words text-xl font-bold tracking-tight text-zion-warning">
                     {formatNumber(summary.followups.pending)}
                   </p>
-                  <p className="mt-0.5 break-words text-[10px] leading-relaxed text-zinc-500">
+                  <p className="mt-0.5 break-words text-[10px] leading-relaxed text-zion-muted">
                     Clique para ver lista
                   </p>
                 </button>
@@ -3447,15 +3463,13 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setIsMonthFollowupsDrawerOpen(true)}
-                  className="min-w-0 rounded-[6px] border border-emerald-200 border-t-4 border-t-emerald-600 bg-white p-2 text-center shadow-sm transition hover:border-emerald-500"
+                  className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-2 text-left shadow-sm transition hover:border-zion-accent"
                 >
-                  <p className="break-words text-[11px] font-medium uppercase tracking-[0.1em] text-zinc-500">
-                    Follow-ups no mês
-                  </p>
-                  <p className="mt-0.5 break-words text-lg font-semibold tracking-tight text-emerald-700">
+                  <p className="text-sm font-semibold text-zion-ink"><DashboardMetricHeading title={"Follow-ups no mês"} /></p>
+                  <p className="mt-2 break-words text-xl font-bold tracking-tight text-zion-ink">
                     {formatNumber(summary.followups.month)}
                   </p>
-                  <p className="mt-0.5 break-words text-[10px] leading-relaxed text-zinc-500">
+                  <p className="mt-0.5 break-words text-[10px] leading-relaxed text-zion-muted">
                     Clique para ver lista
                   </p>
                 </button>
@@ -3463,7 +3477,7 @@ export default function DashboardPage() {
 
               <div className="grid min-w-0 gap-3 xl:grid-cols-[0.85fr_1.35fr]">
                 <div className="grid min-w-0 gap-3">
-                  <DashboardPanel className="border-cyan-200">
+                  <DashboardPanel className="border-zion-border">
                     <PanelTitle title="Processos" />
                     <div className="max-h-[145px] overflow-y-auto pr-1">
                       <HorizontalBars items={summary.appointments.byType} barClassName="bg-cyan-600" />
@@ -3482,7 +3496,7 @@ export default function DashboardPage() {
                         setIsNextAppointmentsDrawerOpen(true);
                       }
                     }}
-                    className="block w-full min-w-0 cursor-pointer rounded-[6px] border border-blue-200 border-t-4 border-t-blue-600 bg-white p-3 text-left shadow-sm transition hover:border-blue-500"
+                    className="block w-full min-w-0 cursor-pointer rounded-xl border border-zion-border bg-zion-surface p-3 text-left shadow-sm transition hover:border-zion-accent"
                   >
                     <PanelTitle title="Próximos compromissos" />
                     {lists.nextAppointments.length ? (
@@ -3491,18 +3505,18 @@ export default function DashboardPage() {
                           {lists.nextAppointments.map((appointment) => (
                             <div
                               key={appointment.id}
-                              className="grid min-w-0 gap-2 rounded-[6px] border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm xl:grid-cols-[minmax(0,1fr)_minmax(92px,0.6fr)_minmax(78px,0.5fr)_minmax(88px,0.55fr)_auto] xl:items-center"
+                              className="grid min-w-0 gap-2 rounded-xl border border-zion-border bg-zion-canvas px-3 py-2 text-sm xl:grid-cols-[minmax(0,1fr)_minmax(92px,0.6fr)_minmax(78px,0.5fr)_minmax(88px,0.55fr)_auto] xl:items-center"
                             >
-                              <span className="min-w-0 break-words font-medium text-zinc-950">
+                              <span className="min-w-0 break-words font-medium text-zion-ink">
                                 {appointment.customerName || "Cliente sem nome"}
                               </span>
-                              <span className="min-w-0 break-words text-zinc-700">
+                              <span className="min-w-0 break-words text-zion-muted">
                                 {formatLabel(appointment.appointmentType)}
                               </span>
-                              <span className="min-w-0 break-words text-zinc-700">
+                              <span className="min-w-0 break-words text-zion-muted">
                                 {formatLabel(appointment.status)}
                               </span>
-                              <span className="min-w-0 break-words text-zinc-700">
+                              <span className="min-w-0 break-words text-zion-muted">
                                 {formatDateTime(appointment.scheduledStart, dashboardTimeZone)}
                               </span>
                               <div className="flex min-w-0 justify-start xl:justify-end">
@@ -3541,20 +3555,20 @@ export default function DashboardPage() {
                   {lists.nextAppointments.map((appointment) => (
                     <div
                       key={appointment.id}
-                      className="rounded-2xl border border-zinc-200 bg-white p-4"
+                      className="rounded-2xl border border-zion-border bg-zion-surface p-4"
                     >
                       <div className="flex min-w-0 items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <h4 className="break-words text-base font-semibold text-zinc-950">
+                          <h4 className="break-words text-base font-semibold text-zion-ink">
                             {appointment.customerName || "Cliente sem nome"}
                           </h4>
-                          <p className="mt-1 break-words text-sm text-zinc-600">
+                          <p className="mt-1 break-words text-sm text-zion-muted">
                             {appointment.title}
                           </p>
                         </div>
 
                         <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                          <span className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-semibold text-zinc-700">
+                          <span className="rounded-full border border-zion-border bg-zion-canvas px-3 py-1 text-xs font-semibold text-zion-muted">
                             {formatLabel(appointment.status)}
                           </span>
                           <MapsRouteButton
@@ -3564,36 +3578,36 @@ export default function DashboardPage() {
                         </div>
                       </div>
 
-                      <div className="mt-3 grid gap-2 text-sm text-zinc-600 sm:grid-cols-2">
+                      <div className="mt-3 grid gap-2 text-sm text-zion-muted sm:grid-cols-2">
                         <div>
-                          <span className="font-medium text-zinc-950">Tipo: </span>
+                          <span className="font-medium text-zion-ink">Tipo: </span>
                           {formatLabel(appointment.appointmentType)}
                         </div>
                         <div>
-                          <span className="font-medium text-zinc-950">Horário: </span>
+                          <span className="font-medium text-zion-ink">Horário: </span>
                           {formatDateTime(appointment.scheduledStart, dashboardTimeZone)}
                         </div>
                         {appointment.customerPhone ? (
                           <div>
-                            <span className="font-medium text-zinc-950">Telefone: </span>
+                            <span className="font-medium text-zion-ink">Telefone: </span>
                             {appointment.customerPhone}
                           </div>
                         ) : null}
                         <div>
-                          <span className="font-medium text-zinc-950">Origem: </span>
+                          <span className="font-medium text-zion-ink">Origem: </span>
                           {formatLabel(appointment.source)}
                         </div>
                         <div className="sm:col-span-2">
-                          <span className="font-medium text-zinc-950">Endereço: </span>
+                          <span className="font-medium text-zion-ink">Endereço: </span>
                           {getAppointmentRouteAddress(appointment) || "Não informado"}
                         </div>
                       </div>
 
-                      <div className="mt-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3">
-                        <p className="text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
+                      <div className="mt-3 rounded-xl border border-zion-border bg-zion-canvas p-3">
+                        <p className="text-xs font-medium uppercase tracking-[0.14em] text-zion-muted">
                           Relatório do caso
                         </p>
-                        <p className="mt-2 text-sm leading-relaxed text-zinc-700">
+                        <p className="mt-2 text-sm leading-relaxed text-zion-muted">
                           Compromisso agendado para {appointment.customerName || "cliente sem nome"} em {formatDateTime(appointment.scheduledStart, dashboardTimeZone)}. Tipo: {formatLabel(appointment.appointmentType)}. Status atual: {formatLabel(appointment.status)}.
                         </p>
                       </div>
@@ -3616,24 +3630,24 @@ export default function DashboardPage() {
                   {urgentAgendaItems.map((item) => (
                     <div
                       key={item.id}
-                      className="rounded-2xl border border-zinc-200 bg-white p-4"
+                      className="rounded-2xl border border-zion-border bg-zion-surface p-4"
                     >
                       <div className="flex min-w-0 items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <h4 className="break-words text-base font-semibold text-zinc-950">
+                          <h4 className="break-words text-base font-semibold text-zion-ink">
                             {item.title}
                           </h4>
-                          <p className="mt-1 break-words text-sm text-zinc-600">
+                          <p className="mt-1 break-words text-sm text-zion-muted">
                             {item.description}
                           </p>
                         </div>
 
-                        <span className="shrink-0 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-semibold text-zinc-700">
+                        <span className="shrink-0 rounded-full border border-zion-border bg-zion-canvas px-3 py-1 text-xs font-semibold text-zion-muted">
                           {item.status}
                         </span>
                       </div>
                       {item.date ? (
-                        <p className="mt-3 text-sm text-zinc-500">{item.date}</p>
+                        <p className="mt-3 text-sm text-zion-muted">{item.date}</p>
                       ) : null}
                     </div>
                   ))}
@@ -3654,24 +3668,24 @@ export default function DashboardPage() {
                   {lists.pendingFollowups.map((followup) => (
                     <div
                       key={followup.id}
-                      className="rounded-2xl border border-zinc-200 bg-white p-4"
+                      className="rounded-2xl border border-zion-border bg-zion-surface p-4"
                     >
                       <div className="flex min-w-0 items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <h4 className="break-words text-base font-semibold text-zinc-950">
+                          <h4 className="break-words text-base font-semibold text-zion-ink">
                             {formatLabel(followup.followupStatus)}
                           </h4>
-                          <p className="mt-1 break-words text-sm text-zinc-600">
+                          <p className="mt-1 break-words text-sm text-zion-muted">
                             Canal preferido: {formatLabel(followup.preferredChannel)}
                           </p>
                         </div>
 
-                        <span className="shrink-0 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-semibold text-zinc-700">
+                        <span className="shrink-0 rounded-full border border-zion-border bg-zion-canvas px-3 py-1 text-xs font-semibold text-zion-muted">
                           {formatNumber(followup.promptCount)} tentativa(s)
                         </span>
                       </div>
 
-                      <p className="mt-3 text-sm text-zinc-500">
+                      <p className="mt-3 text-sm text-zion-muted">
                         Data base: {formatDateTime(followup.scheduledEnd, dashboardTimeZone)}
                       </p>
                     </div>
@@ -3693,24 +3707,24 @@ export default function DashboardPage() {
                   {monthFollowups.map((followup) => (
                     <div
                       key={followup.id}
-                      className="rounded-2xl border border-zinc-200 bg-white p-4"
+                      className="rounded-2xl border border-zion-border bg-zion-surface p-4"
                     >
                       <div className="flex min-w-0 items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <h4 className="break-words text-base font-semibold text-zinc-950">
+                          <h4 className="break-words text-base font-semibold text-zion-ink">
                             {formatLabel(followup.followupStatus)}
                           </h4>
-                          <p className="mt-1 break-words text-sm text-zinc-600">
+                          <p className="mt-1 break-words text-sm text-zion-muted">
                             Canal preferido: {formatLabel(followup.preferredChannel)}
                           </p>
                         </div>
 
-                        <span className="shrink-0 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-semibold text-zinc-700">
+                        <span className="shrink-0 rounded-full border border-zion-border bg-zion-canvas px-3 py-1 text-xs font-semibold text-zion-muted">
                           {formatNumber(followup.promptCount)} tentativa(s)
                         </span>
                       </div>
 
-                      <p className="mt-3 text-sm text-zinc-500">
+                      <p className="mt-3 text-sm text-zion-muted">
                         Data base: {formatDateTime(followup.scheduledEnd, dashboardTimeZone)}
                       </p>
                     </div>
@@ -3734,7 +3748,7 @@ export default function DashboardPage() {
                   stroke="currentColor"
                   strokeWidth={2}
                   strokeLinecap="round"
-                  className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-500"
+                  className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-zion-muted"
                 >
                   <circle cx="11" cy="11" r="7" />
                   <path d="m20 20-4-4" />
@@ -3745,16 +3759,16 @@ export default function DashboardPage() {
                   placeholder="Pesquisar produtos no catálogo..."
                   value={catalogSearchQuery}
                   onChange={(event) => setCatalogSearchQuery(event.target.value)}
-                  className="w-full min-w-0 rounded-xl border border-zinc-300 bg-white py-3 pl-12 pr-4 text-base text-zinc-900 shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
+                  className="w-full min-w-0 rounded-xl border border-zion-border bg-zion-surface py-3 pl-12 pr-4 text-base text-zion-ink shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:text-sm"
                 />
               </div>
 
               {normalizedCatalogSearch ? (
                 <section
                   aria-label="Resultados da pesquisa no catálogo"
-                  className="rounded-[6px] border border-zinc-200 bg-white p-4 shadow-sm"
+                  className="rounded-xl border border-zion-border bg-zion-surface p-4 shadow-sm"
                 >
-                  <p className="mb-3 text-sm font-semibold text-zinc-950">
+                  <p className="mb-3 text-sm font-semibold text-zion-ink">
                     Resultados da pesquisa ({formatNumber(catalogSearchResults.length)})
                   </p>
                   <CatalogItemsList
@@ -3770,60 +3784,50 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setIsCatalogStockDrawerOpen(true)}
-                  className="min-w-0 rounded-[6px] border border-blue-200 border-t-4 border-t-blue-600 bg-white p-2.5 text-center shadow-sm transition hover:border-blue-500"
+                  className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-2.5 text-left shadow-sm transition hover:border-zion-accent"
                 >
-                  <p className="break-words text-xs font-medium uppercase tracking-[0.1em] text-zinc-500">
-                    Itens no catálogo
-                  </p>
-                  <p className="mt-1 break-words text-xl font-semibold tracking-tight text-blue-700">
+                  <p className="text-sm font-semibold text-zion-ink"><DashboardMetricHeading title={"Itens no catálogo"} /></p>
+                  <p className="mt-2 break-words text-xl font-bold tracking-tight text-zion-ink">
                     {formatNumber(summary.catalog.totalItems)}
                   </p>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsTrackedStockDrawerOpen(true)}
-                  className="min-w-0 rounded-[6px] border border-emerald-200 border-t-4 border-t-emerald-600 bg-white p-2.5 text-center shadow-sm transition hover:border-emerald-500"
+                  className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-2.5 text-left shadow-sm transition hover:border-zion-accent"
                 >
-                  <p className="break-words text-xs font-medium uppercase tracking-[0.1em] text-zinc-500">
-                    Com estoque
-                  </p>
-                  <p className="mt-1 break-words text-xl font-semibold tracking-tight text-emerald-700">
+                  <p className="text-sm font-semibold text-zion-ink"><DashboardMetricHeading title={"Com estoque"} /></p>
+                  <p className="mt-2 break-words text-xl font-bold tracking-tight text-zion-success">
                     {formatNumber(summary.catalog.stockTrackedItems)}
                   </p>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsLowStockDrawerOpen(true)}
-                  className="min-w-0 rounded-[6px] border border-amber-200 border-t-4 border-t-amber-500 bg-white p-2.5 text-center shadow-sm transition hover:border-amber-500"
+                  className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-2.5 text-left shadow-sm transition hover:border-zion-accent"
                 >
-                  <p className="break-words text-xs font-medium uppercase tracking-[0.1em] text-zinc-500">
-                    Estoque baixo
-                  </p>
-                  <p className="mt-1 break-words text-xl font-semibold tracking-tight text-amber-700">
+                  <p className="text-sm font-semibold text-zion-ink"><DashboardMetricHeading title={"Estoque baixo"} /></p>
+                  <p className="mt-2 break-words text-xl font-bold tracking-tight text-zion-warning">
                     {formatNumber(summary.catalog.lowStockItems)}
                   </p>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsZeroStockDrawerOpen(true)}
-                  className="min-w-0 rounded-[6px] border border-red-200 border-t-4 border-t-red-500 bg-white p-2.5 text-center shadow-sm transition hover:border-red-500"
+                  className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-2.5 text-left shadow-sm transition hover:border-zion-accent"
                 >
-                  <p className="break-words text-xs font-medium uppercase tracking-[0.1em] text-zinc-500">
-                    Estoque zerado
-                  </p>
-                  <p className="mt-1 break-words text-xl font-semibold tracking-tight text-red-700">
+                  <p className="text-sm font-semibold text-zion-ink"><DashboardMetricHeading title={"Estoque zerado"} /></p>
+                  <p className="mt-2 break-words text-xl font-bold tracking-tight text-zion-danger">
                     {formatNumber(summary.catalog.zeroStockItems)}
                   </p>
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsInventoryValueDrawerOpen(true)}
-                  className="min-w-0 rounded-[6px] border border-cyan-200 border-t-4 border-t-cyan-600 bg-white p-2.5 text-center shadow-sm transition hover:border-cyan-500"
+                  className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-2.5 text-left shadow-sm transition hover:border-zion-accent"
                 >
-                  <p className="break-words text-xs font-medium uppercase tracking-[0.1em] text-zinc-500">
-                    Valor em estoque
-                  </p>
-                  <p className="mt-1 break-words text-xl font-semibold tracking-tight text-cyan-700">
+                  <p className="text-sm font-semibold text-zion-ink"><DashboardMetricHeading title={"Valor em estoque"} /></p>
+                  <p className="mt-2 break-words text-xl font-bold tracking-tight text-zion-ink">
                     {formatCurrencyFromCents(summary.catalog.estimatedInventoryValueCents)}
                   </p>
                 </button>
@@ -3832,7 +3836,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setIsFastMovingItemsDrawerOpen(true)}
-                className="block w-full min-w-0 rounded-[6px] border border-emerald-200 border-t-4 border-t-emerald-600 bg-white p-3 text-left shadow-sm transition hover:border-emerald-500"
+                className="block w-full min-w-0 rounded-xl border border-zion-border bg-zion-surface p-3 text-left shadow-sm transition hover:border-zion-accent"
               >
                 <PanelTitle
                   title="Itens que mais saem"
@@ -3860,8 +3864,8 @@ export default function DashboardPage() {
                   />
                 </div>
 
-                <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-                  <p className="text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
+                <div className="rounded-2xl border border-zion-border bg-zion-surface p-4">
+                  <p className="text-xs font-medium uppercase tracking-[0.14em] text-zion-muted">
                     Lista do catálogo
                   </p>
                   <div className="mt-3">
@@ -3896,8 +3900,8 @@ export default function DashboardPage() {
                   />
                 </div>
 
-                <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-                  <p className="text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
+                <div className="rounded-2xl border border-zion-border bg-zion-surface p-4">
+                  <p className="text-xs font-medium uppercase tracking-[0.14em] text-zion-muted">
                     Lista dos itens com estoque
                   </p>
                   <div className="mt-3">
@@ -3921,24 +3925,24 @@ export default function DashboardPage() {
                   {lists.lowStockItems.map((item) => (
                     <div
                       key={item.id}
-                      className="rounded-2xl border border-zinc-200 bg-white p-4"
+                      className="rounded-2xl border border-zion-border bg-zion-surface p-4"
                     >
                       <div className="flex min-w-0 items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <h4 className="break-words text-base font-semibold text-zinc-950">
+                          <h4 className="break-words text-base font-semibold text-zion-ink">
                             {item.name}
                           </h4>
-                          <p className="mt-1 break-words text-sm text-zinc-600">
+                          <p className="mt-1 break-words text-sm text-zion-muted">
                             SKU: {item.sku || "Sem SKU"}
                           </p>
                         </div>
 
-                        <span className="shrink-0 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-semibold text-zinc-700">
+                        <span className="shrink-0 rounded-full border border-zion-border bg-zion-canvas px-3 py-1 text-xs font-semibold text-zion-muted">
                           {getDashboardItemStockLabel(item)}
                         </span>
                       </div>
 
-                      <p className="mt-3 text-sm text-zinc-500">
+                      <p className="mt-3 text-sm text-zion-muted">
                         Valor unitário: {getDashboardItemPriceLabel(item)}
                       </p>
                     </div>
@@ -3960,24 +3964,24 @@ export default function DashboardPage() {
                   {lists.zeroStockItems.map((item) => (
                     <div
                       key={item.id}
-                      className="rounded-2xl border border-zinc-200 bg-white p-4"
+                      className="rounded-2xl border border-zion-border bg-zion-surface p-4"
                     >
                       <div className="flex min-w-0 items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <h4 className="break-words text-base font-semibold text-zinc-950">
+                          <h4 className="break-words text-base font-semibold text-zion-ink">
                             {item.name}
                           </h4>
-                          <p className="mt-1 break-words text-sm text-zinc-600">
+                          <p className="mt-1 break-words text-sm text-zion-muted">
                             SKU: {item.sku || "Sem SKU"}
                           </p>
                         </div>
 
-                        <span className="shrink-0 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-semibold text-zinc-700">
+                        <span className="shrink-0 rounded-full border border-zion-border bg-zion-canvas px-3 py-1 text-xs font-semibold text-zion-muted">
                           {getDashboardItemStockLabel(item)}
                         </span>
                       </div>
 
-                      <p className="mt-3 text-sm text-zinc-500">
+                      <p className="mt-3 text-sm text-zion-muted">
                         Valor unitário: {getDashboardItemPriceLabel(item)}
                       </p>
                     </div>
@@ -4004,23 +4008,23 @@ export default function DashboardPage() {
                   {inventoryValueCategories.map((category) => (
                     <div
                       key={category.key}
-                      className="grid min-w-0 gap-2 rounded-[6px] border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm sm:grid-cols-[minmax(0,1fr)_auto]"
+                      className="grid min-w-0 gap-2 rounded-xl border border-zion-border bg-zion-canvas px-3 py-2 text-sm sm:grid-cols-[minmax(0,1fr)_auto]"
                     >
-                      <span className="min-w-0 break-words font-medium text-zinc-950">
+                      <span className="min-w-0 break-words font-medium text-zion-ink">
                         {category.label}
                       </span>
-                      <span className="shrink-0 text-zinc-700">
+                      <span className="shrink-0 text-zion-muted">
                         {formatCurrencyFromCents(inventoryValueByCategoryCents[category.key] || 0)}
                       </span>
                     </div>
                   ))}
                 </div>
 
-                <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-                  <p className="text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
+                <div className="rounded-2xl border border-zion-border bg-zion-surface p-4">
+                  <p className="text-xs font-medium uppercase tracking-[0.14em] text-zion-muted">
                     Observação
                   </p>
-                  <p className="mt-3 text-sm leading-relaxed text-zinc-700">
+                  <p className="mt-3 text-sm leading-relaxed text-zion-muted">
                     A separação por categoria depende da categoria salva no catálogo. Itens sem categoria reconhecida entram em Outros.
                   </p>
                 </div>
@@ -4036,11 +4040,11 @@ export default function DashboardPage() {
               <div className="space-y-4">
                 <EmptyState text={salesPlaceholder} />
 
-                <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-                  <p className="text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
+                <div className="rounded-2xl border border-zion-border bg-zion-surface p-4">
+                  <p className="text-xs font-medium uppercase tracking-[0.14em] text-zion-muted">
                     Como esse bloco deve funcionar
                   </p>
-                  <p className="mt-3 text-sm leading-relaxed text-zinc-700">
+                  <p className="mt-3 text-sm leading-relaxed text-zion-muted">
                     Quando existir histórico real de vendas, pedidos ou movimentação de estoque, esta tela deve mostrar quais piscinas, químicos, acessórios e outros itens saem mais.
                   </p>
                 </div>
