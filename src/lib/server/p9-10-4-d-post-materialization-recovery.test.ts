@@ -137,7 +137,7 @@ test("durable post-materialization recovery retries commercial memory promotion"
     commercial_session_context_link_id: null,
     commercial_opportunity_id: null,
     fact_key: "requested_area_m2",
-    value_json: { value: 32, unit: "m2" },
+    value_json: 32,
     operation_key: "fact:event-1",
     event_kind: "assertion",
     supersedes_event_id: null,
@@ -164,13 +164,25 @@ test("durable post-materialization recovery retries commercial memory promotion"
         error: null,
       };
     }
-    if (name === "write_commercial_opportunity_qualification_fact_by_system") {
+    if (name === "promote_commercial_memory_fact_if_absent_by_system") {
       assert.equal(payload.p_organization_id, organizationId);
       assert.equal(payload.p_store_id, storeId);
       assert.equal(payload.p_commercial_opportunity_id, opportunityId);
+      assert.equal(payload.p_fact_key, "requested_area_m2");
+      assert.equal(payload.p_value_json, 32);
+      assert.equal(payload.p_assertion_level, "confirmed");
       assert.equal(payload.p_source_message_id, "message-1");
       assert.equal(payload.p_source_type, "incoming_customer_message");
-      return { data: [{ outcome: "created" }], error: null };
+      assert.equal(payload.p_source_conversation_id, conversationId);
+      assert.equal(payload.p_created_by, "commercial_memory_promotion_v1");
+      assert.equal(payload.p_resolves_conflict, false);
+      return {
+        data: [{
+          outcome: "promoted_created",
+          event_id: "promotion-event-1",
+        }],
+        error: null,
+      };
     }
     throw new Error(`unexpected rpc ${name}`);
   };
@@ -253,7 +265,7 @@ test("durable post-materialization recovery retries commercial memory promotion"
     assert.deepEqual(calls, [
       "read_commercial_conversation_fact_events_by_system",
       "read_commercial_opportunity_qualification_facts_by_system",
-      "write_commercial_opportunity_qualification_fact_by_system",
+      "promote_commercial_memory_fact_if_absent_by_system",
     ]);
   } finally {
     if (previousFlag === undefined) delete process.env.ZION_P9_10_6_A_REMOTE_INSTALLED;
