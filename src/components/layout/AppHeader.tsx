@@ -112,7 +112,7 @@ export default function AppHeader({
   }
 
   return (
-    <header className="relative z-20 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-gray-200/80 bg-white px-3 shadow-[0_1px_8px_rgba(15,23,42,0.025)] sm:px-4 md:h-[76px] md:gap-5 md:px-6">
+    <header className="relative z-20 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-zion-border bg-zion-surface px-3 shadow-[0_1px_8px_rgba(15,23,42,0.025)] sm:px-4 md:h-[76px] md:gap-5 md:px-6">
       <div className="flex min-w-0 items-center gap-2 md:gap-3">
         <button
           type="button"
@@ -139,7 +139,7 @@ export default function AppHeader({
           Painel operacional
         </div>
 
-        <h2 className="truncate text-[17px] font-bold tracking-[-0.02em] text-gray-950 md:mt-0.5 md:text-xl">
+        <h2 className="truncate text-[17px] font-bold tracking-[-0.02em] text-zion-brand md:mt-0.5 md:text-xl">
           {titulo}
         </h2>
         </div>
@@ -165,11 +165,11 @@ export default function AppHeader({
               onClick={() =>
                 setIsStoreMenuOpen((current) => !current)
               }
-              className="group inline-flex min-w-0 max-w-[150px] items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-2 py-2 text-left shadow-sm transition hover:border-gray-300 hover:bg-white sm:max-w-[210px] md:min-w-[178px] md:max-w-none md:gap-3 md:px-3"
+              className="group inline-flex min-w-0 max-w-[150px] items-center gap-2 rounded-xl border border-zion-border bg-zion-canvas px-2 py-2 text-left shadow-sm transition hover:border-gray-300 hover:bg-white sm:max-w-[210px] md:min-w-[178px] md:max-w-none md:gap-3 md:px-3"
               aria-haspopup="menu"
               aria-expanded={isStoreMenuOpen}
             >
-              <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-gray-500 shadow-sm ring-1 ring-black/5 transition group-hover:text-gray-900 sm:flex">
+              <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zion-surface text-zion-accent shadow-sm ring-1 ring-zion-border transition group-hover:text-zion-primary sm:flex">
                 <StoreIcon />
               </span>
 
@@ -238,7 +238,7 @@ export default function AppHeader({
                       onChange={(e) =>
                         setActiveStoreId(e.target.value)
                       }
-                      className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-base sm:text-sm font-medium text-gray-900 outline-none transition focus:border-gray-400 focus:bg-white"
+                      className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-base sm:text-sm font-medium text-gray-900 outline-none transition focus:border-zion-accent focus:bg-white"
                     >
                       {stores.map((store) => (
                         <option

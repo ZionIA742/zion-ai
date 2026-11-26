@@ -32,7 +32,7 @@ assert.equal(
 );
 
 assert.equal(
-  sidebar.includes('src="/zion-mark.png"'),
+  sidebar.includes("<ZionMark />"),
   true,
   "sidebar must render the approved ZION mark asset",
 );
@@ -56,10 +56,10 @@ assert.equal(
 
 assert.equal(
   sidebar.includes(
-    "bg-gray-100 text-gray-950 shadow-sm ring-1 ring-black/5",
+    "bg-zion-selected text-zion-primary shadow-sm ring-1 ring-zion-border",
   ),
   true,
-  "active navigation must use the neutral card treatment",
+  "active navigation must use the official ZION treatment",
 );
 
 assert.equal(
@@ -77,11 +77,11 @@ assert.equal(
 );
 
 assert.equal(
-  /(?:bg|text|border)-(?:blue|sky|cyan)-/.test(
-    `${sidebar}\n${header}`,
-  ),
-  false,
-  "shell refresh must remain neutral and must not introduce blue UI accents",
+  sidebar.includes("bg-zion-accent") &&
+    header.includes("text-zion-accent") &&
+    header.includes("bg-zion-surface"),
+  true,
+  "shell must use official ZION identity tokens",
 );
 
 assert.equal(
@@ -105,5 +105,5 @@ assert.equal(
 );
 
 console.log(
-  "ok - neutral collapsible app shell visual contract",
+  "ok - official ZION collapsible app shell visual contract",
 );

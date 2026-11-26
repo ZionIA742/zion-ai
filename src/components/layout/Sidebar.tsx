@@ -2,6 +2,7 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
+import ZionMark from "@/components/ZionMark";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabaseBrowser";
 import { useStoreContext } from "@/components/StoreProvider";
@@ -444,7 +445,7 @@ export default function Sidebar({
         id="zion-navigation"
         aria-label="Navegação principal"
         className={[
-          "absolute inset-y-0 left-0 z-30 flex h-full w-[min(85vw,20rem)] flex-col border-r border-gray-200/80 bg-white shadow-[4px_0_18px_rgba(15,23,42,0.035)] transition-transform duration-300 ease-out md:h-screen md:w-64",
+          "absolute inset-y-0 left-0 z-30 flex h-full w-[min(85vw,20rem)] flex-col border-r border-zion-border bg-zion-surface shadow-[4px_0_18px_rgba(15,23,42,0.035)] transition-transform duration-300 ease-out md:h-screen md:w-64",
           mobileOpen ? "visible translate-x-0" : "invisible -translate-x-full md:visible",
           collapsed ? "md:-translate-x-full" : "md:translate-x-0",
         ].join(" ")}
@@ -468,17 +469,12 @@ export default function Sidebar({
             </svg>
           </button>
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-black shadow-sm ring-1 ring-black/10">
-              <img
-                src="/zion-mark.png"
-                alt=""
-                aria-hidden="true"
-                className="h-full w-full object-cover"
-              />
+            <div className="h-10 w-10 shrink-0">
+              <ZionMark />
             </div>
 
             <div className="min-w-0">
-              <h1 className="text-[19px] font-black tracking-[0.04em] text-gray-950">
+              <h1 className="text-[19px] font-black tracking-[0.04em] text-zion-brand">
                 ZION
               </h1>
               <p className="mt-0.5 text-xs font-medium text-gray-400">
@@ -527,20 +523,20 @@ export default function Sidebar({
                     className={[
                       "group relative flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold transition-all duration-150",
                       isActive
-                        ? "bg-gray-100 text-gray-950 shadow-sm ring-1 ring-black/5"
-                        : "text-gray-600 hover:bg-gray-50 hover:text-gray-950",
+                        ? "bg-zion-selected text-zion-primary shadow-sm ring-1 ring-zion-border"
+                        : "text-zion-muted hover:bg-zion-canvas hover:text-zion-primary",
                     ].join(" ")}
                   >
                     {isActive ? (
-                      <span className="absolute bottom-2.5 left-0 top-2.5 w-[3px] rounded-r-full bg-gray-950" />
+                      <span className="absolute bottom-2.5 left-0 top-2.5 w-[3px] rounded-r-full bg-zion-accent" />
                     ) : null}
 
                     <span
                       className={[
                         "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition",
                         isActive
-                          ? "bg-white text-gray-950 shadow-sm ring-1 ring-black/5"
-                          : "text-gray-400 group-hover:bg-white group-hover:text-gray-700 group-hover:ring-1 group-hover:ring-black/5",
+                          ? "bg-zion-surface text-zion-accent shadow-sm ring-1 ring-zion-border"
+                          : "text-zion-muted group-hover:bg-zion-surface group-hover:text-zion-primary group-hover:ring-1 group-hover:ring-zion-border",
                       ].join(" ")}
                     >
                       <span className="h-[18px] w-[18px]">
@@ -579,7 +575,7 @@ export default function Sidebar({
         aria-label={collapsed ? "Abrir menu lateral" : "Recolher menu lateral"}
         title={collapsed ? "Abrir menu lateral" : "Recolher menu lateral"}
         className={[
-          "absolute left-full top-1/2 z-40 hidden h-14 w-6 -translate-y-1/2 items-center justify-center border border-l-0 border-gray-200 bg-white text-gray-400 shadow-[3px_0_10px_rgba(15,23,42,0.10)] transition-all duration-300 hover:bg-gray-50 hover:text-gray-950 md:flex",
+          "absolute left-full top-1/2 z-40 hidden h-14 w-6 -translate-y-1/2 items-center justify-center border border-l-0 border-zion-border bg-zion-surface text-zion-accent shadow-[3px_0_10px_rgba(15,23,42,0.10)] transition-all duration-300 hover:bg-gray-50 hover:text-gray-950 md:flex",
           collapsed
             ? "rounded-r-xl"
             : "rounded-r-xl",
