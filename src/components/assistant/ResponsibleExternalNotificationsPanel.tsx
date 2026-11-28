@@ -402,11 +402,11 @@ export default function ResponsibleExternalNotificationsPanel({
   }, [items]);
 
   return (
-    <div className="shrink-0 border-b border-black/10 bg-[#fcfcfc] px-3 py-3">
-      <div className="rounded-2xl border border-black/10 bg-white p-3 shadow-sm">
+    <div className="shrink-0 border-b border-zion-border bg-zion-canvas px-3 py-3">
+      <div className="rounded-2xl border border-zion-border bg-zion-surface p-3 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="max-w-3xl text-[12px] leading-5 text-gray-600">
+            <div className="max-w-3xl text-[12px] leading-5 text-zion-muted">
               Prepare, cancele e envie avisos unitários ao responsável. O envio real exige
               confirmação e nunca acontece automaticamente ou em lote.
             </div>
@@ -416,7 +416,7 @@ export default function ResponsibleExternalNotificationsPanel({
             type="button"
             onClick={() => void loadItems()}
             disabled={!canLoad || loading}
-            className="shrink-0 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="shrink-0 rounded-full bg-zion-surface px-3 py-1.5 text-[11px] font-semibold text-zion-primary ring-1 ring-zion-border hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? "Atualizando..." : "Atualizar"}
           </button>
@@ -459,7 +459,7 @@ export default function ResponsibleExternalNotificationsPanel({
 
         <div className="mt-3">
             {items.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-black/10 bg-[#fafafa] px-4 py-4 text-[12px] text-gray-500">
+              <div className="rounded-2xl border border-dashed border-zion-border bg-zion-canvas px-4 py-4 text-[12px] text-zion-muted">
                 Nenhum aviso externo encontrado para a loja ativa.
               </div>
             ) : (
@@ -497,7 +497,7 @@ export default function ResponsibleExternalNotificationsPanel({
                     return (
                       <div
                         key={item.id}
-                        className="rounded-2xl border border-black/10 bg-[#fafafa] p-3"
+                        className="rounded-2xl border border-zion-border bg-zion-canvas p-3"
                       >
                         <div className="flex flex-wrap items-center gap-2">
                           <span
@@ -507,19 +507,19 @@ export default function ResponsibleExternalNotificationsPanel({
                           >
                             {getStatusLabel(item.status)}
                           </span>
-                          <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-gray-700 ring-1 ring-black/10">
+                          <span className="rounded-full bg-zion-surface px-2.5 py-1 text-[10px] font-semibold text-zion-muted ring-1 ring-zion-border">
                             {item.destinationMasked}
                           </span>
-                          <span className="text-[11px] text-gray-500">
+                          <span className="text-[11px] text-zion-muted">
                             Tentativas: {item.attempts}
                           </span>
                         </div>
 
-                        <div className="mt-2 text-[13px] font-semibold text-gray-900">
+                        <div className="mt-2 text-[13px] font-semibold text-zion-brand">
                           {item.title || "Aviso externo da Assistente"}
                         </div>
 
-                        <div className="mt-2 whitespace-pre-wrap rounded-xl bg-white px-3 py-2 text-[12px] leading-5 text-gray-700 ring-1 ring-black/5">
+                        <div className="mt-2 whitespace-pre-wrap rounded-xl bg-zion-surface px-3 py-2 text-[12px] leading-5 text-zion-ink ring-1 ring-zion-border">
                           {item.rendered_message || "Mensagem não informada."}
                         </div>
 
@@ -535,35 +535,35 @@ export default function ResponsibleExternalNotificationsPanel({
                           </div>
                         ) : null}
 
-                        <div className="mt-2 grid gap-2 rounded-xl bg-white px-3 py-3 text-[12px] leading-5 text-gray-700 ring-1 ring-black/5 md:grid-cols-2">
+                        <div className="mt-2 grid gap-2 rounded-xl bg-zion-surface px-3 py-3 text-[12px] leading-5 text-zion-ink ring-1 ring-zion-border md:grid-cols-2">
                           <div>
-                            <span className="font-semibold text-gray-900">Documento:</span>{" "}
+                            <span className="font-semibold text-zion-brand">Documento:</span>{" "}
                             {item.related_document_type
                               ? getDocumentTypeLabel(item.related_document_type)
                               : "Não informado"}
                           </div>
                           <div>
-                            <span className="font-semibold text-gray-900">Numero:</span>{" "}
+                            <span className="font-semibold text-zion-brand">Numero:</span>{" "}
                             {item.related_document_number || "Não informado"}
                           </div>
                           <div>
-                            <span className="font-semibold text-gray-900">Status do documento:</span>{" "}
+                            <span className="font-semibold text-zion-brand">Status do documento:</span>{" "}
                             {getDocumentStatusLabel(item.related_document_status)}
                           </div>
                           <div>
-                            <span className="font-semibold text-gray-900">Canal:</span>{" "}
+                            <span className="font-semibold text-zion-brand">Canal:</span>{" "}
                             {getChannelLabel(item.channel)}
                           </div>
                           <div>
-                            <span className="font-semibold text-gray-900">Criado em:</span>{" "}
+                            <span className="font-semibold text-zion-brand">Criado em:</span>{" "}
                             {formatDateTime(item.created_at)}
                           </div>
                           <div>
-                            <span className="font-semibold text-gray-900">Atualizado em:</span>{" "}
+                            <span className="font-semibold text-zion-brand">Atualizado em:</span>{" "}
                             {formatDateTime(item.updated_at)}
                           </div>
                           <div>
-                            <span className="font-semibold text-gray-900">Processado em:</span>{" "}
+                            <span className="font-semibold text-zion-brand">Processado em:</span>{" "}
                             {formatDateTime(item.processed_at)}
                           </div>
                         </div>
@@ -599,7 +599,7 @@ export default function ResponsibleExternalNotificationsPanel({
                                 disabled={
                                   prepareLoading || cancelLoading || sendLoading || unlockLoading
                                 }
-                                className="rounded-full bg-black px-3 py-1.5 text-[11px] font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="rounded-full bg-zion-primary px-3 py-1.5 text-[11px] font-semibold text-white hover:opacity-90 disabled:bg-black disabled:cursor-not-allowed disabled:opacity-50"
                               >
                                 {prepareLoading
                                   ? "Preparando..."

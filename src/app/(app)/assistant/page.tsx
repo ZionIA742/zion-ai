@@ -366,14 +366,14 @@ function bubbleWrapperClass(message: AssistantMessage) {
 
 function bubbleClass(message: AssistantMessage) {
   if (isAssistantBubble(message)) {
-    return "bg-white text-gray-900 ring-1 ring-black/10 rounded-2xl rounded-bl-md";
+    return "bg-zion-surface text-zion-ink ring-1 ring-zion-border rounded-2xl rounded-bl-md";
   }
 
   if (message.sender_role === "store_responsible") {
-    return "bg-[#f3f3f3] text-gray-900 ring-1 ring-black/10 rounded-2xl rounded-br-md";
+    return "bg-zion-selected text-zion-ink ring-1 ring-zion-border rounded-2xl rounded-br-md";
   }
 
-  return "bg-[#f7f7f7] text-gray-800 ring-1 ring-black/8 rounded-2xl";
+  return "bg-zion-canvas text-zion-ink ring-1 ring-zion-border rounded-2xl";
 }
 
 function formatFileSize(size: number) {
@@ -2090,11 +2090,11 @@ export default function AssistantPage() {
   }
 
   if (loading || storeLoading || !organizationId || !activeStoreId) {
-    return <div className="p-4 text-sm text-gray-600">Carregando assistente...</div>;
+    return <div className="p-4 text-sm text-zion-muted">Carregando assistente...</div>;
   }
 
   return (
-    <div className="h-full min-w-0 overflow-hidden bg-gray-100 text-sm text-gray-900">
+    <div className="h-full min-w-0 overflow-hidden bg-zion-canvas text-sm text-zion-ink">
       <div className="flex h-full min-h-0 min-w-0 flex-col">
         {errorText ? (
           <div className="mb-2 shrink-0 rounded-xl bg-red-50 px-3 py-2 text-xs text-red-800 ring-1 ring-red-200">
@@ -2103,7 +2103,7 @@ export default function AssistantPage() {
         ) : null}
 
         {statusText || recordingErrorText ? (
-          <div className="mb-2 shrink-0 rounded-xl bg-white px-3 py-2 text-xs text-gray-700 ring-1 ring-black/10">
+          <div className="mb-2 shrink-0 rounded-xl bg-zion-surface px-3 py-2 text-xs text-zion-muted ring-1 ring-zion-border">
             {recordingErrorText || statusText}
           </div>
         ) : null}
@@ -2112,30 +2112,30 @@ export default function AssistantPage() {
           <button
             type="button"
             onClick={() => void recoverAssistantReply()}
-            className="mb-2 self-start rounded-lg px-3 py-1.5 text-xs font-medium text-gray-700 ring-1 ring-black/10 hover:bg-white"
+            className="mb-2 self-start rounded-lg px-3 py-1.5 text-xs font-medium text-zion-primary ring-1 ring-zion-border hover:bg-zion-surface"
           >
             Tentar recuperar resposta
           </button>
         ) : null}
 
-        <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-white">
-          <div className="flex shrink-0 flex-col items-stretch gap-2 border-b border-gray-200 bg-white px-3 py-2.5 md:flex-row md:items-center md:justify-between md:gap-4 md:px-4 md:py-3">
+        <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-zion-surface">
+          <div className="flex shrink-0 flex-col items-stretch gap-2 border-b border-zion-border bg-zion-surface px-3 py-2.5 md:flex-row md:items-center md:justify-between md:gap-4 md:px-4 md:py-3">
             <div className="flex min-w-0 items-center gap-2 md:gap-3">
               <div
-                className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-gray-900 ring-1 ring-black/15"
+                className="relative h-10 w-10 shrink-0 overflow-hidden rounded-[10px]"
                 aria-hidden="true"
               >
                 <Image
-                  src="/branding/zion-logo.png"
+                  src="/branding/zion-official-mark.png"
                   alt=""
                   width={500}
                   height={500}
-                  className="absolute left-1/2 top-1/2 h-[64px] w-[64px] max-w-none -translate-x-1/2 -translate-y-1/2 object-contain"
+                  className="h-full w-full object-contain"
                 />
               </div>
               <div className="min-w-0">
-                <div className="truncate text-base font-bold text-gray-950">Assistente da loja</div>
-                <div className="mt-0.5 truncate text-[12px] text-gray-500">
+                <div className="truncate text-base font-bold text-zion-brand">Assistente da loja</div>
+                <div className="mt-0.5 truncate text-[12px] text-zion-muted">
                   {refreshing
                     ? "Atualizando conversa..."
                     : `${summary?.total_messages ?? messages.length} mensagens • ${
@@ -2158,7 +2158,7 @@ export default function AssistantPage() {
                   setSearchOpen((current) => !current);
                   if (searchOpen) setSearchText("");
                 }}
-                className="inline-flex h-11 sm:h-9 w-11 sm:w-9 items-center justify-center rounded-full bg-gray-50 text-gray-700 ring-1 ring-gray-200 transition hover:bg-gray-100 hover:text-black"
+                className="inline-flex h-11 sm:h-9 w-11 sm:w-9 items-center justify-center rounded-full bg-zion-surface text-zion-accent ring-1 ring-zion-border transition hover:bg-zion-selected hover:text-zion-accent"
                 aria-label="Buscar na conversa"
                 title="Buscar na conversa"
               >
@@ -2171,7 +2171,7 @@ export default function AssistantPage() {
               <button
                 type="button"
                 onClick={() => setExternalQueueOpen((current) => !current)}
-                className="inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gray-50 px-3 py-2 text-[11px] font-semibold text-gray-800 ring-1 ring-gray-200 transition hover:bg-gray-100 hover:text-black md:shrink-0 md:flex-none md:px-3.5"
+                className="inline-flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-zion-surface px-3 py-2 text-[11px] font-semibold text-zion-primary ring-1 ring-zion-border transition hover:bg-zion-selected hover:text-zion-primary md:shrink-0 md:flex-none md:px-3.5"
                 aria-expanded={externalQueueOpen}
               >
                 {externalQueueOpen
@@ -2197,7 +2197,7 @@ export default function AssistantPage() {
                 disabled={loading || storeLoading || !organizationId || !activeStoreId}
                 aria-label="Recarregar assistente"
                 title="Recarregar assistente"
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-base font-semibold text-gray-700 ring-1 ring-black/10 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-zion-surface text-base font-semibold text-zion-accent ring-1 ring-zion-border transition hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-50"
               >
                 ↻
               </button>
@@ -2207,7 +2207,7 @@ export default function AssistantPage() {
           <div
             className={
               externalQueueOpen
-                ? "flex min-h-0 flex-1 flex-col border-b border-black/10 bg-[#fbfbfb] px-3 py-2 md:px-4"
+                ? "flex min-h-0 flex-1 flex-col border-b border-zion-border bg-zion-canvas px-3 py-2 md:px-4"
                 : "hidden"
             }
           >
@@ -2233,7 +2233,7 @@ export default function AssistantPage() {
               ref={chatScrollRef}
               onScroll={handleChatScroll}
               className={`min-h-0 min-w-0 flex-1 overflow-y-auto px-3 py-4 md:px-5 ${searchOpen ? "md:pr-[400px]" : ""}`}
-              style={{ background: "#f6f6f6" }}
+              style={{ background: "var(--color-zion-canvas)" }}
             >
               {groupedMessages.length > 0 ? (
                 <div className="mb-3 flex flex-col items-center gap-2">
@@ -2242,14 +2242,14 @@ export default function AssistantPage() {
                       type="button"
                       onClick={() => void loadOlderMessages()}
                       disabled={loadingOlderMessages}
-                      className="rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-full bg-zion-surface px-3 py-1.5 text-[11px] font-semibold text-zion-primary ring-1 ring-zion-border hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {loadingOlderMessages
                         ? "Carregando mensagens anteriores..."
                         : "Carregar mensagens anteriores"}
                     </button>
                   ) : (
-                    <div className="rounded-full bg-white px-3 py-1.5 text-[11px] font-medium text-gray-500 shadow-sm ring-1 ring-black/10">
+                    <div className="rounded-full bg-zion-surface px-3 py-1.5 text-[11px] font-medium text-zion-muted shadow-sm ring-1 ring-zion-border">
                       Início da conversa carregado.
                     </div>
                   )}
@@ -2258,21 +2258,21 @@ export default function AssistantPage() {
 
               {showingRecentMessagesOnly ? (
                 <div className="mb-3 flex justify-center">
-                  <div className="rounded-full bg-white px-3 py-1.5 text-[11px] font-medium text-gray-500 shadow-sm ring-1 ring-black/10">
+                  <div className="rounded-full bg-zion-surface px-3 py-1.5 text-[11px] font-medium text-zion-muted shadow-sm ring-1 ring-zion-border">
                     Mostrando mensagens recentes desta conversa.
                   </div>
                 </div>
               ) : null}
 
               {groupedMessages.length === 0 ? (
-                <div className="mx-auto mt-8 max-w-sm rounded-2xl bg-white px-4 py-5 text-center text-xs text-gray-500 ring-1 ring-black/10">
+                <div className="mx-auto mt-8 max-w-sm rounded-2xl bg-zion-surface px-4 py-5 text-center text-xs text-zion-muted ring-1 ring-zion-border">
                   Nenhuma mensagem ainda. Envie a primeira mensagem para a assistente.
                 </div>
               ) : (
                 groupedMessages.map((group) => (
                   <div key={group.dayKey} className="mb-4">
                     <div className="mb-3 flex justify-center">
-                      <div className="rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-gray-500 shadow-sm ring-1 ring-black/10">
+                      <div className="rounded-full bg-zion-surface px-2.5 py-1 text-[11px] font-medium text-zion-muted shadow-sm ring-1 ring-zion-border">
                         {group.dayLabel}
                       </div>
                     </div>
@@ -2357,7 +2357,7 @@ export default function AssistantPage() {
                               ) : null}
                             </div>
 
-                            <div className="whitespace-pre-wrap break-words text-[14px] leading-6 text-gray-900">
+                            <div className="whitespace-pre-wrap break-words text-[14px] leading-6 text-zion-ink">
                               {message.content}
                             </div>
 
@@ -2475,30 +2475,30 @@ export default function AssistantPage() {
                                 ] === true;
 
                               return (
-                                <div className="mt-3 rounded-2xl border border-black/10 bg-[#fafafa] p-3">
+                                <div className="mt-3 rounded-2xl border border-zion-border bg-zion-canvas p-3">
                                   <div className="flex flex-wrap items-center gap-2">
-                                    <span className="rounded-full bg-black px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
+                                    <span className="rounded-full bg-zion-primary px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
                                       PRÉ-CONTRATO
                                     </span>
-                                    <span className="text-[12px] font-semibold text-gray-900">
+                                    <span className="text-[12px] font-semibold text-zion-brand">
                                       Possível fechamento identificado
                                     </span>
                                   </div>
 
-                                  <div className="mt-3 grid gap-2 rounded-xl bg-white px-3 py-3 text-[12px] leading-5 text-gray-700 ring-1 ring-black/5">
+                                  <div className="mt-3 grid gap-2 rounded-xl bg-zion-surface px-3 py-3 text-[12px] leading-5 text-zion-ink ring-1 ring-zion-border">
                                     <div>
-                                      <span className="font-semibold text-gray-900">Cliente:</span>{" "}
+                                      <span className="font-semibold text-zion-brand">Cliente:</span>{" "}
                                       {getSafeString(contractWorkflowMetadata.customer_name) ||
                                         "Nao informado"}
                                     </div>
                                     <div>
-                                      <span className="font-semibold text-gray-900">Orçamento:</span>{" "}
+                                      <span className="font-semibold text-zion-brand">Orçamento:</span>{" "}
                                       {getSafeString(contractWorkflowMetadata.quote_number) ||
                                         getSafeString(contractWorkflowMetadata.quote_id) ||
                                         "Nao informado"}
                                     </div>
                                     <div>
-                                      <span className="font-semibold text-gray-900">
+                                      <span className="font-semibold text-zion-brand">
                                         Origem do sinal:
                                       </span>{" "}
                                       {getContractWorkflowTriggerLabel(
@@ -2507,22 +2507,22 @@ export default function AssistantPage() {
                                       )}
                                     </div>
                                     <div>
-                                      <span className="font-semibold text-gray-900">Status:</span>{" "}
+                                      <span className="font-semibold text-zion-brand">Status:</span>{" "}
                                       {getContractWorkflowDecisionStatusLabel(
                                         contractWorkflowMetadata
                                       )}
                                     </div>
                                   </div>
 
-                                  <div className="mt-3 rounded-xl bg-white px-3 py-2 text-[12px] leading-5 text-gray-700 ring-1 ring-black/5">
-                                    <div className="font-medium text-gray-900">
+                                  <div className="mt-3 rounded-xl bg-zion-surface px-3 py-2 text-[12px] leading-5 text-zion-ink ring-1 ring-zion-border">
+                                    <div className="font-medium text-zion-brand">
                                       Esse cliente parece estar perto de fechar.
                                     </div>
                                     <div className="mt-1">
                                       {getSafeString(decision?.reason_message) ||
                                         "Antes de gerar contrato, confirme o que deseja fazer."}
                                     </div>
-                                    <div className="mt-2 text-[11px] text-gray-500">
+                                    <div className="mt-2 text-[11px] text-zion-muted">
                                       Antes de gerar contrato, confirme a próxima ação.
                                     </div>
                                   </div>
@@ -2590,8 +2590,8 @@ export default function AssistantPage() {
                                             "rounded-full px-3 py-1.5 text-[11px] font-semibold ring-1 disabled:cursor-not-allowed disabled:opacity-70",
                                             getContractWorkflowActionKey(action) ===
                                               "generate_contract"
-                                              ? "bg-black text-white ring-black"
-                                              : "bg-white text-gray-900 ring-black/10",
+                                              ? "bg-zion-primary text-white ring-zion-primary"
+                                              : "bg-zion-surface text-zion-primary ring-zion-border",
                                           ].join(" ")}
                                         >
                                           {getContractWorkflowActionKey(action) ===
@@ -2604,7 +2604,7 @@ export default function AssistantPage() {
                                     </div>
                                   ) : null}
 
-                                  <div className="mt-2 text-[11px] text-gray-500">
+                                  <div className="mt-2 text-[11px] text-zion-muted">
                                     Apenas &quot;Gerar contrato&quot; executa ação neste bloco.
                                   </div>
                                 </div>
@@ -2628,12 +2628,12 @@ export default function AssistantPage() {
                                 : [];
 
                               return (
-                                <div className="mt-3 rounded-2xl border border-black/10 bg-[#fafafa] p-3">
+                                <div className="mt-3 rounded-2xl border border-zion-border bg-zion-canvas p-3">
                                   <div className="flex flex-wrap items-center gap-2">
-                                    <span className="rounded-full bg-black px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
+                                    <span className="rounded-full bg-zion-primary px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
                                       RELATÓRIO DO CLIENTE
                                     </span>
-                                    <span className="text-[12px] font-semibold text-gray-900">
+                                    <span className="text-[12px] font-semibold text-zion-brand">
                                       {getSafeString(customerContextReportMetadata.subtitle) ||
                                         "Contexto para decisão do responsável"}
                                     </span>
@@ -2641,19 +2641,19 @@ export default function AssistantPage() {
 
                                   {getSafeString(customerContextReportMetadata.narrative) ||
                                   getSafeString(message.content) ? (
-                                    <div className="mt-3 rounded-xl bg-white px-3 py-3 text-[12px] leading-5 text-gray-700 ring-1 ring-black/5">
+                                    <div className="mt-3 rounded-xl bg-zion-surface px-3 py-3 text-[12px] leading-5 text-zion-ink ring-1 ring-zion-border">
                                       {getSafeString(
                                         customerContextReportMetadata.narrative
                                       ) || getSafeString(message.content)}
                                     </div>
                                   ) : null}
 
-                                  <div className="mt-3 grid gap-2 rounded-xl bg-white px-3 py-3 text-[12px] leading-5 text-gray-700 ring-1 ring-black/5">
+                                  <div className="mt-3 grid gap-2 rounded-xl bg-zion-surface px-3 py-3 text-[12px] leading-5 text-zion-ink ring-1 ring-zion-border">
                                     {getSafeString(
                                       customerContextReportMetadata.customer_name
                                     ) ? (
                                       <div>
-                                        <span className="font-semibold text-gray-900">
+                                        <span className="font-semibold text-zion-brand">
                                           Cliente:
                                         </span>{" "}
                                         {getSafeString(
@@ -2666,7 +2666,7 @@ export default function AssistantPage() {
                                       customerContextReportMetadata.customer_phone
                                     ) ? (
                                       <div>
-                                        <span className="font-semibold text-gray-900">
+                                        <span className="font-semibold text-zion-brand">
                                           Contato:
                                         </span>{" "}
                                         {getSafeString(
@@ -2679,7 +2679,7 @@ export default function AssistantPage() {
                                       customerContextReportMetadata.source_label
                                     ) ? (
                                       <div>
-                                        <span className="font-semibold text-gray-900">
+                                        <span className="font-semibold text-zion-brand">
                                           Origem:
                                         </span>{" "}
                                         {getSafeString(
@@ -2692,7 +2692,7 @@ export default function AssistantPage() {
                                       customerContextReportMetadata.main_interest
                                     ) ? (
                                       <div>
-                                        <span className="font-semibold text-gray-900">
+                                        <span className="font-semibold text-zion-brand">
                                           Interesse principal:
                                         </span>{" "}
                                         {getSafeString(
@@ -2705,7 +2705,7 @@ export default function AssistantPage() {
                                       customerContextReportMetadata.customer_goal
                                     ) ? (
                                       <div>
-                                        <span className="font-semibold text-gray-900">
+                                        <span className="font-semibold text-zion-brand">
                                           O que o cliente quer:
                                         </span>{" "}
                                         {getSafeString(
@@ -2724,7 +2724,7 @@ export default function AssistantPage() {
                                       customerContextReportMetadata.quote_total_label
                                     ) ? (
                                       <div>
-                                        <span className="font-semibold text-gray-900">
+                                        <span className="font-semibold text-zion-brand">
                                           Orçamento relacionado:
                                         </span>{" "}
                                         {[
@@ -2750,7 +2750,7 @@ export default function AssistantPage() {
                                       customerContextReportMetadata.contract_status_label
                                     ) ? (
                                       <div>
-                                        <span className="font-semibold text-gray-900">
+                                        <span className="font-semibold text-zion-brand">
                                           Contrato relacionado:
                                         </span>{" "}
                                         {[
@@ -2770,7 +2770,7 @@ export default function AssistantPage() {
                                       customerContextReportMetadata.technical_visit_label
                                     ) ? (
                                       <div>
-                                        <span className="font-semibold text-gray-900">
+                                        <span className="font-semibold text-zion-brand">
                                           Visita técnica:
                                         </span>{" "}
                                         {getSafeString(
@@ -2783,7 +2783,7 @@ export default function AssistantPage() {
                                       customerContextReportMetadata.current_status_label
                                     ) ? (
                                       <div>
-                                        <span className="font-semibold text-gray-900">
+                                        <span className="font-semibold text-zion-brand">
                                           Situação atual:
                                         </span>{" "}
                                         {getSafeString(
@@ -2794,8 +2794,8 @@ export default function AssistantPage() {
                                   </div>
 
                                   {highlights.length > 0 ? (
-                                    <div className="mt-3 rounded-xl bg-white px-3 py-3 text-[12px] leading-5 text-gray-700 ring-1 ring-black/5">
-                                      <div className="font-semibold text-gray-900">
+                                    <div className="mt-3 rounded-xl bg-zion-surface px-3 py-3 text-[12px] leading-5 text-zion-ink ring-1 ring-zion-border">
+                                      <div className="font-semibold text-zion-brand">
                                         Informações importantes da conversa
                                       </div>
                                       <div className="mt-2 space-y-1">
@@ -2804,7 +2804,7 @@ export default function AssistantPage() {
                                             key={`${message.id}:customer-report-highlight:${index}`}
                                             className="flex gap-2"
                                           >
-                                            <span className="mt-[2px] text-gray-400">-</span>
+                                            <span className="mt-[2px] text-zion-muted">-</span>
                                             <span>{item}</span>
                                           </div>
                                         ))}
@@ -2815,8 +2815,8 @@ export default function AssistantPage() {
                                   {getSafeString(
                                     customerContextReportMetadata.suggested_next_action
                                   ) ? (
-                                    <div className="mt-3 rounded-xl bg-white px-3 py-3 text-[12px] leading-5 text-gray-700 ring-1 ring-black/5">
-                                      <div className="font-semibold text-gray-900">
+                                    <div className="mt-3 rounded-xl bg-zion-surface px-3 py-3 text-[12px] leading-5 text-zion-ink ring-1 ring-zion-border">
+                                      <div className="font-semibold text-zion-brand">
                                         Próxima ação sugerida
                                       </div>
                                       <div className="mt-1">
@@ -2915,22 +2915,22 @@ export default function AssistantPage() {
                                 ] === true;
 
                               return (
-                                <div className="mt-3 rounded-2xl border border-black/10 bg-[#fafafa] p-3">
+                                <div className="mt-3 rounded-2xl border border-zion-border bg-zion-canvas p-3">
                                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                    <span className="rounded-full bg-black px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
+                                    <span className="rounded-full bg-zion-primary px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
                                       {getDocumentTypeLabel(documentMetadata.document_type)}
                                     </span>
                                     {getSafeString(documentMetadata.document_number) ? (
-                                      <span className="text-[12px] font-semibold text-gray-900">
+                                      <span className="text-[12px] font-semibold text-zion-brand">
                                         {getSafeString(documentMetadata.document_number)}
                                       </span>
                                     ) : null}
-                                    <span className="text-[11px] font-medium text-gray-500">
+                                    <span className="text-[11px] font-medium text-zion-muted">
                                       PDF privado
                                     </span>
                                   </div>
 
-                                  <div className="mt-3 rounded-xl bg-white px-3 py-2 text-[12px] leading-5 text-gray-700 ring-1 ring-black/5">
+                                  <div className="mt-3 rounded-xl bg-zion-surface px-3 py-2 text-[12px] leading-5 text-zion-ink ring-1 ring-zion-border">
                                     {getDocumentPromptText(documentMetadata)}
                                   </div>
 
@@ -2973,7 +2973,7 @@ export default function AssistantPage() {
                                             receivedYesLoading ||
                                             receivedNoLoading
                                           }
-                                          className="rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                          className="rounded-full bg-zion-surface px-3 py-1.5 text-[11px] font-semibold text-zion-primary ring-1 ring-zion-border hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                           {reviewLoading
                                             ? "Abrindo..."
@@ -3103,7 +3103,7 @@ export default function AssistantPage() {
                               </div>
                             ) : null}
 
-                            <div className="mt-1 text-right text-[10px] text-gray-400">
+                            <div className="mt-1 text-right text-[10px] text-zion-muted">
                               {formatTime(message.created_at)}
                             </div>
                           </div>
@@ -3118,15 +3118,15 @@ export default function AssistantPage() {
             </div>
 
             {searchOpen ? (
-              <aside className="absolute inset-y-0 right-0 z-10 flex w-full max-w-none flex-col bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.04)] md:max-w-[380px] md:border-l md:border-black/10">
-                <div className="flex items-center gap-3 border-b border-black/10 px-4 py-3">
+              <aside className="absolute inset-y-0 right-0 z-10 flex w-full max-w-none flex-col bg-zion-surface shadow-[0_0_0_1px_rgba(0,0,0,0.04)] md:max-w-[380px] md:border-l md:border-zion-border">
+                <div className="flex items-center gap-3 border-b border-zion-border px-4 py-3">
                   <button
                     type="button"
                     onClick={() => {
                       setSearchOpen(false);
                       setSearchText("");
                     }}
-                    className="rounded-full p-2 text-gray-600 hover:bg-gray-100"
+                    className="rounded-full p-2 text-zion-accent hover:bg-zion-selected"
                     aria-label="Fechar busca"
                   >
                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
@@ -3135,12 +3135,12 @@ export default function AssistantPage() {
                     </svg>
                   </button>
 
-                  <div className="text-base font-semibold text-gray-900">Pesquisar mensagens</div>
+                  <div className="text-base font-semibold text-zion-brand">Pesquisar mensagens</div>
                 </div>
 
-                <div className="border-b border-black/10 px-4 py-3">
-                  <label className="flex items-center gap-2 rounded-full bg-white px-4 py-2 ring-1 ring-black/15">
-                    <svg viewBox="0 0 24 24" className="h-4 w-4 text-gray-500" fill="none" stroke="currentColor" strokeWidth="2">
+                <div className="border-b border-zion-border px-4 py-3">
+                  <label className="flex items-center gap-2 rounded-full bg-zion-surface px-4 py-2 ring-1 ring-zion-border">
+                    <svg viewBox="0 0 24 24" className="h-4 w-4 text-zion-accent" fill="none" stroke="currentColor" strokeWidth="2">
                       <circle cx="11" cy="11" r="7" />
                       <path d="m20 20-3.5-3.5" />
                     </svg>
@@ -3149,13 +3149,13 @@ export default function AssistantPage() {
                       value={searchText}
                       onChange={(event) => setSearchText(event.target.value)}
                       placeholder="Digite para buscar nas mensagens carregadas"
-                      className="min-w-0 flex-1 bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-400 md:text-sm"
+                      className="min-w-0 flex-1 bg-transparent text-base text-zion-ink outline-none placeholder:text-gray-400 md:text-sm"
                     />
                     {searchText.trim() ? (
                       <button
                         type="button"
                         onClick={() => setSearchText("")}
-                        className="rounded-full p-1 text-gray-500 hover:bg-gray-100"
+                        className="rounded-full p-1 text-zion-muted hover:bg-zion-selected"
                         aria-label="Limpar busca"
                       >
                         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
@@ -3169,18 +3169,18 @@ export default function AssistantPage() {
 
                 <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
                   {!searchText.trim() ? (
-                    <div className="rounded-2xl border border-dashed border-black/10 p-4 text-sm text-gray-500">
+                    <div className="rounded-2xl border border-dashed border-zion-border p-4 text-sm text-zion-muted">
                       Procure por nome do cliente, telefone, data, compromisso ou qualquer palavra das mensagens carregadas.
                     </div>
                   ) : searchResults.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-black/10 p-4 text-sm text-gray-500">
+                    <div className="rounded-2xl border border-dashed border-zion-border p-4 text-sm text-zion-muted">
                       Não encontrei resultados para essa busca.
                     </div>
                   ) : (
                     <div className="space-y-5">
                       {searchResults.map((group) => (
                         <div key={group.dayKey}>
-                          <div className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                          <div className="mb-3 text-xs font-semibold uppercase tracking-wide text-zion-muted">
                             {group.dayLabel}
                           </div>
 
@@ -3190,14 +3190,14 @@ export default function AssistantPage() {
                                 key={message.id}
                                 type="button"
                                 onClick={() => jumpToMessage(message.id)}
-                                className="w-full rounded-2xl border border-black/10 bg-white p-3 text-left hover:bg-gray-50"
+                                className="w-full rounded-2xl border border-zion-border bg-zion-surface p-3 text-left hover:bg-zion-selected"
                               >
-                                <div className="mb-1 flex items-center gap-2 text-[11px] text-gray-500">
-                                  <span className="font-semibold text-gray-700">{senderLabel(message)}</span>
+                                <div className="mb-1 flex items-center gap-2 text-[11px] text-zion-muted">
+                                  <span className="font-semibold text-zion-brand">{senderLabel(message)}</span>
                                   <span>&middot;</span>
                                   <span>{formatTime(message.created_at)}</span>
                                 </div>
-                                <div className="line-clamp-3 text-sm leading-6 text-gray-900">
+                                <div className="line-clamp-3 text-sm leading-6 text-zion-ink">
                                   {renderHighlightedText(message.content, searchText)}
                                 </div>
                               </button>
@@ -3212,7 +3212,7 @@ export default function AssistantPage() {
             ) : null}
           </div>
 
-          <div className="min-w-0 shrink-0 border-t border-black/10 bg-white px-2 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:px-3 md:px-4 md:pb-2.5">
+          <div className="min-w-0 shrink-0 border-t border-zion-border bg-zion-surface px-2 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:px-3 md:px-4 md:pb-2.5">
             <input
               ref={fileInputRef}
               type="file"
@@ -3226,19 +3226,19 @@ export default function AssistantPage() {
             />
 
             {pendingAttachment ? (
-              <div className="mb-2 flex items-center justify-between gap-2 rounded-2xl bg-gray-50 px-3 py-2 text-xs ring-1 ring-black/10">
+              <div className="mb-2 flex items-center justify-between gap-2 rounded-2xl bg-zion-canvas px-3 py-2 text-xs ring-1 ring-zion-border">
                 <div className="min-w-0">
-                  <div className="truncate font-semibold text-gray-900">
+                  <div className="truncate font-semibold text-zion-brand">
                     {formatAttachmentKind(pendingAttachment)} selecionado
                   </div>
-                  <div className="truncate text-[11px] text-gray-500">
+                  <div className="truncate text-[11px] text-zion-muted">
                     {pendingAttachment.name} • {formatFileSize(pendingAttachment.size)}
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={clearPendingAttachment}
-                  className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-gray-700 ring-1 ring-black/10 hover:bg-gray-100"
+                  className="shrink-0 rounded-full bg-zion-surface px-2.5 py-1 text-[11px] font-semibold text-zion-primary ring-1 ring-zion-border hover:bg-zion-selected"
                 >
                   Remover
                 </button>
@@ -3247,7 +3247,7 @@ export default function AssistantPage() {
 
             {recording ? (
               <div
-                className="mb-2 flex min-h-[58px] items-center gap-3 rounded-[22px] border border-gray-200 bg-gray-50 px-4 py-2.5"
+                className="mb-2 flex min-h-[58px] items-center gap-3 rounded-[22px] border border-zion-border bg-zion-canvas px-4 py-2.5"
                 aria-live="polite"
               >
                 <div className="flex shrink-0 items-center gap-2">
@@ -3255,7 +3255,7 @@ export default function AssistantPage() {
                     className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500"
                     aria-hidden="true"
                   />
-                  <span className="min-w-[44px] text-sm font-medium tabular-nums text-gray-900">
+                  <span className="min-w-[44px] text-sm font-medium tabular-nums text-zion-ink">
                     {`${String(Math.floor(recordingSeconds / 60)).padStart(2, "0")}:${String(
                       recordingSeconds % 60
                     ).padStart(2, "0")}`}
@@ -3280,7 +3280,7 @@ export default function AssistantPage() {
                   )}
                 </div>
 
-                <span className="shrink-0 text-[11px] font-medium text-gray-500">
+                <span className="shrink-0 text-[11px] font-medium text-zion-muted">
                   Gravando
                 </span>
               </div>
@@ -3290,7 +3290,7 @@ export default function AssistantPage() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="mb-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-gray-700 ring-1 ring-black/10 hover:bg-gray-50"
+                className="mb-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zion-surface text-zion-primary ring-1 ring-zion-border hover:bg-zion-selected"
                 aria-label="Anexar arquivo"
                 title="Anexar imagem, vídeo, áudio, PDF ou documento"
               >
@@ -3310,7 +3310,7 @@ export default function AssistantPage() {
                 }}
                 placeholder="Mensagem"
                 rows={1}
-                className="max-h-28 min-h-[44px] w-0 min-w-0 flex-1 resize-none rounded-3xl border border-gray-200 bg-gray-50 px-3 py-3 text-base leading-5 text-gray-900 outline-none placeholder:text-gray-400 focus:border-gray-300 focus:bg-white sm:px-4 md:text-sm"
+                className="max-h-28 min-h-[44px] w-0 min-w-0 flex-1 resize-none rounded-3xl border border-zion-border bg-zion-canvas px-3 py-3 text-base leading-5 text-zion-ink outline-none placeholder:text-gray-400 focus:border-zion-accent focus:bg-zion-surface sm:px-4 md:text-sm"
               />
 
               <button
@@ -3320,7 +3320,7 @@ export default function AssistantPage() {
                   "mb-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full ring-1 ring-black/10 hover:bg-gray-50",
                   recording
                     ? "bg-red-600 text-white shadow-sm hover:bg-red-700"
-                    : "bg-white text-gray-700",
+                    : "bg-zion-surface text-zion-primary",
                 ].join(" ")}
                 aria-label={recording ? "Parar gravação" : "Gravar áudio"}
                 title={recording ? "Parar gravação" : "Gravar áudio"}
@@ -3341,7 +3341,7 @@ export default function AssistantPage() {
               <button
                 onClick={() => void sendMessageToAssistant()}
                 disabled={sending || (!newMessage.trim() && !pendingAttachment)}
-                className="mb-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mb-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zion-primary text-white hover:opacity-90 disabled:bg-black disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label="Enviar mensagem"
                 title="Enviar"
               >
