@@ -107,6 +107,12 @@ export function canOpenDocumentPdf(document:DocumentItem){
   );
 }
 
+export function filterStoredDocuments(
+  documents:DocumentItem[]
+):DocumentItem[]{
+  return documents.filter(canOpenDocumentPdf);
+}
+
 export function documentPdfRequestUrl(
   scope:DocumentScope,
   document:DocumentItem,
@@ -546,7 +552,10 @@ function DocumentResults({
     );
   }
 
-  const rows=filterDocumentOrigin(state.rows,origin);
+  const rows=filterDocumentOrigin(
+    filterStoredDocuments(state.rows),
+    origin
+  );
 
   return (
     <div className="min-w-0 space-y-2">

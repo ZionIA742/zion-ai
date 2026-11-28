@@ -428,3 +428,172 @@ test("native PDF navigation preserves exact scope and version",()=>{
   assert.ok(source.includes('rel="noopener noreferrer"'));
   assert.ok(!source.includes('window.open("about:blank"'));
 });
+
+
+// Central de Documentos: generated-file archive only.
+{
+  const archiveTest=require("node:test");
+  const archiveAssert=require("node:assert/strict");
+
+  const archive=exportsObject.filterStoredDocuments;
+
+  const id=n=>"10000000-0000-4000-8000-"+
+    String(n).padStart(12,"0");
+
+  const ready=(kind,n,status="approved")=>({
+    kind,
+    id:id(n),
+    number:"Synthetic-"+n,
+    title:"Synthetic document",
+    customerName:null,
+    totalCents:10000,
+    status,
+    createdAt:"2026-11-28T12:00:00Z",
+    leadId:null,
+    currentVersionId:id(n+100),
+    origin:"human",
+    humanEditEligible:true,
+    pdfState:"metadata_ready",
+    currentVersion:{
+      id:id(n+100),
+      versionNumber:1,
+      sizeBytes:1024
+    }
+  });
+
+  archiveTest(
+    "archive keeps ready quotes and contracts regardless of commercial status",
+    ()=>{
+
+      const rows=[
+        ready("quote",1,"draft"),
+        ready("contract",2,"completed"),
+        ready("quote",3,"sent")
+      ];
+
+      const result=archive(rows);
+
+      archiveAssert.deepEqual(result,rows);
+      archiveAssert.equal(result[0],rows[0]);
+
+      // Unlinked quotes remain valid stored documents.
+      archiveAssert.equal(result[0].leadId,null);
+    }
+  );
+
+  archiveTest(
+    "archive excludes records with no generated PDF",
+    ()=>{
+
+      const a=ready("quote",1);
+      const b={
+        ...ready("quote",2),
+        pdfState:"no_version",
+        currentVersionId:null,
+        currentVersion:null
+      };
+      const c={
+        ...ready("contract",3),
+        pdfState:"no_version",
+        currentVersionId:null,
+        currentVersion:null
+      };
+
+      archiveAssert.deepEqual(
+        archive([a,b,c]),[a]
+      );
+
+      // Filtering must not mutate original records.
+      archiveAssert.equal(b.pdfState,"no_version");
+      archiveAssert.equal(c.currentVersion,null);
+    }
+  );
+
+  archiveTest(
+    "archive excludes incomplete metadata and inconsistent version identity",
+    ()=>{
+
+      const a=ready("contract",1);
+
+      const invalid=[
+        {
+          ...ready("quote",2),
+          pdfState:"metadata_incomplete"
+        },
+        {
+          ...ready("contract",3),
+          pdfState:"version_inconsistent",
+          currentVersion:null
+        },
+        {
+          ...ready("quote",4),
+          currentVersionId:id(999)
+        },
+        {
+          ...ready("contract",5),
+          currentVersion:null
+        },
+        {
+          ...ready("quote",6),
+          id:"invalid"
+        },
+        {
+          ...ready("quote",7),
+          kind:"external"
+        }
+      ];
+
+      archiveAssert.deepEqual(
+        archive([...invalid,a]),[a]
+      );
+
+      archiveAssert.deepEqual(archive(invalid),[]);
+    }
+  );
+
+  archiveTest(
+    "archive filtering precedes visible count and pagination",
+    ()=>{
+
+      const rows=Array.from(
+        {length:24},
+        (_,i)=>i%2===0
+          ?ready("quote",i+1)
+          :{
+            ...ready("contract",i+1),
+            pdfState:"no_version",
+            currentVersionId:null,
+            currentVersion:null
+          }
+      );
+
+      const stored=archive(rows);
+
+      archiveAssert.equal(stored.length,12);
+      archiveAssert.equal(stored.slice(0,10).length,10);
+      archiveAssert.equal(stored.slice(10,20).length,2);
+
+      archiveAssert.equal(rows.length,24);
+
+      const source=require("node:fs").readFileSync(
+        require("node:path").join(
+          __dirname,"DocumentsClient.tsx"
+        ),
+        "utf8"
+      );
+
+      archiveAssert.match(
+        source,
+        /const rows=filterDocumentOrigin\(\s*filterStoredDocuments\(state\.rows\),\s*origin\s*\);/
+      );
+
+      archiveAssert.ok(
+        source.includes("rows={rows}")
+      );
+
+      archiveAssert.ok(
+        source.includes('rows.length+" documento(s) encontrado(s)"')
+      );
+    }
+  );
+}
