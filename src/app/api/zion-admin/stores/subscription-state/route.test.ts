@@ -73,6 +73,7 @@ async function createHarness(state: RuntimeState) {
       subscriptionUpdates: [] as Array<{ subscriptionId: string; organizationId: string; status: string }>,
       profileUpdates: 0,
       membershipUpdates: 0,
+      lifecycleTransitions: [] as Array<{ organizationId: string; storeId: string; action: string }>,
     },
   };
 
@@ -87,6 +88,53 @@ async function createHarness(state: RuntimeState) {
     createServiceSupabase() {
       runtimeState.calls.createServiceSupabase += 1;
       return {
+        rpc(name: string, args: Record<string, unknown>) {
+          assert.equal(name, "zion_admin_transition_store_subscription_state_by_system");
+          const organizationId = String(args.p_organization_id || "");
+          const storeId = String(args.p_store_id || "");
+          const action = String(args.p_action || "");
+          runtimeState.calls.lifecycleTransitions.push({ organizationId, storeId, action });
+
+          if (action === "suspend") {
+            runtimeState.calls.integrationUpdates.push({ organizationId, storeId });
+            if (runtimeState.integrationsUpdateError) {
+              return Promise.resolve({ data: null, error: runtimeState.integrationsUpdateError });
+            }
+            runtimeState.calls.subscriptionUpdates.push({
+              subscriptionId: runtimeState.subscriptions?.[0]?.id || "",
+              organizationId,
+              status: "suspended",
+            });
+            if (runtimeState.subscriptionUpdateError) {
+              return Promise.resolve({ data: null, error: runtimeState.subscriptionUpdateError });
+            }
+          } else {
+            runtimeState.calls.subscriptionUpdates.push({
+              subscriptionId: runtimeState.subscriptions?.[0]?.id || "",
+              organizationId,
+              status: "active",
+            });
+            if (runtimeState.subscriptionUpdateError) {
+              return Promise.resolve({ data: null, error: runtimeState.subscriptionUpdateError });
+            }
+          }
+
+          const subscription = runtimeState.subscriptions?.[0];
+          if (subscription) subscription.status = action === "suspend" ? "suspended" : "active";
+          return Promise.resolve({
+            data: {
+              subscription_id: subscription?.id,
+              organization_id: organizationId,
+              store_id: storeId,
+              action,
+              previous_status: action === "suspend" ? "active" : "suspended",
+              subscription_status: action === "suspend" ? "suspended" : "active",
+              integrations_disabled: action === "suspend" ? 1 : 0,
+              integrations_reactivated: action === "reactivate" ? 1 : 0,
+            },
+            error: null,
+          });
+        },
         from(table: string) {
           return {
             select() {
@@ -520,6 +568,26 @@ const tests: TestCase[] = [
       assert.equal(harness.state.auditEvents[1]?.outcome, "success");
       assert.equal(harness.state.calls.profileUpdates, 0);
       assert.equal(harness.state.calls.membershipUpdates, 0);
+    },
+  },
+  {
+    name: "repeated suspend and reactivate cycles use the same atomic authority",
+    async run() {
+      const harness = await createHarness(createBaseState());
+
+      const firstSuspend = await harness.run({ storeId: "store-1", action: "suspend" });
+      const firstReactivate = await harness.run({ storeId: "store-1", action: "reactivate" });
+      const secondSuspend = await harness.run({ storeId: "store-1", action: "suspend" });
+
+      assert.equal(firstSuspend.status, 200);
+      assert.equal(firstReactivate.status, 200);
+      assert.equal(secondSuspend.status, 200);
+      assert.deepEqual(
+        harness.state.calls.lifecycleTransitions.map((row) => row.action),
+        ["suspend", "reactivate", "suspend"],
+      );
+      assert.equal(harness.state.calls.integrationUpdates.length, 2);
+      assert.equal(harness.state.calls.subscriptionUpdates.length, 3);
     },
   },
   {

@@ -22,6 +22,17 @@ type SubscriptionRow = {
 
 type SubscriptionMutationAction = "suspend" | "reactivate";
 
+type SubscriptionLifecycleTransitionResult = {
+  subscription_id: string;
+  organization_id: string;
+  store_id: string;
+  action: SubscriptionMutationAction;
+  previous_status: string;
+  subscription_status: string;
+  integrations_disabled: number;
+  integrations_reactivated: number;
+};
+
 export type StoreSubscriptionStateHandlerDeps = {
   resolveAccess: typeof resolveZionAdminApiAccess;
   createServiceSupabase: typeof createServiceSupabaseClient;
@@ -73,50 +84,37 @@ async function loadCanonicalSubscription(
   return rows[0];
 }
 
-async function disableStoreExternalIntegrations(
+async function transitionStoreSubscriptionLifecycle(
   serviceSupabase: ReturnType<typeof createServiceSupabaseClient>,
   organizationId: string,
   storeId: string,
+  action: SubscriptionMutationAction,
 ) {
-  const { error } = await serviceSupabase
-    .from("external_integrations")
-    .update({
-      is_active: false,
-    })
-    .eq("organization_id", organizationId)
-    .eq("store_id", storeId)
-    .select("id");
-
-  if (error) {
-    throw error;
-  }
-}
-
-async function updateSubscriptionStatus(
-  serviceSupabase: ReturnType<typeof createServiceSupabaseClient>,
-  subscriptionId: string,
-  organizationId: string,
-  nextStatus: "active" | "suspended",
-) {
-  const { data, error } = await serviceSupabase
-    .from("subscriptions")
-    .update({
-      status: nextStatus,
-    })
-    .eq("id", subscriptionId)
-    .eq("organization_id", organizationId)
-    .select("id, organization_id, status")
-    .maybeSingle<SubscriptionRow>();
+  const { data, error } = await serviceSupabase.rpc(
+    "zion_admin_transition_store_subscription_state_by_system",
+    {
+      p_organization_id: organizationId,
+      p_store_id: storeId,
+      p_action: action,
+    },
+  );
 
   if (error) {
     throw error;
   }
 
-  if (!data?.id || !data.organization_id) {
-    throw new Error("Subscription target not found during update.");
+  const result = data as SubscriptionLifecycleTransitionResult | null;
+  if (
+    !result?.subscription_id ||
+    result.organization_id !== organizationId ||
+    result.store_id !== storeId ||
+    result.action !== action ||
+    !result.subscription_status
+  ) {
+    throw new Error("Subscription lifecycle transition returned an invalid result.");
   }
 
-  return data;
+  return result;
 }
 
 export async function handleStoreSubscriptionStateMutation(
@@ -262,20 +260,14 @@ export async function handleStoreSubscriptionStateMutation(
         serviceSupabase,
       })) ?? crypto.randomUUID();
 
-      await disableStoreExternalIntegrations(
+      const transition = await transitionStoreSubscriptionLifecycle(
         serviceSupabase,
         store.organization_id,
         store.id,
+        action,
       );
-      externalIntegrationsDisabled = true;
-
-      const updatedSubscription = await updateSubscriptionStatus(
-        serviceSupabase,
-        subscription.id,
-        store.organization_id,
-        "suspended",
-      );
-      currentSubscriptionStatus = updatedSubscription.status;
+      externalIntegrationsDisabled = transition.integrations_disabled > 0;
+      currentSubscriptionStatus = transition.subscription_status;
 
       try {
         await deps.writeAuditEvent({
@@ -287,10 +279,10 @@ export async function handleStoreSubscriptionStateMutation(
           storeId: store.id,
           outcome: "success",
           operationId,
-          subscriptionId: updatedSubscription.id,
+          subscriptionId: transition.subscription_id,
           previousState: currentAuditState,
-          nextState: normalizeAuditState(updatedSubscription.status),
-          subscriptionStatus: normalizeAuditState(updatedSubscription.status),
+          nextState: normalizeAuditState(transition.subscription_status),
+          subscriptionStatus: normalizeAuditState(transition.subscription_status),
           externalIntegrationsDisabled,
           serviceSupabase,
         });
@@ -308,10 +300,10 @@ export async function handleStoreSubscriptionStateMutation(
           ok: true,
           storeId: store.id,
           organizationId: store.organization_id,
-          subscriptionId: updatedSubscription.id,
+          subscriptionId: transition.subscription_id,
           action,
           previousStatus: subscription.status,
-          subscriptionStatus: updatedSubscription.status,
+          subscriptionStatus: transition.subscription_status,
         },
         200,
       );
@@ -353,13 +345,13 @@ export async function handleStoreSubscriptionStateMutation(
       serviceSupabase,
     })) ?? crypto.randomUUID();
 
-    const updatedSubscription = await updateSubscriptionStatus(
+    const transition = await transitionStoreSubscriptionLifecycle(
       serviceSupabase,
-      subscription.id,
       store.organization_id,
-      "active",
+      store.id,
+      action,
     );
-    currentSubscriptionStatus = updatedSubscription.status;
+    currentSubscriptionStatus = transition.subscription_status;
 
     try {
       await deps.writeAuditEvent({
@@ -371,10 +363,10 @@ export async function handleStoreSubscriptionStateMutation(
         storeId: store.id,
         outcome: "success",
         operationId,
-        subscriptionId: updatedSubscription.id,
+        subscriptionId: transition.subscription_id,
         previousState: currentAuditState,
-        nextState: normalizeAuditState(updatedSubscription.status),
-        subscriptionStatus: normalizeAuditState(updatedSubscription.status),
+        nextState: normalizeAuditState(transition.subscription_status),
+        subscriptionStatus: normalizeAuditState(transition.subscription_status),
         serviceSupabase,
       });
     } catch (auditError) {
@@ -391,10 +383,10 @@ export async function handleStoreSubscriptionStateMutation(
         ok: true,
         storeId: store.id,
         organizationId: store.organization_id,
-        subscriptionId: updatedSubscription.id,
+        subscriptionId: transition.subscription_id,
         action,
         previousStatus: subscription.status,
-        subscriptionStatus: updatedSubscription.status,
+        subscriptionStatus: transition.subscription_status,
       },
       200,
     );

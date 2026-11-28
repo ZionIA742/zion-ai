@@ -20,6 +20,11 @@ type WhatsappIntegrationRow = {
   store_id: string | null;
 };
 
+type ActiveSubscriptionRow = {
+  organization_id: string | null;
+  status: string | null;
+};
+
 type StoreExecutionSummary = {
   organizationId: string;
   storeId: string;
@@ -141,13 +146,37 @@ async function listActiveWhatsappStores() {
     throw new Error(`Falha ao listar integracoes WhatsApp ativas: ${error.message}`);
   }
 
+  const organizationIds = Array.from(
+    new Set(
+      ((data || []) as WhatsappIntegrationRow[])
+        .map((row) => String(row.organization_id || "").trim())
+        .filter(Boolean),
+    ),
+  );
+  if (organizationIds.length === 0) return [];
+
+  const eligibleOrganizations = new Set<string>();
+  for (const organizationId of organizationIds) {
+    // Count all statuses, not just active rows. Two rows are already ambiguous.
+    const { data: subscriptionData, error: subscriptionError } = await supabase
+      .from("subscriptions")
+      .select("organization_id, status")
+      .eq("organization_id", organizationId)
+      .limit(2);
+    if (subscriptionError) throw new Error(`Falha ao validar assinatura canonica: ${subscriptionError.message}`);
+    const rows = (subscriptionData || []) as ActiveSubscriptionRow[];
+    if (rows.length === 1 && rows[0].organization_id === organizationId && rows[0].status === "active") {
+      eligibleOrganizations.add(organizationId);
+    }
+  }
+
   const deduped = new Map<string, { organizationId: string; storeId: string }>();
 
   for (const row of (data || []) as WhatsappIntegrationRow[]) {
     const organizationId = String(row.organization_id || "").trim();
     const storeId = String(row.store_id || "").trim();
 
-    if (!organizationId || !storeId) {
+    if (!organizationId || !storeId || !eligibleOrganizations.has(organizationId)) {
       continue;
     }
 
