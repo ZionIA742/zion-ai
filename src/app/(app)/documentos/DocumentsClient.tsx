@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useStoreContext } from "@/components/StoreProvider";
 import { supabase } from "@/lib/supabaseBrowser";
 
@@ -219,6 +219,124 @@ export async function loadDocumentPdfLink(
   };
 }
 
+
+function saveDocumentPdfInBrowser(
+  blob:Blob,
+  filename:string
+){
+  const objectUrl=URL.createObjectURL(blob);
+  let anchor:HTMLAnchorElement|null=null;
+  let clicked=false;
+
+  try{
+    anchor=window.document.createElement("a");
+    anchor.href=objectUrl;
+    anchor.download=filename;
+    anchor.style.display="none";
+
+    window.document.body.appendChild(anchor);
+
+    anchor.click();
+    clicked=true;
+
+  }finally{
+    anchor?.remove();
+
+    if(clicked){
+      window.setTimeout(()=>{
+        URL.revokeObjectURL(objectUrl);
+      },30000);
+    }else{
+      URL.revokeObjectURL(objectUrl);
+    }
+  }
+}
+
+export async function downloadDocumentPdf(
+  scope:DocumentScope,
+  document:DocumentItem,
+  options:{
+    signal:AbortSignal;
+    assertScope:()=>Promise<boolean>;
+    fetcher?:typeof fetch;
+    save?:(blob:Blob,filename:string)=>void;
+  }
+){
+  const {
+    signal,
+    assertScope,
+    fetcher=fetch,
+    save=saveDocumentPdfInBrowser
+  }=options;
+
+  signal.throwIfAborted();
+
+  // Validate document identity before any request.
+  documentPdfRequestUrl(scope,document);
+
+  if(!await assertScope()){
+    throw new Error("DOCUMENT_PDF_ACCESS_CHANGED");
+  }
+
+  signal.throwIfAborted();
+
+  const link=await loadDocumentPdfLink(
+    scope,document,fetcher,signal
+  );
+
+  signal.throwIfAborted();
+
+  const response=await fetcher(link.signedUrl,{
+    method:"GET",
+    cache:"no-store",
+    credentials:"omit",
+    redirect:"error",
+    referrerPolicy:"no-referrer",
+    signal
+  });
+
+  signal.throwIfAborted();
+
+  if(!response.ok || response.status!==200){
+    throw new Error("DOCUMENT_PDF_DOWNLOAD_FAILED");
+  }
+
+  const blob=await response.blob();
+
+  signal.throwIfAborted();
+
+  const mime=blob.type
+    .split(";")[0].trim().toLowerCase();
+
+  if(blob.size<5 || mime!=="application/pdf"){
+    throw new Error("DOCUMENT_PDF_CONTENT_INVALID");
+  }
+
+  const header=new Uint8Array(
+    await blob.slice(0,5).arrayBuffer()
+  );
+
+  if(
+    header[0]!==37 ||
+    header[1]!==80 ||
+    header[2]!==68 ||
+    header[3]!==70 ||
+    header[4]!==45
+  ){
+    throw new Error("DOCUMENT_PDF_CONTENT_INVALID");
+  }
+
+  signal.throwIfAborted();
+
+  if(!await assertScope()){
+    throw new Error("DOCUMENT_PDF_ACCESS_CHANGED");
+  }
+
+  signal.throwIfAborted();
+
+  save(blob,link.filename);
+}
+
 function DocumentPdfActions({
   scope,document
 }:{
@@ -229,6 +347,68 @@ function DocumentPdfActions({
     validPdfId(scope.organizationId) &&
     validPdfId(scope.storeId) &&
     validPdfId(scope.userId);
+
+
+  const [downloading,setDownloading]=useState(false);
+  const [downloadError,setDownloadError]=useState<string|null>(null);
+
+  const downloadOperation=useRef<AbortController|null>(null);
+
+  useLayoutEffect(()=>{
+    return ()=>{
+      downloadOperation.current?.abort();
+      downloadOperation.current=null;
+    };
+  },[]);
+
+  async function handleDownload(){
+    if(!available || downloadOperation.current){
+      return;
+    }
+
+    const controller=new AbortController();
+
+    downloadOperation.current=controller;
+    setDownloading(true);
+    setDownloadError(null);
+
+    try{
+      await downloadDocumentPdf(scope,document,{
+        signal:controller.signal,
+        assertScope:async ()=>{
+          const result=await supabase.auth.getUser();
+
+          return !result.error &&
+            result.data.user?.id===scope.userId;
+        }
+      });
+
+    }catch(error){
+
+      if(!controller.signal.aborted){
+        const code=error instanceof Error
+          ?error.message:"";
+
+        setDownloadError(
+          code==="DOCUMENT_PDF_STALE"
+            ?"O documento foi atualizado. Atualize a lista."
+            :code==="DOCUMENT_PDF_ACCESS_CHANGED"
+              ?"Seu contexto de acesso foi alterado."
+              :"N\u00e3o foi poss\u00edvel baixar o PDF. Tente novamente."
+        );
+      }
+
+    }finally{
+
+      if(downloadOperation.current===controller){
+        downloadOperation.current=null;
+
+        if(!controller.signal.aborted){
+          setDownloading(false);
+        }
+      }
+    }
+  }
 
   const buttonClass=
     "inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-blue-50";
@@ -264,7 +444,31 @@ function DocumentPdfActions({
             </span>
           </>
         )}
+        <button
+          type="button"
+          disabled={!available || downloading}
+          aria-busy={downloading}
+          onClick={()=>void handleDownload()}
+          className={buttonClass+" disabled:opacity-50"}
+        >
+          <svg viewBox="0 0 24 24"
+            fill="none" stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-4 w-4 text-blue-600"
+            aria-hidden="true">
+            <path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/>
+          </svg>
+          {downloading?"Baixando...":"Baixar PDF"}
+        </button>
       </div>
+
+      {downloadError?(
+        <p role="alert" className="mt-2 text-xs text-red-600">
+          {downloadError}
+        </p>
+      ):null}
     </div>
   );
 }

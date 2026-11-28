@@ -597,3 +597,369 @@ test("native PDF navigation preserves exact scope and version",()=>{
     }
   );
 }
+
+
+// Central de Documentos: scoped PDF download.
+{
+  const downloadTest=require("node:test");
+  const check=require("node:assert/strict");
+
+  const download=exportsObject.downloadDocumentPdf;
+
+  const id=n=>"20000000-0000-4000-8000-"+
+    String(n).padStart(12,"0");
+
+  const scope={
+    organizationId:id(1),
+    storeId:id(2),
+    userId:id(3)
+  };
+
+  const ready=kind=>({
+    kind,
+    id:id(4),
+    currentVersionId:id(5),
+    pdfState:"metadata_ready",
+    currentVersion:{id:id(5)},
+    leadId:null
+  });
+
+  function fixture(kind="quote",changes={}){
+
+    const document=ready(kind);
+    const controller=new AbortController();
+    const calls=[];
+    const saved=[];
+
+    const signedUrl=
+      "https://storage.example.test/private/file.pdf";
+
+    const reply={
+      ok:true,
+      [kind+"Id"]:document.id,
+      [kind+"VersionId"]:document.currentVersionId,
+      ...scope,
+      mimeType:"application/pdf",
+      expiresIn:900,
+      signedUrl,
+      originalFilename:kind==="quote"
+        ?"orcamento.pdf":"contrato.pdf",
+      ...changes.reply
+    };
+
+    let checks=0;
+
+    const options={
+      signal:controller.signal,
+
+      assertScope:async ()=>{
+        checks++;
+        calls.push({type:"scope",checks});
+
+        if(changes.assertScope){
+          return changes.assertScope(checks,controller);
+        }
+
+        return true;
+      },
+
+      fetcher:async (url,init)=>{
+
+        calls.push({type:"fetch",url:String(url),init});
+
+        if(String(url)===signedUrl){
+
+          if(changes.binary){
+            return changes.binary(controller);
+          }
+
+          return new Response("%PDF-1.7\nsynthetic",{
+            status:200,
+            headers:{
+              "Content-Type":"application/pdf"
+            }
+          });
+        }
+
+        return Response.json(reply,{
+          status:changes.linkStatus??200
+        });
+      },
+
+      save:(blob,filename)=>{
+        saved.push({blob,filename});
+      }
+    };
+
+    return {
+      document,controller,calls,saved,options,signedUrl
+    };
+  }
+
+  downloadTest(
+    "archive downloads exact quote PDF without regenerating it",
+    async ()=>{
+      const f=fixture("quote");
+
+      await download(scope,f.document,f.options);
+
+      check.equal(f.saved.length,1);
+      check.equal(f.saved[0].filename,"orcamento.pdf");
+
+      check.equal(
+        await f.saved[0].blob.text(),
+        "%PDF-1.7\nsynthetic"
+      );
+
+      const requests=f.calls.filter(
+        call=>call.type==="fetch"
+      );
+
+      check.equal(requests.length,2);
+
+      const url=new URL(
+        requests[0].url,"https://zion.example.test"
+      );
+
+      check.ok(url.pathname.endsWith(
+        "/sales-quotes/"+id(4)+"/signed-pdf-url"
+      ));
+
+      check.equal(
+        url.searchParams.get("expectedQuoteVersionId"),
+        id(5)
+      );
+
+      check.equal(
+        url.searchParams.get("userId"),
+        scope.userId
+      );
+
+      check.equal(requests[1].url,f.signedUrl);
+      check.equal(requests[1].init.method,"GET");
+      check.equal(requests[1].init.credentials,"omit");
+      check.equal(requests[1].init.redirect,"error");
+      check.equal(requests[1].init.referrerPolicy,"no-referrer");
+      check.equal(requests[1].init.cache,"no-store");
+
+      check.deepEqual(
+        f.calls.map(call=>call.type),
+        ["scope","fetch","fetch","scope"]
+      );
+    }
+  );
+
+  downloadTest(
+    "archive downloads exact contract PDF with sanitized filename",
+    async ()=>{
+      const f=fixture("contract",{
+        reply:{originalFilename:"contrato:teste.pdf"}
+      });
+
+      await download(scope,f.document,f.options);
+
+      const first=f.calls.find(
+        call=>call.type==="fetch"
+      );
+
+      const url=new URL(
+        first.url,"https://zion.example.test"
+      );
+
+      check.ok(url.pathname.endsWith(
+        "/sales-contracts/"+id(4)+"/signed-pdf-url"
+      ));
+
+      check.equal(
+        url.searchParams.get("expectedContractVersionId"),
+        id(5)
+      );
+
+      check.equal(
+        f.saved[0].filename,
+        "contrato_teste.pdf"
+      );
+    }
+  );
+
+  downloadTest(
+    "archive rejects unavailable PDF and changed access before fetching",
+    async ()=>{
+      const f=fixture();
+
+      await check.rejects(
+        download(scope,{
+          ...f.document,
+          pdfState:"no_version"
+        },f.options)
+      );
+
+      check.equal(f.calls.length,0);
+      check.equal(f.saved.length,0);
+
+      const denied=fixture("quote",{
+        assertScope:()=>false
+      });
+
+      await check.rejects(
+        download(scope,denied.document,denied.options),
+        /DOCUMENT_PDF_ACCESS_CHANGED/
+      );
+
+      check.equal(
+        denied.calls.filter(c=>c.type==="fetch").length,
+        0
+      );
+
+      check.equal(denied.saved.length,0);
+    }
+  );
+
+  downloadTest(
+    "archive rejects stale version and foreign signed-link identity",
+    async ()=>{
+      for(const changes of [
+        {linkStatus:409},
+        {reply:{quoteVersionId:id(99)}},
+        {reply:{storeId:id(99)}},
+        {reply:{userId:id(99)}},
+        {reply:{signedUrl:"http://unsafe.example.test/file.pdf"}}
+      ]){
+
+        const f=fixture("quote",changes);
+
+        await check.rejects(
+          download(scope,f.document,f.options)
+        );
+
+        check.equal(
+          f.calls.filter(c=>c.type==="fetch").length,
+          1
+        );
+
+        check.equal(f.saved.length,0);
+      }
+    }
+  );
+
+  downloadTest(
+    "archive rejects failed, empty, non-PDF and invalid PDF content",
+    async ()=>{
+      const cases=[
+        ()=>new Response("missing",{status:404}),
+
+        ()=>new Response("",{
+          headers:{"Content-Type":"application/pdf"}
+        }),
+
+        ()=>new Response("<html>error</html>",{
+          headers:{"Content-Type":"text/html"}
+        }),
+
+        ()=>new Response("not-a-pdf",{
+          headers:{"Content-Type":"application/pdf"}
+        }),
+
+        ()=>new Response("%PDF-partial",{
+          status:206,
+          headers:{"Content-Type":"application/pdf"}
+        })
+      ];
+
+      for(const binary of cases){
+
+        const f=fixture("quote",{binary});
+
+        await check.rejects(
+          download(scope,f.document,f.options)
+        );
+
+        check.equal(f.saved.length,0);
+      }
+    }
+  );
+
+  downloadTest(
+    "archive never saves after abortion or scope change",
+    async ()=>{
+      const early=fixture();
+
+      early.controller.abort();
+
+      await check.rejects(
+        download(scope,early.document,early.options)
+      );
+
+      check.equal(early.calls.length,0);
+      check.equal(early.saved.length,0);
+
+      const changed=fixture("quote",{
+        assertScope:count=>count===1
+      });
+
+      await check.rejects(
+        download(scope,changed.document,changed.options),
+        /DOCUMENT_PDF_ACCESS_CHANGED/
+      );
+
+      check.equal(changed.saved.length,0);
+
+      const aborted=fixture("contract",{
+        binary:controller=>{
+          controller.abort();
+
+          return new Response("%PDF-test",{
+            headers:{"Content-Type":"application/pdf"}
+          });
+        }
+      });
+
+      await check.rejects(
+        download(scope,aborted.document,aborted.options)
+      );
+
+      check.equal(aborted.saved.length,0);
+    }
+  );
+
+  downloadTest(
+    "archive UI blocks duplicate downloads and revokes temporary object URL",
+    ()=>{
+      const source=require("node:fs").readFileSync(
+        require("node:path").join(
+          __dirname,"DocumentsClient.tsx"
+        ),
+        "utf8"
+      );
+
+      check.ok(source.includes(
+        "if(!available || downloadOperation.current)"
+      ));
+
+      check.ok(source.includes(
+        "downloadOperation.current=controller;"
+      ));
+
+      check.ok(source.includes(
+        "downloadOperation.current?.abort()"
+      ));
+
+      check.ok(source.includes(
+        "disabled={!available || downloading}"
+      ));
+
+      check.ok(source.includes(
+        'onClick={()=>void handleDownload()}'
+      ));
+
+      check.ok(source.includes("anchor.download=filename"));
+      check.ok(source.includes("anchor.click()"));
+      check.ok(source.includes("anchor?.remove()"));
+      check.ok(source.includes("URL.revokeObjectURL(objectUrl)"));
+      check.ok(source.includes("Baixar PDF"));
+      check.ok(source.includes("Abrir PDF"));
+
+      check.ok(!/DocumentQuoteEditor|canEditDocumentQuote/.test(source));
+    }
+  );
+}
