@@ -10,7 +10,7 @@ function getTitulo(pathname: string) {
   if (pathname.startsWith("/crm")) return "CRM";
   if (pathname === "/documentos" || pathname.startsWith("/documentos/")) return "Documentos";
   if (pathname.startsWith("/configuracoes")) return "Configurações";
-  if (pathname.startsWith("/inbox")) return "Inbox";
+  if (pathname.startsWith("/inbox")) return "Follow-up";
   if (pathname.startsWith("/assistant")) return "Assistente";
   if (pathname.startsWith("/schedule")) return "Agenda";
   if (pathname.startsWith("/onboarding")) return "Onboarding";

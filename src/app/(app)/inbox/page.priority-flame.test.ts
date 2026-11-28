@@ -91,9 +91,37 @@ assert.equal(
   true,
 );
 
-assert.equal(
-  source.includes("Prioridade {priority.priority_band}"),
-  true,
+// Priority is rendered by the canonical flame component.
+assert.match(
+  source,
+  /<PriorityFlame\s+priorityBand=\{messagePriority\?\.priority_band\}\s*\/>/,
+  "recent messages must bind the canonical opportunity priority to the flame",
+);
+
+assert.match(
+  source,
+  /<PriorityFlame\s+priorityBand=\{priority\?\.priority_band\}\s*\/>/,
+  "follow-up cards must bind the canonical opportunity priority to the flame",
+);
+
+assert.ok(
+  source.includes('aria-label={`Prioridade ${visual.label.toLowerCase()}`}'),
+  "the priority flame must expose its accessible priority label",
+);
+
+assert.ok(
+  source.includes("const band = normalizePriorityFlameBand(priorityBand);"),
+  "the flame must normalize the canonical priority band",
+);
+
+assert.ok(
+  source.includes("const visual = band ? PRIORITY_FLAME_VISUALS[band] : null;"),
+  "the flame must use the canonical priority visual mapping",
+);
+
+assert.ok(
+  source.includes("Atual: {visual.label}"),
+  "the priority popover must display the current priority label",
 );
 
 console.log(

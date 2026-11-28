@@ -1251,13 +1251,13 @@ export default function InboxPage() {
   }
 
   return (
-    <div className="min-h-full min-w-0 overflow-x-hidden bg-gray-100 md:min-h-screen">
+    <div className="min-h-full min-w-0 overflow-x-hidden bg-zion-canvas md:min-h-screen">
       <div className="mx-auto w-full min-w-0 max-w-7xl overflow-x-hidden px-3 py-4 sm:px-4 sm:py-5 md:px-6 md:py-6">
         <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <div className="h-2.5 w-2.5 rounded-full bg-gray-950" />
-              <h1 className="break-words text-xl font-bold text-gray-950 sm:text-2xl">Central de atenção</h1>
+              <div className="h-2.5 w-2.5 rounded-full bg-zion-primary" />
+              <h1 className="break-words text-xl font-bold text-zion-brand sm:text-2xl">Central de atenção</h1>
             </div>
             {storeError ? (
               <div className="mt-2 text-xs font-medium text-red-700">
@@ -1268,7 +1268,7 @@ export default function InboxPage() {
 
           <div className="flex items-center gap-3">
             {refreshing ? (
-              <div className="rounded-full bg-white px-3 py-1 text-xs font-medium text-gray-600 shadow-sm ring-1 ring-black/5">
+              <div className="rounded-full bg-zion-surface px-3 py-1 text-xs font-medium text-zion-muted shadow-sm ring-1 ring-zion-border">
                 Atualizando...
               </div>
             ) : null}
@@ -1276,7 +1276,7 @@ export default function InboxPage() {
             <button
               onClick={() => void loadInbox()}
               disabled={loading || storeLoading || !organizationId}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-base font-semibold text-gray-700 shadow-sm ring-1 ring-black/10 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-zion-surface text-base font-semibold text-zion-accent shadow-sm ring-1 ring-zion-border transition hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-50"
               title="Recarregar"
               aria-label="Recarregar central de atenção"
             >
@@ -1305,18 +1305,18 @@ export default function InboxPage() {
             onClick={() => toggleSection("messages")}
             className={`relative min-w-0 overflow-hidden rounded-2xl p-3 text-left shadow-sm ring-1 transition sm:p-5 ${
               openSection === "messages"
-                ? "bg-gray-950 text-white ring-gray-950"
-                : "bg-white text-gray-950 ring-black/5 hover:bg-gray-50"
+                ? "bg-zion-primary text-white ring-zion-primary"
+                : "bg-zion-surface text-zion-ink ring-zion-border hover:bg-zion-canvas"
             }`}
           >
-            <div className="absolute inset-x-0 top-0 h-1 bg-gray-950" />
+            <div className="absolute inset-x-0 top-0 h-1 bg-zion-primary" />
             <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:justify-between sm:gap-4">
               <div>
-                <div className={`text-xs font-semibold uppercase tracking-[0.18em] ${openSection === "messages" ? "text-gray-300" : "text-gray-500"}`}>
+                <div className={`text-xs font-semibold uppercase tracking-[0.18em] ${openSection === "messages" ? "text-gray-300" : "text-zion-muted"}`}>
                   Conversas
                 </div>
-                <div className={`mt-1 text-lg font-bold ${openSection === "messages" ? "text-white" : "text-gray-950"}`}>Mensagens</div>
-                <div className={`mt-1 text-sm ${openSection === "messages" ? "text-gray-300" : "text-gray-600"}`}>
+                <div className={`mt-1 text-lg font-bold ${openSection === "messages" ? "text-white" : "text-zion-ink"}`}>Mensagens</div>
+                <div className={`mt-1 text-sm ${openSection === "messages" ? "text-gray-300" : "text-zion-muted"}`}>
                   Veja quem falou por último e quem está esperando resposta.
                 </div>
               </div>
@@ -1338,18 +1338,18 @@ export default function InboxPage() {
             onClick={() => toggleSection("followup")}
             className={`relative min-w-0 overflow-hidden rounded-2xl p-3 text-left shadow-sm ring-1 transition sm:p-5 ${
               openSection === "followup"
-                ? "bg-gray-950 text-white ring-gray-950"
-                : "bg-white text-gray-950 ring-black/5 hover:bg-gray-50"
+                ? "bg-zion-primary text-white ring-zion-primary"
+                : "bg-zion-surface text-zion-ink ring-zion-border hover:bg-zion-canvas"
             }`}
           >
-            <div className="absolute inset-x-0 top-0 h-1 bg-gray-950" />
+            <div className="absolute inset-x-0 top-0 h-1 bg-zion-primary" />
             <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:justify-between sm:gap-4">
               <div>
-                <div className={`text-xs font-semibold uppercase tracking-[0.18em] ${openSection === "followup" ? "text-gray-300" : "text-gray-500"}`}>
+                <div className={`text-xs font-semibold uppercase tracking-[0.18em] ${openSection === "followup" ? "text-gray-300" : "text-zion-muted"}`}>
                   Retomadas comerciais
                 </div>
-                <div className={`mt-1 text-lg font-bold ${openSection === "followup" ? "text-white" : "text-gray-950"}`}>Follow-up</div>
-                <div className={`mt-1 text-sm ${openSection === "followup" ? "text-gray-300" : "text-gray-600"}`}>
+                <div className={`mt-1 text-lg font-bold ${openSection === "followup" ? "text-white" : "text-zion-ink"}`}>Follow-up</div>
+                <div className={`mt-1 text-sm ${openSection === "followup" ? "text-gray-300" : "text-zion-muted"}`}>
                   Organize quem pode receber contato agora e quem precisa aguardar.
                 </div>
               </div>
@@ -1361,26 +1361,26 @@ export default function InboxPage() {
         </div>
 
         {openSection === null ? (
-          <div className="mt-4 rounded-2xl bg-white px-5 py-8 text-center shadow-sm ring-1 ring-black/5">
-            <div className="text-sm font-semibold text-gray-900">Escolha o que você quer acompanhar</div>
-            <div className="mt-1 text-sm text-gray-500">Mensagens e follow-ups ficam separados para a tela continuar simples.</div>
+          <div className="mt-4 rounded-2xl bg-zion-surface px-5 py-8 text-center shadow-sm ring-1 ring-zion-border">
+            <div className="text-sm font-semibold text-zion-ink">Escolha o que você quer acompanhar</div>
+            <div className="mt-1 text-sm text-zion-muted">Mensagens e follow-ups ficam separados para a tela continuar simples.</div>
           </div>
         ) : null}
 
         {openSection === "messages" ? (
-          <section className="mt-4 min-w-0 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
-            <div className="min-w-0 border-b border-black/5 px-3 py-4 sm:px-5">
+          <section className="mt-4 min-w-0 overflow-hidden rounded-2xl bg-zion-surface shadow-sm ring-1 ring-zion-border">
+            <div className="min-w-0 border-b border-zion-border px-3 py-4 sm:px-5">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-bold text-gray-950">Mensagens recentes</h2>
-                  <p className="mt-1 text-sm text-gray-500">Aguardando resposta significa que o cliente falou por último.</p>
+                  <h2 className="text-lg font-bold text-zion-brand">Mensagens recentes</h2>
+                  <p className="mt-1 text-sm text-zion-muted">Aguardando resposta significa que o cliente falou por último.</p>
                 </div>
-                <div className="text-sm font-semibold text-gray-500">{rows.length} conversas</div>
+                <div className="text-sm font-semibold text-zion-muted">{rows.length} conversas</div>
               </div>
 
               <div className="mt-4 flex min-w-0 flex-wrap gap-2">
                 {([
-                  ["all", "Todas", rows.length, "bg-black text-white ring-black"],
+                  ["all", "Todas", rows.length, "bg-zion-primary text-white ring-zion-primary"],
                   ["waiting", "Aguardando resposta", pendingReplyCount, "bg-amber-500 text-white ring-amber-500"],
                   ["zion_last", "Loja respondeu por último", storeLastMessageCount, "bg-emerald-600 text-white ring-emerald-600"],
                   ["commercial", "Pendência comercial", commercialPendingConversationCount, "bg-gray-800 text-white ring-gray-800"],
@@ -1392,7 +1392,7 @@ export default function InboxPage() {
                     className={`min-h-10 max-w-full rounded-full px-3 py-2 text-left text-xs font-semibold whitespace-normal ring-1 transition ${
                       messageFilter === value
                         ? activeClass
-                        : "bg-white text-gray-700 ring-black/10 hover:bg-gray-50"
+                        : "bg-zion-surface text-zion-muted ring-zion-border hover:bg-zion-selected"
                     }`}
                   >
                     {label} <span className="ml-1 opacity-80">{count}</span>
@@ -1402,16 +1402,16 @@ export default function InboxPage() {
 
             </div>
 
-            <div className="min-w-0 border-b border-black/5 px-3 py-4 sm:px-5">
+            <div className="min-w-0 border-b border-zion-border px-3 py-4 sm:px-5">
               <div className="w-full min-w-0 max-w-md">
                 <label className="sr-only" htmlFor="inbox-message-search">
                   Buscar cliente por nome ou telefone
                 </label>
 
-                <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-black/10">
+                <div className="flex items-center gap-2 rounded-xl bg-zion-surface px-3 py-2 ring-1 ring-zion-border">
                   <svg
                     viewBox="0 0 24 24"
-                    className="h-4 w-4 shrink-0 text-gray-400"
+                    className="h-4 w-4 shrink-0 text-zion-accent"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2"
@@ -1428,12 +1428,12 @@ export default function InboxPage() {
                     value={messageSearchText}
                     onChange={(event) => setMessageSearchText(event.target.value)}
                     placeholder="Buscar cliente por nome ou telefone"
-                    className="w-full min-w-0 flex-1 bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-400 sm:text-sm"
+                    className="w-full min-w-0 flex-1 bg-transparent text-base text-zion-ink outline-none placeholder:text-gray-400 sm:text-sm"
                   />
                 </div>
 
                 {messageSearchText.trim() ? (
-                  <div className="mt-2 text-xs font-medium text-gray-500">
+                  <div className="mt-2 text-xs font-medium text-zion-muted">
                     {visibleMessageRows.length} resultado(s) encontrados
                   </div>
                 ) : null}
@@ -1442,7 +1442,7 @@ export default function InboxPage() {
 
             <div className="min-w-0 space-y-3 p-3 sm:p-4">
               {!loading && !storeLoading && visibleMessageRows.length === 0 ? (
-                <div className="rounded-xl bg-gray-50 px-4 py-8 text-center text-sm text-gray-500 ring-1 ring-black/5">
+                <div className="rounded-xl bg-zion-canvas px-4 py-8 text-center text-sm text-zion-muted ring-1 ring-zion-border">
                   {messageSearchText.trim()
                     ? "Nenhuma conversa encontrada para esta pesquisa."
                     : "Nenhuma conversa encontrada neste filtro."}
@@ -1477,7 +1477,7 @@ export default function InboxPage() {
                         <div className="flex min-w-0 flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
-                              <div className="min-w-0 break-words text-[15px] font-bold text-gray-950">{leadNames[row.lead_id] || `Lead ${shortId(row.lead_id)}`}</div>
+                              <div className="min-w-0 break-words text-[15px] font-bold text-zion-ink">{leadNames[row.lead_id] || `Lead ${shortId(row.lead_id)}`}</div>
                               <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${row.is_human_active ? chipClasses("human") : chipClasses("ia")}`}>
                                 {row.is_human_active ? "Atendimento humano" : "IA ativa"}
                               </span>
@@ -1494,8 +1494,8 @@ export default function InboxPage() {
                               ) : null}
                             </div>
 
-                            <div className="mt-2 text-xs text-gray-500">{formatDateTime(row.last_message_at)} • {row.status || "status não informado"}</div>
-                            <div className="mt-2 line-clamp-2 break-words text-sm leading-6 text-gray-800">{row.last_message_preview || "Sem prévia da mensagem."}</div>
+                            <div className="mt-2 text-xs text-zion-muted">{formatDateTime(row.last_message_at)} • {row.status || "status não informado"}</div>
+                            <div className="mt-2 line-clamp-2 break-words text-sm leading-6 text-zion-ink">{row.last_message_preview || "Sem prévia da mensagem."}</div>
                           </div>
 
                           <div className="flex w-full min-w-0 flex-wrap items-center gap-2 lg:w-auto lg:shrink-0">
@@ -1505,12 +1505,12 @@ export default function InboxPage() {
                                 onClick={() => openGoogleMapsRoute(storeRouteOriginAddress, handoffIndicator.routeAddressText)}
                                 disabled={!routeUrl}
                                 title={routeUrl ? "Abrir rota no Google Maps" : "Falta endereço para abrir a rota"}
-                                className="rounded-xl bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-black/10 hover:bg-gray-50 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
+                                className="rounded-xl bg-zion-surface px-3 py-2 text-sm font-semibold text-zion-ink shadow-sm ring-1 ring-zion-border hover:bg-zion-selected disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
                               >
                                 Rota
                               </button>
                             ) : null}
-                            <Link href={conversationHref} className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl bg-gray-950 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-gray-800 sm:flex-none">
+                            <Link href={conversationHref} className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl bg-zion-primary px-4 py-2 text-center text-sm font-semibold text-white hover:bg-zion-primary-hover sm:flex-none">
                               Abrir conversa
                             </Link>
                           </div>
@@ -1525,19 +1525,19 @@ export default function InboxPage() {
         ) : null}
 
         {openSection === "followup" ? (
-          <section className="mt-4 min-w-0 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
-            <div className="min-w-0 border-b border-black/5 px-3 py-4 sm:px-5">
+          <section className="mt-4 min-w-0 overflow-hidden rounded-2xl bg-zion-surface shadow-sm ring-1 ring-zion-border">
+            <div className="min-w-0 border-b border-zion-border px-3 py-4 sm:px-5">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-bold text-gray-950">Follow-ups</h2>
-                  <p className="mt-1 text-sm text-gray-500">Separe o que pode ser feito agora do que ainda precisa aguardar ou está bloqueado.</p>
+                  <h2 className="text-lg font-bold text-zion-brand">Follow-ups</h2>
+                  <p className="mt-1 text-sm text-zion-muted">Separe o que pode ser feito agora do que ainda precisa aguardar ou está bloqueado.</p>
                 </div>
-                <div className="text-sm font-semibold text-gray-500">{followupCountLabel} oportunidades</div>
+                <div className="text-sm font-semibold text-zion-muted">{followupCountLabel} oportunidades</div>
               </div>
 
               <div className="mt-4 flex min-w-0 flex-wrap gap-2">
                 {([
-                  ["all", "Todos", followupFilterCounts.all, "bg-gray-950 text-white ring-gray-950"],
+                  ["all", "Todos", followupFilterCounts.all, "bg-zion-primary text-white ring-zion-primary"],
                   ["ready", "Prontos agora", followupFilterCounts.ready, "bg-emerald-600 text-white ring-emerald-600"],
                   ["waiting", "Aguardando", followupFilterCounts.waiting, "bg-amber-500 text-white ring-amber-500"],
                   ["blocked", "Bloqueados", followupFilterCounts.blocked, "bg-gray-800 text-white ring-gray-800"],
@@ -1546,7 +1546,7 @@ export default function InboxPage() {
                     key={value}
                     type="button"
                     onClick={() => setFollowupFilter(value)}
-                    className={`min-h-10 max-w-full rounded-full px-3 py-2 text-left text-xs font-semibold whitespace-normal ring-1 transition ${followupFilter === value ? activeClass : "bg-white text-gray-700 ring-black/10 hover:bg-gray-50"}`}
+                    className={`min-h-10 max-w-full rounded-full px-3 py-2 text-left text-xs font-semibold whitespace-normal ring-1 transition ${followupFilter === value ? activeClass : "bg-zion-surface text-zion-muted ring-zion-border hover:bg-zion-selected"}`}
                   >
                     {label} <span className="ml-1 opacity-80">{count}</span>
                   </button>
@@ -1557,29 +1557,29 @@ export default function InboxPage() {
                 <label className="sr-only" htmlFor="followup-search">
                   Buscar por nome ou telefone
                 </label>
-                <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-black/10">
-                  <span className="text-sm text-gray-400" aria-hidden="true">⌕</span>
+                <div className="flex items-center gap-2 rounded-xl bg-zion-surface px-3 py-2 ring-1 ring-zion-border">
+                  <span className="text-sm text-zion-accent" aria-hidden="true">⌕</span>
                   <input
                     id="followup-search"
                     value={followupSearchText}
                     onChange={(event) => setFollowupSearchText(event.target.value)}
                     placeholder="Buscar por nome ou telefone"
-                    className="w-full min-w-0 flex-1 bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-400 sm:text-sm"
+                    className="w-full min-w-0 flex-1 bg-transparent text-base text-zion-ink outline-none placeholder:text-gray-400 sm:text-sm"
                   />
                 </div>
                 {followupSearchActive ? (
-                  <div className="mt-2 text-xs font-medium text-gray-500">{visibleFollowupRows.length} resultado(s) encontrados</div>
+                  <div className="mt-2 text-xs font-medium text-zion-muted">{visibleFollowupRows.length} resultado(s) encontrados</div>
                 ) : null}
               </div>
             </div>
 
             <div className="min-w-0 space-y-3 p-3 sm:p-4">
               {!loading && visibleFollowupRows.length === 0 && followupSearchActive ? (
-                <div className="rounded-xl bg-gray-50 px-4 py-8 text-center text-sm text-gray-500 ring-1 ring-black/5">
+                <div className="rounded-xl bg-zion-canvas px-4 py-8 text-center text-sm text-zion-muted ring-1 ring-zion-border">
                   Nenhum resultado encontrado para esta busca.
                 </div>
               ) : !loading && visibleFollowupRows.length === 0 ? (
-                <div className="rounded-xl bg-gray-50 px-4 py-8 text-center text-sm text-gray-500 ring-1 ring-black/5">Nenhum follow-up nesta área.</div>
+                <div className="rounded-xl bg-zion-canvas px-4 py-8 text-center text-sm text-zion-muted ring-1 ring-zion-border">Nenhum follow-up nesta área.</div>
               ) : (
                 visibleFollowupRows.map((row) => {
                   const blocked = !!row.blocked_reason;
@@ -1605,7 +1605,7 @@ export default function InboxPage() {
                         <div className="flex min-w-0 flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
-                              <div className="min-w-0 break-words text-[15px] font-bold text-gray-950">{row.lead_name || `Lead ${shortId(row.lead_id)}`}</div>
+                              <div className="min-w-0 break-words text-[15px] font-bold text-zion-ink">{row.lead_name || `Lead ${shortId(row.lead_id)}`}</div>
                               <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${getFollowupActionClasses(actionValue)}`}>{formatSuggestedAction(actionValue)}</span>
                               <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${getFollowupBucketClasses(row)}`}>{getFollowupBucketLabel(row)}</span>
 
@@ -1614,20 +1614,20 @@ export default function InboxPage() {
                               />
                             </div>
 
-                            <div className="mt-1 text-xs text-gray-500">{row.lead_phone || "Sem telefone"} • {row.opportunity_stage || "etapa não informada"}</div>
+                            <div className="mt-1 text-xs text-zion-muted">{row.lead_phone || "Sem telefone"} • {row.opportunity_stage || "etapa não informada"}</div>
 
                             <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                              <div className="rounded-xl bg-white/80 px-3 py-2 ring-1 ring-black/5">
-                                <div className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Última mensagem do cliente</div>
-                                <div className="mt-1 text-xs font-semibold text-gray-700">{formatDateTime(row.last_customer_message_at)}</div>
+                              <div className="rounded-xl bg-zion-surface/80 px-3 py-2 ring-1 ring-zion-border">
+                                <div className="text-[10px] font-semibold uppercase tracking-wide text-zion-muted">Última mensagem do cliente</div>
+                                <div className="mt-1 text-xs font-semibold text-zion-ink">{formatDateTime(row.last_customer_message_at)}</div>
                               </div>
-                              <div className="rounded-xl bg-white/80 px-3 py-2 ring-1 ring-black/5">
-                                <div className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Tempo sem novo contato</div>
-                                <div className="mt-1 text-xs font-semibold text-gray-700">{formatStoppedTime(row.hours_since_customer)}</div>
+                              <div className="rounded-xl bg-zion-surface/80 px-3 py-2 ring-1 ring-zion-border">
+                                <div className="text-[10px] font-semibold uppercase tracking-wide text-zion-muted">Tempo sem novo contato</div>
+                                <div className="mt-1 text-xs font-semibold text-zion-ink">{formatStoppedTime(row.hours_since_customer)}</div>
                               </div>
-                              <div className="min-w-0 rounded-xl bg-white/80 px-3 py-2 ring-1 ring-black/5">
-                                <div className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">Situação</div>
-                                <div className="mt-1 break-words text-xs font-semibold leading-4 text-gray-700">
+                              <div className="min-w-0 rounded-xl bg-zion-surface/80 px-3 py-2 ring-1 ring-zion-border">
+                                <div className="text-[10px] font-semibold uppercase tracking-wide text-zion-muted">Situação</div>
+                                <div className="mt-1 break-words text-xs font-semibold leading-4 text-zion-ink">
                                   {blocked ? formatBlockedReason(row.blocked_reason) : "Liberado para contato"}
                                 </div>
                               </div>
@@ -1635,19 +1635,19 @@ export default function InboxPage() {
                           </div>
 
                           <div className="flex w-full min-w-0 flex-wrap items-center gap-2 lg:w-auto lg:shrink-0">
-                            <Link href={followupConversationHref} className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl bg-white px-3 py-2 text-center text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-black/10 hover:bg-gray-50 sm:flex-none">
+                            <Link href={followupConversationHref} className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl bg-zion-surface px-3 py-2 text-center text-sm font-semibold text-zion-ink shadow-sm ring-1 ring-zion-border hover:bg-zion-selected sm:flex-none">
                               Abrir conversa
                             </Link>
                             <button
                               onClick={() => void triggerManualFollowup(row)}
                               disabled={blocked || isTriggering}
-                              className="min-h-10 flex-1 rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 sm:flex-none"
+                              className="min-h-10 flex-1 rounded-xl bg-zion-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-zion-primary-hover disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 sm:flex-none"
                             >
                               {isTriggering ? "Enfileirando..." : "Iniciar follow-up"}
                             </button>
                             {isChoosingFollowupType && !blocked ? (
-                              <div className="basis-full rounded-xl bg-white p-3 text-sm ring-1 ring-black/10">
-                                <div className="font-semibold text-gray-900">Qual tipo de follow-up deseja iniciar?</div>
+                              <div className="basis-full rounded-xl bg-zion-surface p-3 text-sm ring-1 ring-zion-border">
+                                <div className="font-semibold text-zion-ink">Qual tipo de follow-up deseja iniciar?</div>
                                 <div className="mt-3 flex flex-wrap gap-2">
                                   <button
                                     type="button"
