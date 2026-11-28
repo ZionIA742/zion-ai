@@ -192,7 +192,7 @@ function createMockSupabase(options: Record<string, any> = {}) {
             return Promise.resolve({ data: null, error: null });
           }
           Object.assign(state.task, this.updatePayload);
-          return Promise.resolve({ data: null, error: null });
+          return Promise.resolve({ data: this.wantsRows ? [state.task] : null, error: null });
         }
 
         if (this.table === "store_assistant_context_state") {
@@ -391,8 +391,8 @@ const tests: TestCase[] = [
     name: "stale recovery does not touch quote preparation rows",
     run: async () => {
       const rows = [
-        { id: "quote-queue", organization_id: "org-1", store_id: "store-1", status: "processing", queue_type: "quote_preparation_request", locked_at: "2026-09-18T09:00:00.000Z" },
-        { id: "legacy-queue", organization_id: "org-1", store_id: "store-1", status: "processing", queue_type: "customer_reply_to_operational_task", locked_at: "2026-09-18T09:00:00.000Z" },
+        { id: "quote-queue", organization_id: "org-1", store_id: "store-1", status: "processing", queue_type: "quote_preparation_request", locked_at: "2026-09-18T09:00:00.000Z", locked_by: "worker-quote" },
+        { id: "legacy-queue", organization_id: "org-1", store_id: "store-1", status: "processing", queue_type: "customer_reply_to_operational_task", locked_at: "2026-09-18T09:00:00.000Z", locked_by: "worker-legacy" },
       ];
       const updated: string[] = [];
       const supabase = {

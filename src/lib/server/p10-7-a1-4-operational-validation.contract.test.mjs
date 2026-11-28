@@ -41,7 +41,7 @@ test("existing executor runs the scanner and delivery stages", () => {
 });
 
 test("scanner and external channel preserve deduplication and registered WhatsApp", () => {
-  assert.match(scanner, /human-response:\$\{commitment\.id\}:\$\{thresholdMinutes\}/);
+  assert.match(scanner, /human-response:\$\{commitment\.id\}/);
   assert.match(scanner, /assistant_enqueue_internal_notification/);
   assert.match(external, /loadCanonicalActivePrimaryStoreResponsible/);
   assert.match(external, /whatsapp_responsible/);

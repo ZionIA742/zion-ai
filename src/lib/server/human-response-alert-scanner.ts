@@ -33,6 +33,16 @@ export type ExistingHumanResponseAlert = {
   context: Record<string, unknown> | null;
 };
 
+function isHumanResponseAlert(row: ExistingHumanResponseAlert) {
+  return row.context?.reason === "human_response_pending";
+}
+
+function isSameHumanResponseEpisodeEventKey(eventKey: string, commitmentId: string) {
+  return eventKey === `human-response:${commitmentId}` ||
+    eventKey === `human-response:${commitmentId}:10` ||
+    eventKey === `human-response:${commitmentId}:30`;
+}
+
 export type HumanResponseAlertPlan = {
   commitmentId: string;
   organizationId: string;
@@ -60,7 +70,7 @@ export function planHumanResponseAlerts(args: {
   );
   const deliveredOrQueuedKeys = new Set(
     args.existingAlerts
-      .filter((row) => ["pending", "processing", "sent"].includes(row.status ?? ""))
+      .filter((row) => isHumanResponseAlert(row) && ["pending", "processing", "sent"].includes(row.status ?? ""))
       .map((row) => String(row.context?.event_key ?? "").trim())
       .filter(Boolean),
   );
@@ -79,8 +89,11 @@ export function planHumanResponseAlerts(args: {
       .find((threshold) => elapsedMinutes >= threshold);
     if (!thresholdMinutes) return [];
 
-    const eventKey = `human-response:${commitment.id}:${thresholdMinutes}`;
-    if (deliveredOrQueuedKeys.has(eventKey)) return [];
+    // One notification belongs to the continuous unanswered-response episode.
+    // The 30-minute threshold may raise priority for a first notification, but
+    // must never create a second notification for the same commitment.
+    const eventKey = `human-response:${commitment.id}`;
+    if ([...deliveredOrQueuedKeys].some((key) => isSameHumanResponseEpisodeEventKey(key, commitment.id))) return [];
 
     return [{
       commitmentId: commitment.id,

@@ -2886,7 +2886,7 @@ export async function recoverStaleProcessingQueueRows(args: {
   const staleBefore = new Date(now.getTime() - QUEUE_STALE_LOCK_MS).toISOString();
   let query = args.supabase
     .from("store_assistant_operational_task_queue")
-    .select("id,organization_id,store_id,task_id,queue_type,locked_at")
+    .select("id,organization_id,store_id,task_id,queue_type,locked_at,locked_by")
     .eq("status", "processing")
     .eq("queue_type", LEGACY_OPERATIONAL_TASK_QUEUE_TYPE)
     .lt("locked_at", staleBefore)
@@ -2917,7 +2917,9 @@ export async function recoverStaleProcessingQueueRows(args: {
       })
       .eq("id", row.id)
       .eq("status", "processing")
-      .eq("queue_type", LEGACY_OPERATIONAL_TASK_QUEUE_TYPE);
+      .eq("queue_type", LEGACY_OPERATIONAL_TASK_QUEUE_TYPE)
+      .eq("locked_at", row.locked_at || "")
+      .eq("locked_by", row.locked_by || "");
 
     results.push(error
       ? { queueId: row.id, ok: false, reason: "stale_processing_write_failed", error: error.message }
@@ -3058,7 +3060,7 @@ async function processLockedQueueRowWithSubscriptionGuard(args: {
     if (!terminalQueueRows?.length) {
       return {
         ok: false,
-        skipped: true,
+        skipped: false,
         reason: "queue_cancelled_during_processing",
         sideEffectStatus: "may_have_started",
       };
@@ -3107,7 +3109,7 @@ async function processLockedQueueRowWithSubscriptionGuard(args: {
     if (!processedQueueRows?.length) {
       return {
         ok: false,
-        skipped: true,
+        skipped: false,
         reason: "queue_cancelled_during_processing",
         sideEffectStatus: "may_have_started",
         result,

@@ -43,6 +43,9 @@ test("worker validates commercial identity before appointment-task invalidation"
   assert.match(worker, /sideEffectStatus: "may_have_started"/);
   assert.match(worker, /\.eq\("status", "processing"\)[\s\S]*?\.select\("id"\)/);
   assert.match(worker, /\.eq\("locked_by", args\.queue\.locked_by \|\| ""\)/);
+  assert.match(worker, /reason: "queue_cancelled_during_processing",\s*sideEffectStatus: "may_have_started"/);
+  assert.doesNotMatch(worker, /reason: "queue_cancelled_during_processing",\s*skipped: true/);
+  assert.match(worker, /\.eq\("locked_at", row\.locked_at \|\| ""\)[\s\S]*\.eq\("locked_by", row\.locked_by \|\| ""\)/);
   assert.match(worker, /Task de criacao deixou de estar sob autoridade ativa; patch nao aplicado\./);
   assert.match(worker, /reason: "task_terminal_no_retry"/);
 });
