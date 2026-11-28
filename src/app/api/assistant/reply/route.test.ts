@@ -415,6 +415,14 @@ function readProjectFile(relativePath: string) {
 
 const tests: TestCase[] = [
   {
+    name: "commercial pending questions enter the read-only route mode and commands remain outside it",
+    run: async () => {
+      const { isCommercialPendingQuery } = await loadRouteModule();
+      assert.equal(isCommercialPendingQuery("Quais pendências comerciais temos?"), true);
+      assert.equal(isCommercialPendingQuery("Agende uma visita para amanhã"), false);
+    },
+  },
+  {
     name: "pending appointment list requests enumerate every open appointment and separate followups",
     run: async () => {
       const { buildPendingAppointmentsReply, isPendingAppointmentsListRequest } = await loadRouteModule();

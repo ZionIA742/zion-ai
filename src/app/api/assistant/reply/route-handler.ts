@@ -96,6 +96,12 @@ import {
   protectUnpersistedContractCompletion,
   tryHandleReceivedContractDocumentDecision,
 } from "@/lib/server/assistant/received-contract-document-decision";
+import {
+  buildCommercialPendingReply,
+  isCommercialPendingQuery,
+  loadCommercialPendingItems,
+} from "@/lib/server/assistant/commercial-pending-query";
+export { isCommercialPendingQuery } from "@/lib/server/assistant/commercial-pending-query";
 
 export const runtime = "nodejs";
 
@@ -10235,6 +10241,7 @@ export async function generateAssistantReply(params: {
     const now = new Date();
     const todayRange = buildStoreLocalDayRangeIso(scheduleSettings, now);
     const pendingAppointmentsListMode = isPendingAppointmentsListRequest(lastHumanMessage);
+    const commercialPendingMode = isCommercialPendingQuery(lastHumanMessage);
     let pendingAppointmentsData: AppointmentRow[] = [];
     if (pendingAppointmentsListMode) {
       const { data: pendingAppointmentsRaw, error: pendingAppointmentsError } = await supabase
@@ -10417,7 +10424,7 @@ export async function generateAssistantReply(params: {
     const { data: pendingNotificationsData, error: pendingNotificationsError } = await supabase
       .from("store_assistant_notification_queue")
       .select(
-        "id, notification_type, priority, title, body, created_at, related_lead_id, related_conversation_id, related_appointment_id"
+        "id, notification_type, priority, title, body, created_at, related_lead_id, related_conversation_id, related_appointment_id, commercial_opportunity_id"
       )
       .eq("organization_id", organizationId)
       .eq("store_id", storeId)
@@ -10525,6 +10532,26 @@ export async function generateAssistantReply(params: {
     }
 
     const openOperationalTasks = (operationalTasksData || []) as StoreAssistantOperationalTaskRow[];
+
+    let commercialPendingItems: Awaited<ReturnType<typeof loadCommercialPendingItems>> | null = null;
+    if (commercialPendingMode) {
+      commercialPendingItems = await loadCommercialPendingItems({
+        supabase,
+        organizationId,
+        storeId,
+        queryText: lastHumanMessage,
+        now,
+        appointments: [
+          ...((pendingAppointmentsData || []) as AppointmentRow[]),
+          ...((todayAppointmentsData || []) as AppointmentRow[]),
+          ...((nextAppointmentsData || []) as AppointmentRow[]),
+          ...((overdueAppointmentsData || []) as AppointmentRow[]),
+        ],
+        followups: (pendingPostFollowupsData || []) as PostAppointmentFollowupRow[],
+        notifications: (pendingNotificationsData || []) as PendingNotificationRow[],
+        operationalTasks: openOperationalTasks,
+      });
+    }
 
     const detectedIntent = latestRequest.detectedIntent;
     const morningReportMode = detectedIntent === "morning_report";
@@ -10763,6 +10790,8 @@ export async function generateAssistantReply(params: {
         appointments: pendingAppointmentsData,
         pendingFollowupCount: ((pendingPostFollowupsData || []) as PostAppointmentFollowupRow[]).length,
       });
+    } else if (commercialPendingMode && commercialPendingItems) {
+      aiText = buildCommercialPendingReply(commercialPendingItems.items, commercialPendingItems.incomplete);
     } else if (generalTodayOverviewMode) {
       aiText = buildDeterministicTodayOverviewReply({
         todayAppointments: (todayAppointmentsData || []) as AppointmentRow[],
@@ -10906,6 +10935,7 @@ export async function generateAssistantReply(params: {
         nextVisitMode,
         scheduleManagementMode,
         generalTodayOverviewMode,
+        commercialPendingMode,
         operationalTreatmentAbandonmentMode: operationalTreatmentAbandonmentActive,
         pendingCancellationTargetMode: Boolean(pendingCancellationTargetReply),
         blockAdjustmentMode: Boolean(blockAdjustmentReply),
