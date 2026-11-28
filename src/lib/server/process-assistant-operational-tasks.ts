@@ -27,6 +27,7 @@ type QueueRow = {
   status: string;
   attempts: number | null;
   locked_at?: string | null;
+  locked_by?: string | null;
   payload: Record<string, any> | null;
 };
 
@@ -854,6 +855,21 @@ async function revalidateOperationalExecution(args: {
   ) {
     throw new Error("A fila deixou de estar em processamento; efeito externo abortado.");
   }
+
+  const { data: currentAppointment, error: appointmentError } = await args.supabase
+    .from("store_appointments")
+    .select("id,status")
+    .eq("id", args.appointmentId)
+    .eq("organization_id", args.organizationId)
+    .eq("store_id", args.storeId)
+    .maybeSingle();
+
+  if (appointmentError) {
+    throw new Error(`Nao consegui revalidar o compromisso antes do efeito externo: ${appointmentError.message}`);
+  }
+  if (!currentAppointment || ["cancelled", "completed"].includes(String(currentAppointment.status || ""))) {
+    throw new Error("O compromisso deixou de estar ativo; efeito externo abortado.");
+  }
 }
 
 async function sendCustomerRescheduleConfirmationMessage(args: {
@@ -951,7 +967,7 @@ async function patchCreateTaskPayloadLive(args: {
 }) {
   const { data: liveTask, error: liveError } = await args.supabase
     .from("store_assistant_operational_tasks")
-    .select("id,task_payload")
+    .select("id,status,task_payload")
     .eq("id", args.taskId)
     .eq("organization_id", args.organizationId)
     .eq("store_id", args.storeId)
@@ -961,7 +977,7 @@ async function patchCreateTaskPayloadLive(args: {
   if (!liveTask) throw new Error("Task de criacao nao encontrada para patch cumulativo.");
 
   const taskPayload = appendTaskPayload(liveTask.task_payload || {}, args.patch);
-  const { error: updateError } = await args.supabase
+  const { data: updatedRows, error: updateError } = await args.supabase
     .from("store_assistant_operational_tasks")
     .update({
       ...(args.update || {}),
@@ -971,9 +987,14 @@ async function patchCreateTaskPayloadLive(args: {
     })
     .eq("id", args.taskId)
     .eq("organization_id", args.organizationId)
-    .eq("store_id", args.storeId);
+    .eq("store_id", args.storeId)
+    .in("status", ["open", "waiting_customer_response", "waiting_user_choice", "ready_to_execute", "in_progress"])
+    .select("id");
 
   if (updateError) throw new Error(updateError.message);
+  if (!updatedRows?.length) {
+    throw new Error("Task de criacao deixou de estar sob autoridade ativa; patch nao aplicado.");
+  }
   return taskPayload;
 }
 
@@ -1933,7 +1954,11 @@ async function processQueueItem(args: {
         },
         updated_at: new Date().toISOString(),
       })
-      .eq("id", queue.id);
+      .eq("id", queue.id)
+      .eq("organization_id", queue.organization_id)
+      .eq("store_id", queue.store_id)
+      .eq("status", "processing")
+      .eq("locked_by", args.workerId);
     if (queueLifecycleError) throw new Error(`Falha ao finalizar fila de task nao suportada: ${queueLifecycleError.message}`);
 
     return {
@@ -1958,7 +1983,11 @@ async function processQueueItem(args: {
         },
         updated_at: new Date().toISOString(),
       })
-      .eq("id", queue.id);
+      .eq("id", queue.id)
+      .eq("organization_id", queue.organization_id)
+      .eq("store_id", queue.store_id)
+      .eq("status", "processing")
+      .eq("locked_by", args.workerId);
     if (queueLifecycleError) throw new Error(`Falha ao finalizar fila com conversa divergente: ${queueLifecycleError.message}`);
 
     return {
@@ -1982,7 +2011,11 @@ async function processQueueItem(args: {
         },
         updated_at: new Date().toISOString(),
       })
-      .eq("id", queue.id);
+      .eq("id", queue.id)
+      .eq("organization_id", queue.organization_id)
+      .eq("store_id", queue.store_id)
+      .eq("status", "processing")
+      .eq("locked_by", args.workerId);
     if (queueLifecycleError) throw new Error(`Falha ao cancelar fila de task nao aguardando cliente: ${queueLifecycleError.message}`);
 
     return {
@@ -2017,8 +2050,45 @@ async function processQueueItem(args: {
 
   const taskOpportunityId = String(task.commercial_opportunity_id || "").trim();
   const appointmentOpportunityId = String(appointment.commercial_opportunity_id || "").trim();
+  if (
+    appointment.conversation_id !== task.related_conversation_id ||
+    (appointment.lead_id && task.related_lead_id && appointment.lead_id !== task.related_lead_id)
+  ) {
+    throw new Error("Divergencia de conversa ou lead entre task e compromisso.");
+  }
   if (taskOpportunityId && appointmentOpportunityId && taskOpportunityId !== appointmentOpportunityId) {
     throw new Error("Divergencia de oportunidade comercial entre task e compromisso.");
+  }
+
+  if (["cancelled", "completed"].includes(String(appointment.status || ""))) {
+    const cancelledAt = new Date().toISOString();
+    const invalidatedPayload = appendTaskPayload(task.task_payload, {
+      invalidated_by_appointment_status: appointment.status,
+      invalidated_at: cancelledAt,
+      invalidation_reason: "linked_appointment_not_active",
+    });
+    const { data: invalidatedRows, error: taskInvalidationError } = await supabase
+      .from("store_assistant_operational_tasks")
+      .update({
+        status: "cancelled",
+        cancelled_at: cancelledAt,
+        task_payload: invalidatedPayload,
+        error_text: "Compromisso vinculado nao esta ativo; tarefa invalidada.",
+        updated_at: cancelledAt,
+      })
+      .eq("id", task.id)
+      .eq("organization_id", queue.organization_id)
+      .eq("store_id", queue.store_id)
+      .in("status", ["open", "waiting_customer_response", "waiting_user_choice", "ready_to_execute", "in_progress"])
+      .select("id");
+    if (taskInvalidationError) throw new Error(`Falha ao invalidar tarefa de compromisso inativo: ${taskInvalidationError.message}`);
+    return {
+      ok: true,
+      skipped: true,
+      reason: invalidatedRows?.length ? "linked_appointment_not_active" : "linked_appointment_not_active_already_invalidated",
+      taskId: task.id,
+      queueId: queue.id,
+    };
   }
 
   const timezoneName = await resolveCanonicalStoreTimeZone({
@@ -2876,6 +2946,9 @@ async function scheduleSafeQueueRetry(args: {
     .maybeSingle();
 
   if (taskError || !task) return null;
+  if (["cancelled", "resolved"].includes(String(task.status || ""))) {
+    return { ok: false as const, reason: "task_terminal_no_retry", noWrite: true as const };
+  }
   const payload = task.task_payload && typeof task.task_payload === "object" ? task.task_payload : {};
   const appointmentCreatePostWrite = payload.appointment_write_succeeded === true && Boolean(payload.appointment_id);
   const sideEffectAttempted = Boolean(
@@ -2888,7 +2961,7 @@ async function scheduleSafeQueueRetry(args: {
   if ((sideEffectAttempted && !appointmentCreatePostWrite) || task.status === "failed") return null;
 
   const availableAt = new Date(Date.now() + QUEUE_RETRY_DELAY_MS).toISOString();
-  const { error } = await args.supabase
+  const { data: retryRows, error } = await args.supabase
     .from("store_assistant_operational_task_queue")
     .update({
       status: "pending",
@@ -2906,9 +2979,12 @@ async function scheduleSafeQueueRetry(args: {
       updated_at: new Date().toISOString(),
     })
     .eq("id", args.queue.id)
-    .eq("status", "processing");
+    .eq("status", "processing")
+    .eq("locked_by", args.queue.locked_by || "")
+    .select("id");
 
   if (error) return { ok: false as const, reason: "queue_retry_write_failed", error: error.message };
+  if (!retryRows?.length) return { ok: false as const, reason: "queue_cancelled_during_processing", sideEffectStatus: "may_have_started" as const };
   return { ok: true as const, reason: "safe_retry_scheduled", attempts, maxAttempts: MAX_SAFE_QUEUE_ATTEMPTS };
 }
 
@@ -2949,7 +3025,7 @@ async function processLockedQueueRowWithSubscriptionGuard(args: {
     const message =
       "Organizacao suspensa. Tarefa operacional nao processada.";
 
-    const { error: terminalQueueError } = await args.supabase
+    const { data: terminalQueueRows, error: terminalQueueError } = await args.supabase
       .from("store_assistant_operational_task_queue")
       .update({
         status: "failed",
@@ -2964,7 +3040,12 @@ async function processLockedQueueRowWithSubscriptionGuard(args: {
         },
         updated_at: new Date().toISOString(),
       })
-      .eq("id", args.queue.id);
+      .eq("id", args.queue.id)
+      .eq("organization_id", args.queue.organization_id)
+      .eq("store_id", args.queue.store_id)
+      .eq("status", "processing")
+      .eq("locked_by", args.queue.locked_by || "")
+      .select("id");
 
     if (terminalQueueError) {
       return {
@@ -2972,6 +3053,14 @@ async function processLockedQueueRowWithSubscriptionGuard(args: {
         skipped: true,
         reason: "queue_terminal_write_failed",
         error: terminalQueueError.message,
+      };
+    }
+    if (!terminalQueueRows?.length) {
+      return {
+        ok: false,
+        skipped: true,
+        reason: "queue_cancelled_during_processing",
+        sideEffectStatus: "may_have_started",
       };
     }
 
@@ -2990,7 +3079,7 @@ async function processLockedQueueRowWithSubscriptionGuard(args: {
       workerId: args.workerId,
     });
 
-    const { error: processedQueueError } = await args.supabase
+    const { data: processedQueueRows, error: processedQueueError } = await args.supabase
       .from("store_assistant_operational_task_queue")
       .update({
         status: "processed",
@@ -2999,13 +3088,28 @@ async function processLockedQueueRowWithSubscriptionGuard(args: {
         error_text: null,
         updated_at: new Date().toISOString(),
       })
-      .eq("id", args.queue.id);
+      .eq("id", args.queue.id)
+      .eq("organization_id", args.queue.organization_id)
+      .eq("store_id", args.queue.store_id)
+      .eq("status", "processing")
+      .eq("locked_by", args.queue.locked_by || "")
+      .select("id");
 
     if (processedQueueError) {
       return {
         ok: false,
         reason: "queue_processed_write_failed",
         error: processedQueueError.message,
+        result,
+      };
+    }
+
+    if (!processedQueueRows?.length) {
+      return {
+        ok: false,
+        skipped: true,
+        reason: "queue_cancelled_during_processing",
+        sideEffectStatus: "may_have_started",
         result,
       };
     }
@@ -3035,7 +3139,17 @@ async function processLockedQueueRowWithSubscriptionGuard(args: {
       };
     }
 
-    const { error: failedQueueError } = await args.supabase
+    if (retryResult && "noWrite" in retryResult && retryResult.noWrite) {
+      return {
+        ok: false,
+        skipped: false,
+        reason: retryResult.reason,
+        sideEffectStatus: "may_have_started",
+        error: message,
+      };
+    }
+
+    const { data: failedQueueRows, error: failedQueueError } = await args.supabase
       .from("store_assistant_operational_task_queue")
       .update({
         status: "failed",
@@ -3061,13 +3175,24 @@ async function processLockedQueueRowWithSubscriptionGuard(args: {
       .eq("status", "processing")
       .eq("queue_type", args.queue.queue_type)
       .eq("organization_id", args.queue.organization_id)
-      .eq("store_id", args.queue.store_id);
+      .eq("store_id", args.queue.store_id)
+      .eq("locked_by", args.queue.locked_by || "")
+      .select("id");
 
     if (failedQueueError) {
       return {
         ok: false,
         error: `${message}; queue terminal write failed: ${failedQueueError.message}`,
         reason: "queue_failed_write_failed",
+      };
+    }
+    if (!failedQueueRows?.length) {
+      return {
+        ok: false,
+        skipped: false,
+        reason: "queue_cancelled_during_processing",
+        sideEffectStatus: "may_have_started",
+        error: message,
       };
     }
 
