@@ -417,9 +417,11 @@ const tests: TestCase[] = [
   {
     name: "commercial pending questions enter the read-only route mode and commands remain outside it",
     run: async () => {
-      const { isCommercialPendingQuery } = await loadRouteModule();
+      const { isCommercialPendingQuery, isCommercialPriorityQuery } = await loadRouteModule();
       assert.equal(isCommercialPendingQuery("Quais pendências comerciais temos?"), true);
+      assert.equal(isCommercialPriorityQuery("O que preciso resolver primeiro hoje?"), true);
       assert.equal(isCommercialPendingQuery("Agende uma visita para amanhã"), false);
+      assert.equal(isCommercialPriorityQuery("Agende uma visita urgente"), false);
     },
   },
   {

@@ -99,9 +99,11 @@ import {
 import {
   buildCommercialPendingReply,
   isCommercialPendingQuery,
+  isCommercialPriorityQuery,
   loadCommercialPendingItems,
 } from "@/lib/server/assistant/commercial-pending-query";
 export { isCommercialPendingQuery } from "@/lib/server/assistant/commercial-pending-query";
+export { isCommercialPriorityQuery } from "@/lib/server/assistant/commercial-pending-query";
 
 export const runtime = "nodejs";
 
@@ -10242,6 +10244,7 @@ export async function generateAssistantReply(params: {
     const todayRange = buildStoreLocalDayRangeIso(scheduleSettings, now);
     const pendingAppointmentsListMode = isPendingAppointmentsListRequest(lastHumanMessage);
     const commercialPendingMode = isCommercialPendingQuery(lastHumanMessage);
+    const commercialPriorityMode = isCommercialPriorityQuery(lastHumanMessage);
     let pendingAppointmentsData: AppointmentRow[] = [];
     if (pendingAppointmentsListMode) {
       const { data: pendingAppointmentsRaw, error: pendingAppointmentsError } = await supabase
@@ -10534,7 +10537,7 @@ export async function generateAssistantReply(params: {
     const openOperationalTasks = (operationalTasksData || []) as StoreAssistantOperationalTaskRow[];
 
     let commercialPendingItems: Awaited<ReturnType<typeof loadCommercialPendingItems>> | null = null;
-    if (commercialPendingMode) {
+    if (commercialPendingMode || commercialPriorityMode) {
       commercialPendingItems = await loadCommercialPendingItems({
         supabase,
         organizationId,
@@ -10790,7 +10793,7 @@ export async function generateAssistantReply(params: {
         appointments: pendingAppointmentsData,
         pendingFollowupCount: ((pendingPostFollowupsData || []) as PostAppointmentFollowupRow[]).length,
       });
-    } else if (commercialPendingMode && commercialPendingItems) {
+    } else if ((commercialPendingMode || commercialPriorityMode) && commercialPendingItems) {
       aiText = buildCommercialPendingReply(commercialPendingItems.items, commercialPendingItems.incomplete);
     } else if (generalTodayOverviewMode) {
       aiText = buildDeterministicTodayOverviewReply({
@@ -10936,6 +10939,7 @@ export async function generateAssistantReply(params: {
         scheduleManagementMode,
         generalTodayOverviewMode,
         commercialPendingMode,
+        commercialPriorityMode,
         operationalTreatmentAbandonmentMode: operationalTreatmentAbandonmentActive,
         pendingCancellationTargetMode: Boolean(pendingCancellationTargetReply),
         blockAdjustmentMode: Boolean(blockAdjustmentReply),
