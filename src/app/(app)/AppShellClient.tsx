@@ -13,6 +13,7 @@ export default function AppShellClient({
 }) {
   const pathname = usePathname();
   const isFixedFullBleedPage = pathname === "/assistant" || pathname === "/schedule";
+  const isCrmLeadPage = /^\/crm\/lead\/[^/]+\/?$/.test(pathname);
   const isEdgeToEdgeScrollablePage = pathname === "/crm" || pathname === "/dashboard" || pathname === "/configuracoes";
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] =
@@ -105,14 +106,33 @@ export default function AppShellClient({
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <AppHeader
-            mobileMenuOpen={isMobileMenuOpen}
-            onOpenMobileMenu={() => setMobileMenu({ pathname, open: true })}
-          />
+          {isCrmLeadPage ? (
+            <div className="flex min-w-0 shrink-0 items-center border-b border-zion-border bg-zion-surface px-3 py-1 md:hidden">
+              <button
+                type="button"
+                onClick={() => setMobileMenu({ pathname, open: true })}
+                aria-label="Abrir menu de navegação"
+                aria-controls="zion-navigation"
+                aria-expanded={isMobileMenuOpen}
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zion-border bg-zion-surface text-zion-accent focus-visible:outline-2 focus-visible:outline-zion-accent"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" className="h-5 w-5">
+                  <path d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+            </div>
+          ) : (
+            <AppHeader
+              mobileMenuOpen={isMobileMenuOpen}
+              onOpenMobileMenu={() => setMobileMenu({ pathname, open: true })}
+            />
+          )}
 
           <main
             className={
-              isFixedFullBleedPage
+              isCrmLeadPage
+                ? "flex-1 min-h-0 min-w-0 overflow-hidden"
+                : isFixedFullBleedPage
                 ? "flex-1 min-h-0 overflow-hidden"
                 : isEdgeToEdgeScrollablePage
                   ? "flex-1 min-h-0 overflow-auto"
