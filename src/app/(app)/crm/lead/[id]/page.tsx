@@ -7886,9 +7886,9 @@ aria-pressed={activeInformationSection === "financial"}
                                                     help={locationTextDisplay.help}
                                                     onEdit={() => beginEditingFact("location_text")}
                                                   />
-                                                  <InfoCard label="Endereço de atendimento" value={customerAddressDisplay.value} help={customerAddressDisplay.help} onEdit={() => beginEditingFact("customer_address_text")} />
-                                                  <InfoCard label="Cidade do cliente" value={customerCityDisplay.value} help={customerCityDisplay.help} onEdit={() => beginEditingFact("customer_city")} />
-                                                  <InfoCard label="UF do cliente" value={customerStateCodeDisplay.value} help={customerStateCodeDisplay.help} onEdit={() => beginEditingFact("customer_state_code")} />
+                                                  <InfoCard executiveIcon="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" label="Endereço de atendimento" value={customerAddressDisplay.value} help={customerAddressDisplay.help} onEdit={() => beginEditingFact("customer_address_text")} />
+                                                  <InfoCard executiveIcon="M4 21V4h16v17 M8 8h2 M14 8h2 M8 12h2 M14 12h2 M8 16h2 M14 16h2" label="Cidade do cliente" value={customerCityDisplay.value} help={customerCityDisplay.help} onEdit={() => beginEditingFact("customer_city")} />
+                                                  <InfoCard executiveIcon="M4 5h16v14H4z M8 9h8 M8 13h5" label="UF do cliente" value={customerStateCodeDisplay.value} help={customerStateCodeDisplay.help} onEdit={() => beginEditingFact("customer_state_code")} />
                                                   <InfoCard executiveIcon="M14 6l4 4 M13 7l4 4 M4 20l9-9 M4 20l-1-3 9-9 M14 6l3-3 4 4-3 3"
                                                     label="Interesse em instalação"
                                                     value={installationInterestDisplay.value}
@@ -7907,8 +7907,8 @@ aria-pressed={activeInformationSection === "financial"}
                                                     help={paymentInterestDisplay.help}
                                                     onEdit={() => beginEditingFact("payment_interest")}
                                                   />
-                                                  <InfoCard label="Medição no local necessária" value={onSiteMeasurementRequiredDisplay.value} help={onSiteMeasurementRequiredDisplay.help} onEdit={() => beginEditingFact("on_site_measurement_required")} />
-                                                  <InfoCard label="Confirmação das medidas necessária" value={measurementsConfirmationRequiredDisplay.value} help={measurementsConfirmationRequiredDisplay.help} onEdit={() => beginEditingFact("measurements_confirmation_required")} />
+                                                  <InfoCard executiveIcon="M4 20l9-9 M4 20l-1-3 9-9 M14 6l3-3 4 4-3 3 M13 7l4 4" label="Medição no local necessária" value={onSiteMeasurementRequiredDisplay.value} help={onSiteMeasurementRequiredDisplay.help} onEdit={() => beginEditingFact("on_site_measurement_required")} />
+                                                  <InfoCard executiveIcon="M4 4h16v16H4z M8 12l3 3 5-6" label="Confirmação das medidas necessária" value={measurementsConfirmationRequiredDisplay.value} help={measurementsConfirmationRequiredDisplay.help} onEdit={() => beginEditingFact("measurements_confirmation_required")} />
                                                   <InfoCard executiveIcon="M3 5h17v14H3z M3 9h17 M15 12h6v4h-6z"
                                                     label="Orçamento ou faixa mencionada"
                                                     value={budgetTextDisplay.value}
