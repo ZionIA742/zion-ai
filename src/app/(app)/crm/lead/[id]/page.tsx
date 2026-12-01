@@ -842,9 +842,14 @@ const EDITABLE_INFORMATION_FACTS = [
   { key: "requested_area_m2", label: "Área informada", kind: "number" },
   { key: "space_text", label: "Espaço informado", kind: "text" },
   { key: "location_text", label: "Localização mencionada", kind: "text" },
+  { key: "customer_address_text", label: "Endereço de atendimento", kind: "text" },
+  { key: "customer_city", label: "Cidade do cliente", kind: "text" },
+  { key: "customer_state_code", label: "UF do cliente", kind: "text" },
   { key: "installation_interest", label: "Interesse em instalação", kind: "boolean" },
   { key: "technical_visit_interest", label: "Interesse em visita técnica", kind: "boolean" },
   { key: "payment_interest", label: "Pagamento/parcelamento mencionado", kind: "boolean" },
+  { key: "on_site_measurement_required", label: "Medição no local necessária", kind: "boolean" },
+  { key: "measurements_confirmation_required", label: "Confirmação das medidas necessária", kind: "boolean" },
   { key: "budget_text", label: "Orçamento ou faixa mencionada", kind: "text" },
   { key: "decision_context", label: "Contexto de decisão", kind: "text" },
   { key: "preferred_period_text", label: "Período preferido", kind: "text" },
@@ -2118,6 +2123,9 @@ export default function LeadPage() {
   const spaceTextDisplay = getQualificationFactDisplay(qualificationFacts, "space_text");
   const requestedAreaDisplay = formatAreaFactValue(qualificationFacts);
   const locationTextDisplay = getQualificationFactDisplay(qualificationFacts, "location_text");
+  const customerAddressDisplay = getQualificationFactDisplay(qualificationFacts, "customer_address_text");
+  const customerCityDisplay = getQualificationFactDisplay(qualificationFacts, "customer_city");
+  const customerStateCodeDisplay = getQualificationFactDisplay(qualificationFacts, "customer_state_code");
   const installationInterestDisplay = getQualificationFactDisplay(
     qualificationFacts,
     "installation_interest"
@@ -2129,6 +2137,14 @@ export default function LeadPage() {
   const paymentInterestDisplay = getQualificationFactDisplay(
     qualificationFacts,
     "payment_interest"
+  );
+  const onSiteMeasurementRequiredDisplay = getQualificationFactDisplay(
+    qualificationFacts,
+    "on_site_measurement_required"
+  );
+  const measurementsConfirmationRequiredDisplay = getQualificationFactDisplay(
+    qualificationFacts,
+    "measurements_confirmation_required"
   );
   const budgetTextDisplay = getQualificationFactDisplay(qualificationFacts, "budget_text");
   const decisionContextDisplay = getQualificationFactDisplay(
@@ -7740,6 +7756,9 @@ aria-pressed={activeInformationSection === "financial"}
                                                   </div>
                                                   <div className="mt-2 text-sm leading-6 text-zion-ink">
                                                     {needSummaryDisplay.value}
+                                                    <button type="button" onClick={() => beginEditingFact("need_summary")} className="ml-2 rounded-lg px-2 py-1 text-xs font-semibold text-zion-accent hover:bg-zion-selected">
+                                                      Editar
+                                                    </button>
                                                   </div>
                                                   {needSummaryDisplay.help ? (
                                                     <div className="mt-2 text-xs text-zion-muted">
@@ -7867,6 +7886,9 @@ aria-pressed={activeInformationSection === "financial"}
                                                     help={locationTextDisplay.help}
                                                     onEdit={() => beginEditingFact("location_text")}
                                                   />
+                                                  <InfoCard label="Endereço de atendimento" value={customerAddressDisplay.value} help={customerAddressDisplay.help} onEdit={() => beginEditingFact("customer_address_text")} />
+                                                  <InfoCard label="Cidade do cliente" value={customerCityDisplay.value} help={customerCityDisplay.help} onEdit={() => beginEditingFact("customer_city")} />
+                                                  <InfoCard label="UF do cliente" value={customerStateCodeDisplay.value} help={customerStateCodeDisplay.help} onEdit={() => beginEditingFact("customer_state_code")} />
                                                   <InfoCard executiveIcon="M14 6l4 4 M13 7l4 4 M4 20l9-9 M4 20l-1-3 9-9 M14 6l3-3 4 4-3 3"
                                                     label="Interesse em instalação"
                                                     value={installationInterestDisplay.value}
@@ -7885,6 +7907,8 @@ aria-pressed={activeInformationSection === "financial"}
                                                     help={paymentInterestDisplay.help}
                                                     onEdit={() => beginEditingFact("payment_interest")}
                                                   />
+                                                  <InfoCard label="Medição no local necessária" value={onSiteMeasurementRequiredDisplay.value} help={onSiteMeasurementRequiredDisplay.help} onEdit={() => beginEditingFact("on_site_measurement_required")} />
+                                                  <InfoCard label="Confirmação das medidas necessária" value={measurementsConfirmationRequiredDisplay.value} help={measurementsConfirmationRequiredDisplay.help} onEdit={() => beginEditingFact("measurements_confirmation_required")} />
                                                   <InfoCard executiveIcon="M3 5h17v14H3z M3 9h17 M15 12h6v4h-6z"
                                                     label="Orçamento ou faixa mencionada"
                                                     value={budgetTextDisplay.value}

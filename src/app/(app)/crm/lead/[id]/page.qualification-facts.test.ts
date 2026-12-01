@@ -65,6 +65,8 @@ function qualificationFactValue(
   );
   if (!knownFact) return "Não informado";
 
+  if (typeof knownFact.value === "boolean") return knownFact.value ? "Sim" : "Não";
+
   const normalizedValueText = String(knownFact.normalizedValueText || "").trim();
   if (normalizedValueText) return normalizedValueText;
 
@@ -80,6 +82,16 @@ function renderGlobalSummaryAndContext(snapshot: QualificationFactsSnapshot | nu
     preferences: qualificationFactValue(snapshot, "customer_preferences_text"),
     objection: qualificationFactValue(snapshot, "relevant_objection_text"),
   };
+}
+
+function renderCanonicalCommercialFacts(snapshot: QualificationFactsSnapshot | null) {
+  return Object.fromEntries([
+    "customer_address_text",
+    "customer_city",
+    "customer_state_code",
+    "on_site_measurement_required",
+    "measurements_confirmation_required",
+  ].map((factKey) => [factKey, qualificationFactValue(snapshot, factKey)]));
 }
 
 class LeadDetailsHarness {
@@ -139,6 +151,11 @@ const oldTask: CommercialTask = {
 const factsA: QualificationFactsSnapshot = {
   commercial_opportunity_id: "opp-a",
   known_facts: [
+    { factKey: "customer_address_text", state: "confirmed", value: "Rua Atual, 10" },
+    { factKey: "customer_city", state: "confirmed", value: "Campinas" },
+    { factKey: "customer_state_code", state: "confirmed", value: "SP" },
+    { factKey: "on_site_measurement_required", state: "confirmed", value: false },
+    { factKey: "measurements_confirmation_required", state: "confirmed", value: false },
     { factKey: "need_summary", state: "confirmed", normalizedValueText: "necessidade atual" },
     {
       factKey: "interested_product_reference",
@@ -160,6 +177,14 @@ const factsA: QualificationFactsSnapshot = {
   conflicts: [],
 };
 
+assert.deepEqual(renderCanonicalCommercialFacts(factsA), {
+  customer_address_text: "Rua Atual, 10",
+  customer_city: "Campinas",
+  customer_state_code: "SP",
+  on_site_measurement_required: "Não",
+  measurements_confirmation_required: "Não",
+});
+
 const factsB: QualificationFactsSnapshot = {
   commercial_opportunity_id: "opp-b",
   known_facts: [
@@ -176,6 +201,17 @@ const factsB: QualificationFactsSnapshot = {
 
 const pagePath = join(process.cwd(), "src/app/(app)/crm/lead/[id]/page.tsx");
 const source = readFileSync(pagePath, "utf8");
+
+for (const factKey of [
+  "customer_address_text",
+  "customer_city",
+  "customer_state_code",
+  "on_site_measurement_required",
+  "measurements_confirmation_required",
+]) {
+  assert.equal(source.includes(`beginEditingFact(\"${factKey}\")`), true, `${factKey} must have a human edit trigger`);
+}
+assert.equal(source.includes('beginEditingFact("need_summary")'), true, "need_summary must have a human edit trigger");
 
 for (const forbidden of [
   "latestCommercialTask?.task_payload?.next_step ||",

@@ -93,6 +93,100 @@ async function run() {
     operationKey: "op-new",
   };
 
+  const allFacts = [
+    "need_summary", "interested_product_reference", "space_text", "requested_area_m2",
+    "location_text", "customer_address_text", "customer_city", "customer_state_code",
+    "preferred_period_text", "budget_text", "decision_context", "installation_interest",
+    "payment_interest", "technical_visit_interest", "on_site_measurement_required",
+    "measurements_confirmation_required", "customer_preferences_text", "relevant_objection_text",
+  ];
+  for (const factKey of [
+    "on_site_measurement_required",
+    "measurements_confirmation_required",
+  ]) {
+    for (const value of [true, false]) {
+      const { access, rpcCalls } = createAccess();
+      const result = await json(
+        await createQualificationFactsPostHandler({
+          resolveAccess: async () => access,
+        })(request({
+          ...base,
+          factKey,
+          value,
+          operationKey: `op-bool-${factKey}-${value}`,
+        })),
+      );
+      assert.equal(result.status, 200, `${factKey}: ${value}`);
+      assert.equal(
+        rpcCalls[1]?.name,
+        "write_commercial_qualification_fact_by_user_if_current",
+      );
+      assert.equal(rpcCalls[1]?.args.p_value_json, value);
+      console.log(`PASS|BOOLEAN_VALUE|${factKey}|${value}`);
+    }
+
+    for (const value of ["false", "true", 0, 1, null]) {
+      const { access, rpcCalls } = createAccess();
+      const result = await json(
+        await createQualificationFactsPostHandler({
+          resolveAccess: async () => access,
+        })(request({
+          ...base,
+          factKey,
+          value,
+          operationKey: `op-invalid-${factKey}-${String(value)}`,
+        })),
+      );
+      assert.equal(result.status, 400);
+      assert.equal(result.body.error, "INVALID_BOOLEAN_FACT");
+      assert.equal(
+        rpcCalls.some(
+          (call) => call.name === "write_commercial_qualification_fact_by_user_if_current",
+        ),
+        false,
+      );
+      console.log(`PASS|INVALID_BOOLEAN|${factKey}|${typeof value}|${String(value)}`);
+    }
+  }
+
+
+  for (const [index, factKey] of allFacts.entries()) {
+    const { access, rpcCalls } = createAccess();
+    const value = [
+      "installation_interest", "payment_interest", "technical_visit_interest",
+      "on_site_measurement_required", "measurements_confirmation_required",
+    ].includes(factKey)
+      ? false
+      : factKey === "requested_area_m2"
+        ? 12.5
+        : factKey === "customer_state_code"
+          ? "SP"
+          : factKey === "customer_city"
+            ? "Suzano"
+            : factKey === "customer_address_text"
+              ? "Rua Sintetica, 10"
+              : `valor-${index}`;
+    const result = await json(await createQualificationFactsPostHandler({ resolveAccess: async () => access })(request({
+      ...base, factKey, value, operationKey: `op-${factKey}`,
+    })));
+    assert.equal(result.status, 200, `API must accept ${factKey}`);
+    assert.equal(rpcCalls[1]?.args.p_value_json, value, `API must preserve ${factKey}`);
+  }
+
+  {
+    const { access } = createAccess();
+    const result = await json(await createQualificationFactsPostHandler({ resolveAccess: async () => access })(request({ ...base, factKey: "on_site_measurement_required", value: "false", operationKey: "op-invalid-bool" })));
+    assert.equal(result.status, 400);
+    assert.equal(result.body.error, "INVALID_BOOLEAN_FACT");
+  }
+
+  {
+    const { access } = createAccess();
+    const result = await json(await createQualificationFactsPostHandler({ resolveAccess: async () => access })(request({ ...base, factKey: "unknown_fact", operationKey: "op-unknown" })));
+    assert.equal(result.status, 400);
+    assert.equal(result.body.error, "QUALIFICATION_FACT_KEY_NOT_ALLOWED");
+  }
+
   {
     const { access, rpcCalls } = createAccess();
     const result = await json(await createQualificationFactsPostHandler({ resolveAccess: async () => access })(request(base)));
