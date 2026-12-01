@@ -1,6 +1,7 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import * as ts from "typescript";
 
 const pagePath = join(process.cwd(), "src/app/(app)/crm/lead/[id]/page.tsx");
 const source = readFileSync(pagePath, "utf8");
@@ -69,11 +70,213 @@ assert.equal(
   true,
   "manual media and audio inputs must use dedicated accept values"
 );
-assert.equal(
-  source.includes("Nenhum produto foi selecionado ou enviado."),
-  true,
-  "catalog placeholder must not silently send or invent a product"
-);
+{
+  const ast = ts.createSourceFile(
+    pagePath, source, ts.ScriptTarget.Latest,
+    true, ts.ScriptKind.TSX
+  );
+
+  assert.equal(ast.parseDiagnostics.length, 0);
+
+  const nodes: ts.Node[] = [];
+
+  function visit(node: ts.Node) {
+    nodes.push(node);
+    ts.forEachChild(node, visit);
+  }
+
+  visit(ast);
+
+  function compact(node: ts.Node) {
+    return node.getText(ast).replace(/\s+/g, "");
+  }
+
+  function calls(name: string) {
+    return nodes.filter(
+      (node): node is ts.CallExpression =>
+        ts.isCallExpression(node) &&
+        node.expression.getText(ast) === name
+    );
+  }
+
+  function orTerms(node: ts.Node): string[] {
+    if (ts.isParenthesizedExpression(node)) {
+      return orTerms(node.expression);
+    }
+
+    if (
+      ts.isBinaryExpression(node) &&
+      node.operatorToken.kind === ts.SyntaxKind.BarBarToken
+    ) {
+      return [
+        ...orTerms(node.left),
+        ...orTerms(node.right)
+      ];
+    }
+
+    return [compact(node)];
+  }
+
+  const dispatches = calls("sendCatalogProduct");
+
+  assert.equal(
+    dispatches.length, 1,
+    "Catalog delivery must have one explicit dispatch site"
+  );
+
+  const dispatch = dispatches[0];
+
+  assert.equal(
+    compact(dispatch.arguments[0]),
+    "selectedCatalogProduct"
+  );
+
+  let branch: ts.Node | undefined = dispatch.parent;
+
+  while (
+    branch &&
+    !(
+      ts.isIfStatement(branch) &&
+      compact(branch.expression) === "selectedCatalogProduct"
+    )
+  ) {
+    branch = branch.parent;
+  }
+
+  assert.ok(branch && ts.isIfStatement(branch));
+  assert.ok(ts.isBlock(branch.thenStatement));
+
+  assert.ok(
+    dispatch.getStart(ast) >= branch.thenStatement.getStart(ast) &&
+    dispatch.end <= branch.thenStatement.end,
+    "Catalog dispatch must require a selected product"
+  );
+
+  const guards = branch.thenStatement.statements.filter(
+    (statement): statement is ts.IfStatement =>
+      ts.isIfStatement(statement) &&
+      statement.end <= dispatch.getStart(ast)
+  );
+
+  const confirmation = guards.find(guard => {
+    const terms = orTerms(guard.expression);
+
+    return terms.includes("catalogConfirmed!==true") &&
+      terms.includes("!catalogSelectionCurrent");
+  });
+
+  assert.ok(
+    confirmation,
+    "Catalog delivery requires confirmation and current scope"
+  );
+
+  const body = confirmation.thenStatement;
+
+  assert.ok(
+    ts.isReturnStatement(body) ||
+    (
+      ts.isBlock(body) &&
+      body.statements.some(
+        statement => ts.isReturnStatement(statement)
+      )
+    ),
+    "Invalid confirmation or scope must prevent dispatch"
+  );
+
+  let sender: ts.Node | undefined = dispatch.parent;
+
+  while (
+    sender &&
+    !ts.isFunctionDeclaration(sender) &&
+    !ts.isArrowFunction(sender) &&
+    !ts.isFunctionExpression(sender)
+  ) {
+    sender = sender.parent;
+  }
+
+  assert.ok(sender);
+
+  const senderName =
+    ts.isFunctionDeclaration(sender)
+      ? sender.name?.text
+      : sender.parent &&
+        ts.isVariableDeclaration(sender.parent) &&
+        ts.isIdentifier(sender.parent.name)
+          ? sender.parent.name.text
+          : undefined;
+
+  assert.ok(senderName);
+
+  const explicitClick = nodes.some(node => {
+    if (
+      !ts.isJsxAttribute(node) ||
+      node.name.getText(ast) !== "onClick"
+    ) {
+      return false;
+    }
+
+    let confirmed = false;
+
+    function inspect(child: ts.Node) {
+      if (
+        ts.isCallExpression(child) &&
+        child.expression.getText(ast) === senderName &&
+        child.arguments.some(
+          argument => argument.kind === ts.SyntaxKind.TrueKeyword
+        )
+      ) {
+        confirmed = true;
+      }
+
+      ts.forEachChild(child, inspect);
+    }
+
+    ts.forEachChild(node, inspect);
+    return confirmed;
+  });
+
+  assert.ok(
+    explicitClick,
+    "Catalog delivery requires explicit human confirmation"
+  );
+
+  const selectors = nodes.filter(node =>
+    (
+      ts.isFunctionDeclaration(node) &&
+      node.name?.text === "selectCatalogProduct"
+    ) ||
+    (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.name.text === "selectCatalogProduct"
+    )
+  );
+
+  assert.equal(selectors.length, 1);
+
+  function containsDispatch(node: ts.Node): boolean {
+    if (
+      ts.isCallExpression(node) &&
+      (
+        node.expression.getText(ast) === "sendCatalogProduct" ||
+        node.expression.getText(ast) === senderName
+      )
+    ) {
+      return true;
+    }
+
+    return ts.forEachChild(
+      node,
+      child => containsDispatch(child) || undefined
+    ) === true;
+  }
+
+  assert.equal(
+    containsDispatch(selectors[0]),
+    false,
+    "Selecting a product must not send it automatically"
+  );
+}
 assert.equal(
   source.includes("result?.customerMessageSaved === true") &&
     source.includes("result.aiErrorCode") &&

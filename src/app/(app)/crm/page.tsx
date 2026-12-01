@@ -187,6 +187,7 @@ export default function CrmPage() {
   const { loading: storeLoading, organizationId, activeStoreId } = useStoreContext();
 
   const [loading, setLoading] = useState(true);
+  const [crmRefreshing, setCrmRefreshing] = useState(false);
   const [cards, setCards] = useState<UiCardRow[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [searchText, setSearchText] = useState("");
@@ -232,6 +233,7 @@ export default function CrmPage() {
 
   useLayoutEffect(() => {
     currentCrmScopeRef.current = crmScopeKey;
+    setCrmRefreshing(false);
     latestCrmFetchRef.current += 1;
     return () => {
       latestCrmFetchRef.current += 1;
@@ -246,6 +248,7 @@ export default function CrmPage() {
       if (!organizationId) {
         setCards([]);
         setLoading(false);
+        setCrmRefreshing(false);
         return;
       }
 
@@ -258,6 +261,7 @@ export default function CrmPage() {
       const requestId = ++latestCrmFetchRef.current;
       const request = { scopeKey, requestId };
       activeCrmFetchRef.current = request;
+      setCrmRefreshing(silent);
       const isCurrentRequest = () =>
         currentCrmScopeRef.current === scopeKey &&
         latestCrmFetchRef.current === requestId;
@@ -314,6 +318,7 @@ export default function CrmPage() {
         }
         if (isCurrentRequest()) {
           setLoading(false);
+          setCrmRefreshing(false);
         }
       }
     },
@@ -632,34 +637,42 @@ export default function CrmPage() {
         key={card.commercialOpportunityId}
         type="button"
         onClick={() => setSelectedCardId(card.commercialOpportunityId)}
-        className="group relative w-full min-w-0 overflow-hidden rounded-2xl bg-zion-surface text-left shadow-sm ring-1 ring-zion-border transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zion-accent"
+        className="group relative flex h-full w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-zion-border bg-zion-surface text-left shadow-sm transition hover:-translate-y-0.5 hover:border-zion-accent hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zion-accent"
       >
         <div className={cx("absolute inset-x-0 top-0 h-1", ui.bar)} />
 
-        <div className="p-4">
-          <div className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:justify-between sm:gap-3">
-            <div className="min-w-0">
-              <div className="break-words text-[15px] font-semibold leading-5 text-zion-ink sm:truncate">
-                {cardTitle(card)}
-              </div>
-              <div className="mt-1 truncate text-[13px] text-zion-muted">
-                {cardPhone(card) || "Sem telefone"}
+        <div className="flex w-full min-w-0 flex-1 flex-col p-3.5 pt-4 sm:p-4 sm:pt-5">
+          <div className="flex min-w-0 flex-wrap items-start justify-between gap-2.5">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zion-selected/60 text-zion-accent ring-1 ring-zion-border">
+                <svg data-crm-card-decoration="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" />
+                </svg>
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="break-words text-[15px] font-bold leading-5 text-zion-brand">
+                  {cardTitle(card)}
+                </div>
+                <div className="mt-1 break-words text-xs leading-5 text-zion-muted sm:text-[13px]">
+                  {cardPhone(card) || "Sem telefone"}
+                </div>
               </div>
             </div>
 
-            <span className="shrink-0 rounded-full bg-zion-canvas px-2.5 py-1 text-[11px] font-medium text-zion-muted ring-1 ring-zion-border">
+            <span className="ml-auto shrink-0 rounded-full bg-zion-canvas px-2.5 py-1 text-[10px] font-medium tabular-nums text-zion-muted ring-1 ring-zion-border sm:text-[11px]">
               {formatCardDate(card)}
             </span>
           </div>
 
           {showStage ? (
-            <div className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-zion-canvas px-2.5 py-1 text-[11px] font-semibold text-zion-muted ring-1 ring-zion-border">
+            <div className="mt-3 inline-flex max-w-full self-start items-center gap-1.5 rounded-lg bg-zion-canvas px-2.5 py-1.5 text-[11px] font-semibold text-zion-muted ring-1 ring-zion-border">
               <span className={cx("h-1.5 w-1.5 rounded-full", ui.dot)} />
-              <span className="truncate">{stage ? stage.title : "Ação necessária"}</span>
+              <span className="min-w-0 break-words">{stage ? stage.title : "Ação necessária"}</span>
             </div>
           ) : null}
 
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2 pb-3">
             {card.isFollowUpActive ? (
               <span className="rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-800 ring-1 ring-violet-200">
                 Follow-up
@@ -685,11 +698,11 @@ export default function CrmPage() {
             ) : null}
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zion-border pt-3 text-xs">
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-zion-border pt-3 text-xs">
             <span className="text-zion-muted">
               {card.isFollowUpActive ? "Acompanhamento ativo" : "Oportunidade"}
             </span>
-            <span className="font-semibold text-zion-muted transition group-hover:translate-x-0.5">
+            <span className="font-semibold text-zion-accent transition group-hover:translate-x-0.5 group-hover:text-zion-primary">
               Ver detalhes →
             </span>
           </div>
@@ -701,48 +714,12 @@ export default function CrmPage() {
   return (
     <div className="min-h-[calc(100dvh-4rem)] min-w-0 overflow-x-hidden bg-zion-canvas md:min-h-[calc(100vh-151px)]">
       <div className="min-h-[calc(100dvh-4rem)] md:min-h-[calc(100vh-151px)]">
-        <div className="border-b border-zion-border bg-zion-surface">
-          <div className="w-full min-w-0 px-3 py-4 sm:px-5 sm:py-5">
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <h1 className="text-xl font-bold text-zion-ink">Oportunidades de venda</h1>
-                </div>
-
-                <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto sm:shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => void fetchPageData()}
-                    title="Recarregar CRM"
-                    aria-label="Recarregar CRM"
-                    className="grid h-10 w-10 place-items-center rounded-xl bg-zion-surface text-base font-semibold text-zion-accent ring-1 ring-zion-border transition hover:bg-zion-selected"
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M20 4v6h-6 M20 10a8 8 0 1 0 0 5" /></svg>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setQuoteEditorScope(crmScopeKey)}
-                    disabled={!canOpenGeneralQuoteEditor || isCreateModalOpen}
-                    className="rounded-xl bg-zion-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    + Orçamento
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={openManualLeadModal}
-                    disabled={!canOpenManualLeadModal}
-                    className="rounded-xl bg-zion-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    + Novo lead
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-                <div className="flex w-full min-w-0 flex-1 items-center gap-2 rounded-xl bg-zion-canvas px-3 py-3 ring-1 ring-zion-border sm:px-4 xl:max-w-[720px]">
-                  <span className="shrink-0 text-sm text-zion-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg></span>
+        <div className="bg-zion-canvas">
+          <div className="w-full min-w-0 px-3 pt-3 sm:px-5 sm:pt-3">
+            <div className="flex min-w-0 flex-col gap-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-3">
+                <div className="flex min-h-11 w-full min-w-0 items-center gap-3 rounded-xl border border-zion-border bg-zion-surface px-3 py-2.5 shadow-sm transition focus-within:border-zion-accent focus-within:ring-1 focus-within:ring-zion-accent sm:px-4 lg:w-auto lg:grow lg:shrink lg:basis-[260px]">
+                  <span className="shrink-0 text-sm text-zion-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg></span>
                   <input
                     id="crm-search"
                     value={searchText}
@@ -754,15 +731,51 @@ export default function CrmPage() {
                     <button
                       type="button"
                       onClick={() => setSearchText("")}
-                      className="shrink-0 rounded-lg bg-zion-surface px-2.5 py-1.5 text-xs font-semibold text-zion-muted ring-1 ring-zion-border hover:bg-zion-selected"
+                      className="shrink-0 rounded-lg bg-zion-canvas px-2.5 py-1.5 text-xs font-semibold text-zion-primary ring-1 ring-zion-border transition hover:bg-zion-selected"
                     >
                       Limpar
                     </button>
                   ) : null}
                 </div>
 
-                {!searchText.trim() ? (
-                  <div className="flex flex-wrap items-center gap-2">
+                <div className="flex w-full flex-wrap items-center justify-start gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!canAutoRefresh || loading || crmRefreshing) return;
+                      void fetchPageData({ silent: true });
+                    }}
+                    disabled={!canAutoRefresh || loading || crmRefreshing}
+                    aria-busy={crmRefreshing}
+                    title="Recarregar CRM"
+                    aria-label="Recarregar CRM"
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zion-border bg-zion-surface text-zion-accent shadow-sm transition hover:border-zion-accent hover:bg-zion-selected focus-visible:outline-2 focus-visible:outline-zion-accent disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`h-5 w-5 ${crmRefreshing ? "motion-safe:animate-spin" : ""}`} aria-hidden="true"><path d="M20 4v6h-6 M20 10a8 8 0 1 0 0 5" /></svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setQuoteEditorScope(crmScopeKey)}
+                    disabled={!canOpenGeneralQuoteEditor || isCreateModalOpen}
+                    className="min-h-11 rounded-xl border border-zion-primary bg-zion-surface px-4 py-2.5 text-sm font-semibold text-zion-primary shadow-sm transition hover:bg-zion-selected focus-visible:outline-2 focus-visible:outline-zion-accent disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    + Orçamento
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={openManualLeadModal}
+                    disabled={!canOpenManualLeadModal}
+                    className="min-h-11 rounded-xl border border-zion-primary bg-zion-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-zion-primary-hover focus-visible:outline-2 focus-visible:outline-zion-accent disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    + Novo lead
+                  </button>
+                </div>
+              </div>
+
+              {!searchText.trim() ? (
+                  <div className="grid min-w-0 grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-5">
                     {BOARD_VIEW_OPTIONS.map((option) => {
                       const count =
                         option.id === "active"
@@ -781,28 +794,50 @@ export default function CrmPage() {
                           key={option.id}
                           type="button"
                           onClick={() => setBoardView(option.id)}
+                          aria-pressed={selected}
                           className={cx(
-                            "flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold ring-1 transition",
+                            "group relative flex min-h-[112px] min-w-0 flex-col items-start overflow-hidden rounded-xl border p-3 text-left shadow-sm transition hover:shadow-md focus-visible:outline-2 focus-visible:outline-zion-accent",
                             selected
-                              ? "bg-zion-primary text-white ring-zion-primary"
-                              : "bg-zion-surface text-zion-muted ring-zion-border hover:bg-zion-selected",
+                              ? "border-zion-accent/40 bg-zion-selected/40 ring-1 ring-zion-accent/20"
+                              : "border-zion-border bg-zion-surface hover:border-zion-accent",
                           )}
                         >
-                          <span>{option.label}</span>
-                          <span
-                            className={cx(
-                              "rounded-full px-1.5 py-0.5 text-[10px]",
-                              selected ? "bg-white/15 text-white" : "bg-zion-canvas text-zion-muted",
-                            )}
-                          >
+                          {selected ? (
+                            <span className="pointer-events-none absolute bottom-3 left-0 top-3 w-1 rounded-r-full bg-zion-primary" />
+                          ) : null}
+                          <span className="flex w-full min-w-0 items-center gap-2">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zion-selected/60 text-zion-accent">
+                              <svg data-crm-filter-icon="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+                                <path d={{
+                                  active: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 3a4 4 0 0 1 0 8M20 21v-2a4 4 0 0 0-3-4",
+                                  followup: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2",
+                                  attention: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 7v6M12 17h.01",
+                                  lost: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M8 8l8 8M16 8l-8 8",
+                                  completed: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M7 12l3 3 7-7",
+                                }[option.id]} />
+                              </svg>
+                            </span>
+                            <span className="min-w-0 break-words text-xs font-semibold leading-tight text-zion-ink sm:text-sm">
+                              {option.label}
+                            </span>
+                          </span>
+                          <span className="mt-2 block text-2xl font-bold leading-none tracking-tight text-zion-ink tabular-nums">
                             {count}
+                          </span>
+                          <span className="mt-1.5 block break-words text-[11px] leading-relaxed text-zion-muted">
+                            {{
+                              active: "Oportunidades ativas",
+                              followup: "Em acompanhamento",
+                              attention: "Etapas a revisar",
+                              lost: "Encerradas como perda",
+                              completed: "Oportunidades encerradas",
+                            }[option.id]}
                           </span>
                         </button>
                       );
                     })}
                   </div>
                 ) : null}
-              </div>
             </div>
           </div>
         </div>
@@ -841,18 +876,25 @@ export default function CrmPage() {
               </div>
             </div>
           ) : boardView === "active" ? (
-            <div className="space-y-4">
-              <section className="rounded-2xl bg-zion-surface shadow-sm ring-1 ring-zion-border">
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zion-border px-5 py-4">
+            <div className="space-y-3">
+              <section className="overflow-hidden rounded-2xl border border-zion-border bg-zion-surface shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zion-border px-4 py-3 sm:px-5">
                   <div>
-                    <div className="text-base font-semibold text-zion-ink">Etapas da venda</div>
+                    <div className="flex items-center gap-2.5 text-base font-bold text-zion-brand">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-zion-selected/60 text-zion-accent">
+                        <svg data-crm-stage-decoration="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+                          <path d="M4 20V10M9 20V5M14 20v-8M19 20V3" />
+                        </svg>
+                      </span>
+                      Etapas da venda
+                    </div>
                   </div>
-                  <div className="text-sm font-medium text-zion-muted">
+                  <div className="rounded-full bg-zion-canvas px-3 py-1.5 text-xs font-medium text-zion-muted ring-1 ring-zion-border sm:text-sm">
                     {pipelineCards.length} oportunidade(s) ativas
                   </div>
                 </div>
 
-                <div className="grid min-w-0 gap-2 p-3 sm:grid-cols-2 sm:gap-2.5 sm:p-4 xl:grid-cols-4">
+                <div className="grid min-w-0 auto-rows-fr grid-cols-1 gap-3 bg-zion-canvas/40 p-3 sm:grid-cols-2 sm:p-4 xl:grid-cols-4">
                   {PIPELINE_STAGES.map((stage) => {
                     const items = stageCardsById.get(stage.id) || [];
                     const ui = getStageUi(stage);
@@ -866,28 +908,48 @@ export default function CrmPage() {
                           setSelectedPipelineStageId(stage.id);
                           setShowAllSelectedStageCards(false);
                         }}
+                        aria-pressed={selected}
                         className={cx(
-                          "group flex min-h-[48px] items-center gap-3 rounded-xl px-4 py-2 text-left ring-1 transition",
+                          "group flex h-full min-h-[86px] min-w-0 items-start gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-2 focus-visible:outline-zion-accent",
                           selected
-                            ? "bg-zion-primary text-white shadow-md ring-zion-primary"
-                            : "bg-zion-canvas text-zion-ink ring-zion-border hover:bg-white hover:shadow-sm hover:ring-zion-accent",
+                            ? "border-zion-primary bg-zion-primary text-white shadow-md"
+                            : "border-zion-border bg-zion-surface text-zion-ink shadow-sm hover:border-zion-accent hover:shadow-md",
                         )}
                       >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <span className={cx("h-2 w-2 shrink-0 rounded-full", ui.dot)} />
-                            <span className="truncate text-sm font-semibold">{stage.title}</span>
-                          </div>
-                        </div>
-
                         <span
                           className={cx(
-                            "shrink-0 rounded-full px-2 py-1 text-xs font-semibold",
-                            selected ? "bg-white/10 text-white" : "bg-zion-surface text-zion-muted ring-1 ring-zion-border",
+                            "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+                            selected ? "bg-white/15 text-white" : "bg-zion-selected/60 text-zion-accent",
                           )}
                         >
-                          {items.length}
+                          <svg data-crm-stage-decoration="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+                            <path d={({
+                              "Novo Lead": "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M19 8v6M16 11h6",
+                              "Qualificação": "M10 6h11M10 12h11M10 18h11M3 5l2 2 3-4M3 11l2 2 3-4M3 17l2 2 3-4",
+                              "Orçamento": "M6 3h9l5 5v13H6zM14 3v6h6M9 13h8M9 17h8",
+                              "Visita Técnica": "M3 6h18v15H3zM3 10h18M7 3v6M17 3v6M8 15h3",
+                              "Negociação": "M3 7h18M17 3l4 4-4 4M21 17H3M7 13l-4 4 4 4",
+                              "Fechamento / Pagamento": "M3 5h18v15H3zM3 10h18M7 15h3M15 15h2",
+                              "Instalação / Entrega": "M2 5h12v12H2zM14 10h5l3 4v3h-8M9 19a2 2 0 1 1-4 0 2 2 0 0 1 4 0M20 19a2 2 0 1 1-4 0 2 2 0 0 1 4 0",
+                              "Pós-venda": "M4 12a8 8 0 0 1 16 0v5h-4v-6h4M4 11h4v6H4zM20 17q0 4-7 4",
+                            } as Record<string, string>)[stage.title] || "M4 7h16M4 12h16M4 17h16"} />
+                          </svg>
                         </span>
+
+                        <div className="flex min-w-0 flex-1 flex-col gap-2">
+                          <div className="flex min-w-0 items-start gap-2">
+                            <span className={cx("h-2 w-2 shrink-0 rounded-full", ui.dot)} />
+                            <span className="min-w-0 break-words text-xs font-semibold leading-tight sm:text-sm">{stage.title}</span>
+                          </div>
+                          <div className="flex min-w-0 items-center justify-between gap-2">
+                            <span className="text-2xl font-bold leading-none tracking-tight tabular-nums">
+                              {items.length}
+                            </span>
+                            <svg data-crm-stage-decoration="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={cx("h-4 w-4 shrink-0", selected ? "text-white/80" : "text-zion-muted")} aria-hidden="true">
+                              <path d="m9 18 6-6-6-6" />
+                            </svg>
+                          </div>
+                        </div>
                       </button>
                     );
                   })}
@@ -968,27 +1030,39 @@ export default function CrmPage() {
           onClick={() => setSelectedCardId(null)}
         >
           <aside
-            className="flex h-dvh w-full min-w-0 max-w-none flex-col bg-zion-surface shadow-2xl sm:max-w-md"
+            className="flex h-dvh w-full min-w-0 max-w-none flex-col bg-zion-surface shadow-2xl sm:max-w-[480px] sm:border-l sm:border-zion-border"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="shrink-0 border-b border-zion-border px-3 py-3 sm:px-5 sm:py-4">
+            <div className="shrink-0 border-b border-zion-border bg-zion-surface px-4 py-4 sm:px-5 sm:py-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold uppercase tracking-[0.16em] text-zion-muted">
+                  <div className="mb-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-zion-muted">
                     Oportunidade comercial
                   </div>
-                  <h2 className="mt-1 break-words text-lg font-bold text-zion-ink sm:truncate sm:text-xl">
-                    {cardTitle(selectedCard)}
-                  </h2>
-                  <div className="mt-1 text-sm text-zion-muted">
-                    {cardPhone(selectedCard) || "Sem telefone"}
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-zion-selected/60 text-zion-accent ring-1 ring-zion-border">
+                      <svg data-crm-drawer-decoration="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" /></svg>
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h2 className="break-words text-lg font-bold leading-tight tracking-tight text-zion-brand sm:text-xl">
+                        {cardTitle(selectedCard)}
+                      </h2>
+                      <div className="mt-1 flex min-w-0 items-center gap-1.5 break-words text-sm text-zion-muted">
+                        <span className="shrink-0 text-zion-accent">
+                          <svg data-crm-drawer-decoration="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true"><path d="M6 3h4l2 5-3 2a13 13 0 0 0 5 5l2-3 5 2v4a3 3 0 0 1-3 3A18 18 0 0 1 3 6a3 3 0 0 1 3-3" /></svg>
+                        </span>
+                        <span className="min-w-0 break-words">
+                          {cardPhone(selectedCard) || "Sem telefone"}
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setSelectedCardId(null)}
-                  className="grid h-11 sm:h-9 w-11 sm:w-9 shrink-0 place-items-center rounded-xl bg-zion-canvas text-sm font-semibold text-zion-muted ring-1 ring-zion-border hover:bg-zion-selected"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-zion-border bg-zion-surface text-lg font-semibold text-zion-muted shadow-sm transition hover:bg-zion-selected focus-visible:outline-2 focus-visible:outline-zion-accent"
                   aria-label="Fechar detalhes da oportunidade"
                 >
                   ×
@@ -997,32 +1071,38 @@ export default function CrmPage() {
             </div>
 
             <div className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-zion-canvas p-3 sm:p-5">
-              <div className="space-y-3">
-                <div className="rounded-2xl bg-zion-surface p-4 ring-1 ring-zion-border">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
+              <div className="space-y-4">
+                <div className="rounded-2xl border border-zion-border bg-zion-surface p-4 shadow-sm">
+                  <div className="flex items-center gap-2.5 border-b border-zion-border pb-3 text-sm font-bold text-zion-brand">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zion-selected/60 text-zion-accent">
+                      <svg data-crm-drawer-decoration="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5M3 12l9 5 9-5M3 16l9 5 9-5" /></svg>
+                    </span>
                     Etapa atual
                   </div>
-                  <div className="mt-2 flex items-center gap-2">
+                  <div className="mt-4 flex min-w-0 items-center gap-2.5">
                     <span
                       className={cx(
                         "h-2.5 w-2.5 rounded-full",
                         getStageUi(selectedCard.canonicalStage).dot,
                       )}
                     />
-                    <span className="text-sm font-semibold text-zion-ink">
+                    <span className="min-w-0 break-words text-lg font-bold leading-snug text-zion-brand">
                       {selectedCard.canonicalStage?.title || "Ação necessária"}
                     </span>
                   </div>
-                  <div className="mt-2 text-xs text-zion-muted">
+                  <div className="mt-3 text-xs leading-relaxed text-zion-muted">
                     Atualizada em {formatCardDate(selectedCard)}.
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-zion-surface p-4 ring-1 ring-zion-border">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
+                <div className="rounded-2xl border border-zion-border bg-zion-surface p-4 shadow-sm">
+                  <div className="flex items-center gap-2.5 border-b border-zion-border pb-3 text-sm font-bold text-zion-brand">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zion-selected/60 text-zion-accent">
+                      <svg data-crm-drawer-decoration="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4" /></svg>
+                    </span>
                     Situação operacional
                   </div>
-                  <div className="mt-3 flex flex-wrap gap-2">
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
                     {selectedCard.isFollowUpActive ? (
                       <span className="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-800 ring-1 ring-violet-200">
                         Follow-up ativo
@@ -1051,18 +1131,21 @@ export default function CrmPage() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-zion-surface p-4 ring-1 ring-zion-border">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
+                <div className="rounded-2xl border border-zion-border bg-zion-surface p-4 shadow-sm">
+                  <div className="flex items-center gap-2.5 border-b border-zion-border pb-3 text-sm font-bold text-zion-brand">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zion-selected/60 text-zion-accent">
+                      <svg data-crm-drawer-decoration="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2" /></svg>
+                    </span>
                     Vínculos
                   </div>
-                  <dl className="mt-3 space-y-2 text-xs">
-                    <div className="flex items-center justify-between gap-4">
+                  <dl className="mt-1 divide-y divide-zion-border text-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-3 py-3">
                       <dt className="text-zion-muted">Conversa</dt>
                       <dd className="font-semibold text-zion-ink">
                         {selectedCard.conversationId ? "Vinculada" : "Não vinculada"}
                       </dd>
                     </div>
-                    <div className="flex items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3 py-3">
                       <dt className="text-zion-muted">Lead</dt>
                       <dd className="font-semibold text-zion-ink">
                         {selectedCard.leadId ? "Vinculado" : "Não vinculado"}
@@ -1071,8 +1154,13 @@ export default function CrmPage() {
                   </dl>
                 </div>
 
-                <div className="rounded-2xl border border-dashed border-zion-border bg-zion-surface/70 p-4 text-xs text-zion-muted">
-                  {selectedCard.canonicalStage ? MOVEMENT_LOCK_MESSAGE : getAttentionReason()}
+                <div className="flex items-start gap-3 rounded-xl border border-dashed border-zion-border bg-zion-surface/80 p-4 text-xs leading-relaxed text-zion-muted">
+                  <span className="shrink-0 text-zion-accent">
+                    <svg data-crm-drawer-decoration="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M12 11v6M12 7h.01" /></svg>
+                  </span>
+                  <span className="min-w-0 break-words">
+                    {selectedCard.canonicalStage ? MOVEMENT_LOCK_MESSAGE : getAttentionReason()}
+                  </span>
                 </div>
               </div>
             </div>
@@ -1091,12 +1179,13 @@ export default function CrmPage() {
                       opportunityId: selectedCard.commercialOpportunityId,
                     })!
                   }
-                  className="flex w-full items-center justify-center rounded-xl bg-zion-primary px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
+                  className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-zion-primary px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-zion-primary-hover focus-visible:outline-2 focus-visible:outline-zion-accent"
                 >
                   Abrir oportunidade
+                  <svg data-crm-drawer-decoration="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
                 </Link>
               ) : (
-                <div className="rounded-xl bg-zion-canvas px-4 py-3 text-center text-sm font-semibold text-zion-muted ring-1 ring-zion-border">
+                <div className="rounded-xl border border-zion-border bg-zion-canvas px-4 py-3.5 text-center text-sm font-semibold text-zion-muted">
                   Oportunidade sem navegação disponível
                 </div>
               )}

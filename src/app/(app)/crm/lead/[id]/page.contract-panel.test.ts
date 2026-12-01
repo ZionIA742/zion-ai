@@ -9,7 +9,91 @@ const source = readFileSync(pagePath, "utf8");
 assert.equal(source.includes("function openContractPanel()"), true);
 assert.equal(source.includes('setActiveGeneratedPdfTab("contracts")'), true);
 assert.equal(source.includes('setActiveDetailsTab("pdfs")'), true);
-assert.match(source, /<button\b[^>]*\bonClick=\{openContractPanel\}[^>]*>\s*Enviar contrato\s*<\/button>/);
+function findCanonicalContractMenu(): string {
+  const ast = ts.createSourceFile(
+    pagePath, source, ts.ScriptTarget.Latest,
+    true, ts.ScriptKind.TSX
+  );
+
+  assert.equal(ast.parseDiagnostics.length, 0);
+
+  const matches: ts.JsxElement[] = [];
+
+  function visit(node: ts.Node) {
+    if (
+      ts.isJsxElement(node) &&
+      node.openingElement.tagName.getText(ast) === "button"
+    ) {
+      const click =
+        node.openingElement.attributes.properties.find(
+          (attribute): attribute is ts.JsxAttribute =>
+            ts.isJsxAttribute(attribute) &&
+            attribute.name.getText(ast) === "onClick"
+        );
+
+      if (
+        click?.initializer &&
+        ts.isJsxExpression(click.initializer) &&
+        click.initializer.expression?.getText(ast) ===
+          "openContractPanel"
+      ) {
+        matches.push(node);
+      }
+    }
+
+    ts.forEachChild(node, visit);
+  }
+
+  visit(ast);
+
+  assert.equal(
+    matches.length, 1,
+    "Expected one canonical contract action button"
+  );
+
+  const button = matches[0];
+
+  const visibleLabel = button.children
+    .filter(
+      (child): child is ts.JsxText => ts.isJsxText(child)
+    )
+    .map(child => child.text)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  assert.equal(
+    visibleLabel,
+    "Enviar contrato",
+    "Contract action label must remain unchanged"
+  );
+
+  const disabled =
+    button.openingElement.attributes.properties.find(
+      (attribute): attribute is ts.JsxAttribute =>
+        ts.isJsxAttribute(attribute) &&
+        attribute.name.getText(ast) === "disabled"
+    );
+
+  assert.ok(
+    disabled?.initializer &&
+    ts.isJsxExpression(disabled.initializer)
+  );
+
+  assert.equal(
+    disabled.initializer.expression
+      ?.getText(ast)
+      .replace(/\s+/g, ""),
+    "working||refreshing||simulatingCustomer",
+    "Operational guards must remain unchanged"
+  );
+
+  return button.getText(ast);
+}
+
+const canonicalContractMenu = findCanonicalContractMenu();
+
+assert.ok(canonicalContractMenu.length > 0);
 assert.equal(source.includes('Dados do cliente'), true);
 assert.equal(source.includes("function CompactInfoList("), true);
 assert.equal(source.includes('label: "Nome", value: lead.name?.trim() || "Nao informado"'), true);
@@ -186,7 +270,7 @@ const contractAction = source.slice(
 assert.equal(contractAction.includes("fetch("), false);
 assert.equal(contractAction.includes("/api/"), false);
 
-const contractMenu = source.match(/<button\b[^>]*\bonClick=\{openContractPanel\}[^>]*>\s*Enviar contrato\s*<\/button>/)?.[0] || "";
+const contractMenu = canonicalContractMenu;
 assert.ok(contractMenu.length > 0);
 assert.equal(contractAction.includes("selectedOpportunity"), false);
 assert.equal(contractMenu.includes("selectedOpportunity"), false);

@@ -1550,16 +1550,45 @@ function formatAreaFactValue(snapshot: QualificationFactsSnapshot | null) {
 }
 
 function InfoCard({
+  executiveIcon,
   label,
   value,
   help,
   onEdit,
 }: {
+  executiveIcon?: string;
   label: string;
   value: string;
   help?: string | null;
   onEdit?: () => void;
 }) {
+  if (executiveIcon) {
+    return (
+      <div className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-3 shadow-sm sm:p-3.5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zion-selected text-zion-accent" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]">
+              <path d={executiveIcon} />
+            </svg>
+          </span>
+          <div className="min-w-0 break-words text-[13px] font-medium leading-5 text-zion-muted">{label}</div>
+          {onEdit ? (
+<button
+            type="button"
+            onClick={onEdit}
+            className="ml-auto inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-zion-border bg-zion-surface px-2.5 py-1.5 text-xs font-semibold text-zion-primary transition hover:bg-zion-selected focus-visible:outline-2 focus-visible:outline-zion-accent sm:min-h-8"
+          >
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-zion-accent"><path d="M12 20H4v-4L16 4l4 4-12 12 M14 6l4 4" /></svg>
+<span>Editar</span>
+</button>
+          ) : null}
+        </div>
+        <div className="mt-2 min-w-0 break-words text-base font-bold leading-6 text-zion-ink">{value}</div>
+        {help ? <div className="mt-1 break-words text-xs leading-5 text-zion-muted">{help}</div> : null}
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-xl bg-gray-50 p-4 ring-1 ring-black/5">
       <div className="flex items-start justify-between gap-2">
@@ -2720,6 +2749,12 @@ export default function LeadPage() {
   }
 
   function applySelectedOpportunity(opportunityId: string) {
+    if (selectedOpportunity?.id === opportunityId) {
+      setRequiresOpportunitySelection(false);
+      syncSelectedOpportunityInUrl(opportunityId);
+      return;
+    }
+
     setCommercialTasks([]);
     setAppointments([]);
     setQualificationFacts(null);
@@ -7023,7 +7058,7 @@ export default function LeadPage() {
   }
 
   if (!lead) {
-    return <div className="p-6">Lead nao encontrado</div>;
+    return <div className="p-6">Lead não encontrado</div>;
   }
 
   const detailTabs: Array<{
@@ -7086,15 +7121,11 @@ export default function LeadPage() {
             : paymentState?.progressState || "Indisponivel";
 
   return (
-    <div className="min-h-screen min-w-0 overflow-x-clip bg-white -mx-3 -mt-3 sm:-mx-4 sm:-mt-4 lg:-mx-6 lg:-mt-6">
-      <div className="w-full min-w-0 max-w-none p-0">
-        {refreshing ? (
-          <div className="mb-4 flex justify-end">
-            <div className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 shadow-sm ring-1 ring-black/10">
-              Atualizando...
-            </div>
-          </div>
-        ) : null}
+    <div className="h-full min-h-0 min-w-0 overflow-y-auto overscroll-contain bg-white">
+      <div className="flex h-full min-h-min w-full min-w-0 max-w-none flex-col p-0">
+        <div className="sr-only" role="status" aria-live="polite">
+          {refreshing ? "Atualizando..." : ""}
+        </div>
 
         {errorText ? (
           <div className="mb-4 rounded-2xl bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-600/20">
@@ -7110,11 +7141,11 @@ export default function LeadPage() {
           </div>
         ) : null}
 
-        <div className="bg-white">
-          <div className="min-w-0 border-b border-gray-100 px-3 py-3 sm:px-4 lg:px-5">
+        <div className="flex min-h-min min-w-0 flex-1 flex-col bg-white">
+          <div className="min-w-0 shrink-0 border-b border-gray-100 px-3 py-2 sm:px-4 lg:px-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">
+                <div className="sr-only">
                   Conversa com cliente
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -7207,7 +7238,7 @@ export default function LeadPage() {
                     void refreshCurrentScreenSnapshot();
                   }}
                   disabled={working || refreshing || simulatingCustomer}
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zion-border bg-zion-surface text-zion-accent shadow-sm transition hover:border-zion-accent hover:bg-zion-selected focus-visible:outline-2 focus-visible:outline-zion-accent disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zion-border bg-zion-surface text-zion-accent shadow-sm transition hover:border-zion-accent hover:bg-zion-selected focus-visible:outline-2 focus-visible:outline-zion-accent disabled:cursor-not-allowed disabled:opacity-50 lg:h-[34px] lg:w-[34px] lg:rounded-lg"
                 >
                   <svg
                           viewBox="0 0 24 24"
@@ -7216,7 +7247,7 @@ export default function LeadPage() {
                           strokeWidth="1.8"
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          className="h-5 w-5"
+                          className={`h-5 w-5 ${working || refreshing ? "motion-safe:animate-spin" : ""}`}
                           aria-hidden="true"
                         >
                           <path d="M20 4v6h-6 M20 10a8 8 0 1 0 0 5" />
@@ -7231,7 +7262,7 @@ export default function LeadPage() {
                       : void takeOverConversation()
                   }
                   disabled={isHumanActive ? !canReleaseToAI : !canTakeOver}
-                  className="min-h-11 flex-1 rounded-xl bg-zion-primary px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                  className="min-h-11 flex-1 rounded-xl bg-zion-primary px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none lg:min-h-[34px] lg:rounded-lg lg:px-3 lg:py-1.5"
                 >
                   {isHumanActive ? "Devolver para IA" : "Assumir conversa"}
                 </button>
@@ -7240,7 +7271,7 @@ export default function LeadPage() {
                   <button
                     type="button"
                     onClick={() => setCommercialActionsOpen((current) => !current)}
-                    className="min-h-11 rounded-xl bg-zion-surface px-4 py-2.5 text-xs font-semibold text-zion-ink shadow-sm ring-1 ring-zion-border hover:bg-zion-selected"
+                    className="min-h-11 rounded-xl bg-zion-surface px-4 py-2.5 text-xs font-semibold text-zion-ink shadow-sm ring-1 ring-zion-border hover:bg-zion-selected lg:min-h-[34px] lg:rounded-lg lg:px-3 lg:py-1.5"
                     aria-expanded={commercialActionsOpen}
                   >
                     Ações
@@ -7261,8 +7292,8 @@ export default function LeadPage() {
                           simulatingCustomer ||
                           paymentSubmitting
                         }
-                        className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-gray-900 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400"
-                      >
+                        className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-gray-900 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400 group gap-2.5 min-w-0 focus-visible:outline-2 focus-visible:outline-zion-accent"
+                      ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-4 w-4 shrink-0 text-zion-accent group-disabled:text-zion-muted"><path d="M3 5h17v14H3z M3 9h17 M15 12h6v4h-6z" /></svg>
                         Pagamentos
                       </button>
 
@@ -7277,8 +7308,8 @@ export default function LeadPage() {
                           refreshing ||
                           simulatingCustomer
                         }
-                        className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-gray-900 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400"
-                      >
+                        className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-gray-900 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400 group gap-2.5 min-w-0 focus-visible:outline-2 focus-visible:outline-zion-accent"
+                      ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-4 w-4 shrink-0 text-zion-accent group-disabled:text-zion-muted"><path d="M6 2h8l4 4v16H6z M14 2v5h4 M9 12h6 M9 16h6" /></svg>
                         Criar orçamento
                       </button>
 
@@ -7286,8 +7317,8 @@ export default function LeadPage() {
                         type="button"
                         onClick={openContractPanel}
                         disabled={working || refreshing || simulatingCustomer}
-                        className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-gray-900 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400"
-                      >
+                        className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-gray-900 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400 group gap-2.5 min-w-0 focus-visible:outline-2 focus-visible:outline-zion-accent"
+                      ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-4 w-4 shrink-0 text-zion-accent group-disabled:text-zion-muted"><path d="M6 2h8l4 4v16H6z M14 2v5h4 M9 14l2 2 4-4" /></svg>
                         Enviar contrato
                       </button>
 
@@ -7306,8 +7337,8 @@ export default function LeadPage() {
                             ? "Abrir rota no Google Maps"
                             : selectedRouteDisabledReason || undefined
                         }
-                        className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-gray-900 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400"
-                      >
+                        className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-gray-900 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400 group gap-2.5 min-w-0 focus-visible:outline-2 focus-visible:outline-zion-accent"
+                      ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-4 w-4 shrink-0 text-zion-accent group-disabled:text-zion-muted"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z M12 10h.01" /></svg>
                         Abrir rota
                       </button>
 
@@ -7333,8 +7364,8 @@ export default function LeadPage() {
                               ? "Disponivel ao final do Pos-venda"
                               : undefined
                           }
-                          className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400"
-                        >
+                          className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400 group gap-2.5 min-w-0 focus-visible:outline-2 focus-visible:outline-zion-accent"
+                        ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-4 w-4 shrink-0 text-zion-accent group-disabled:text-zion-muted"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M8 12l3 3 5-6" /></svg>
                           Concluir oportunidade
                         </button>
                       ) : null}
@@ -7353,8 +7384,8 @@ export default function LeadPage() {
                             refreshing ||
                             simulatingCustomer
                           }
-                          className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400"
-                        >
+                          className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400 group gap-2.5 min-w-0 focus-visible:outline-2 focus-visible:outline-zion-accent"
+                        ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-4 w-4 shrink-0 text-zion-accent group-disabled:text-zion-muted"><path d="M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5" /></svg>
                           Reabrir para Pós-venda
                         </button>
                       ) : null}
@@ -7367,8 +7398,8 @@ export default function LeadPage() {
                             void startNewCommercialCycle();
                           }}
                           disabled={working || refreshing || simulatingCustomer}
-                          className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400"
-                        >
+                          className="flex w-full items-center rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400 group gap-2.5 min-w-0 focus-visible:outline-2 focus-visible:outline-zion-accent"
+                        ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-4 w-4 shrink-0 text-zion-accent group-disabled:text-zion-muted"><path d="M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5" /></svg>
                           Iniciar novo ciclo comercial
                         </button>
                       ) : null}
@@ -7380,7 +7411,7 @@ export default function LeadPage() {
 
             {!conversation ? (
               <div className="mt-4 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-600/20">
-                Este lead ainda nao possui conversa. Os controles ficam bloqueados ate existir uma conversa.
+                Este lead ainda não possui conversa. Os controles ficam bloqueados até existir uma conversa.
               </div>
             ) : null}
 
@@ -7416,8 +7447,8 @@ export default function LeadPage() {
             ) : null}
           </div>
 
-          <div className="min-w-0 overflow-x-auto overscroll-x-contain border-b border-zion-border bg-zion-surface px-3 py-2.5 sm:px-4 lg:px-5">
-            <div className="flex w-max min-w-full flex-nowrap items-center gap-2 sm:w-auto sm:flex-wrap">
+          <div className="min-w-0 shrink-0 border-b border-zion-border bg-zion-surface px-3 py-2.5 sm:px-4 lg:px-5">
+            <div className="flex w-full min-w-0 flex-wrap items-center gap-2">
               {detailTabs.map((tab) => {
                 const isActive = activeDetailsTab === tab.id;
 
@@ -7426,7 +7457,7 @@ export default function LeadPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveDetailsTab(tab.id)}
-                    className={`min-h-10 shrink-0 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                    className={`min-h-10 shrink-0 rounded-xl px-4 py-2 text-xs font-semibold transition lg:min-h-8 lg:rounded-lg lg:px-3 lg:py-1 ${
                       isActive
                         ? "bg-zion-primary text-white"
                         : "bg-zion-canvas text-zion-ink hover:bg-zion-selected"
@@ -7444,77 +7475,79 @@ export default function LeadPage() {
               <div className={`flex h-dvh max-h-dvh w-full min-w-0 flex-col overflow-hidden rounded-none bg-zion-surface shadow-2xl ring-1 ring-zion-border sm:h-auto sm:max-h-[96vh] sm:rounded-3xl ${
                 activeDetailsTab === "pdfs" ? "!max-h-dvh h-dvh max-w-[1480px] !rounded-none sm:!max-h-[90dvh] sm:h-[90dvh] sm:!rounded-2xl" : "max-w-6xl"
               }`}>
-                <div className="flex min-w-0 items-start justify-between gap-2 border-b border-zion-border bg-zion-primary px-3 py-3 text-white sm:gap-4 sm:px-5 sm:py-4">
-                  <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.25em] text-white/50">
+                <div className="flex shrink-0 min-w-0 items-center justify-between gap-3 border-b border-zion-border bg-zion-primary px-3 py-2.5 text-white sm:px-5">
+                  <div className="flex min-w-0 flex-1 items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20" aria-hidden="true">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+<path d={activeDetailsTab === "appointments"
+? "M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M8 14h3 M13 14h3"
+: activeDetailsTab === "pdfs"
+? "M6 2h8l4 4v16H6z M14 2v5h4 M9 12h6 M9 16h6"
+: "M3 5h18v14H3z M7 9a2 2 0 1 0 4 0 2 2 0 0 0-4 0 M6 16v-1a3 3 0 0 1 6 0v1 M15 9h3 M15 13h3"} />
+</svg></span><div>
+                    <div className="sr-only">
                       Detalhes do cliente
                     </div>
-                    <h2 className="mt-1 text-lg font-bold">
+                    <h2 className="break-words text-base font-bold leading-6 tracking-tight sm:text-lg">
                       {detailTabs.find((tab) => tab.id === activeDetailsTab)?.label}
                     </h2>
-                    <div className="mt-1 text-xs text-white/60">
+                    <div className="mt-0.5 break-words text-[13px] leading-[18px] text-white/85">
                       {detailTabs.find((tab) => tab.id === activeDetailsTab)?.help}
                     </div>
-                  </div>
+                  </div></div>
 
                   <button
                     type="button"
                     onClick={() => setActiveDetailsTab(null)}
-                    className="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white ring-1 ring-white/15 hover:bg-white/15"
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white sm:min-h-9 sm:px-3"
                   >
-                    Fechar
-                  </button>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-4 w-4 shrink-0"><path d="M6 6l12 12M18 6 6 18" /></svg><span>Fechar</span>
+</button>
                 </div>
 
                 <div className={`min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain ${activeDetailsTab === "pdfs" ? "p-2 sm:p-3 lg:p-4" : "p-3 sm:p-5 lg:p-7"}`}>
                   {activeDetailsTab === "summary" ? (
                     <div className="space-y-5">
-                      <div className="flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto overscroll-x-contain rounded-2xl bg-zion-canvas p-2 ring-1 ring-zion-border sm:flex-wrap">
+                      <div className="flex min-w-0 flex-wrap items-center gap-1.5 rounded-xl border border-zion-border bg-zion-surface p-1.5 shadow-sm">
                         <button
                           type="button"
                           onClick={() => setActiveInformationSection("summary")}
-                          className={`rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm transition ${activeInformationSection === "summary"
-                            ? "bg-zion-primary text-white"
-                            : "bg-zion-surface text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected"}`}
+                          className={`inline-flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-lg border px-3 py-1.5 text-left text-[13px] leading-5 font-semibold transition focus-visible:outline-2 focus-visible:outline-zion-accent sm:min-h-9 ${activeInformationSection === "summary" ? "border-zion-accent/30 bg-zion-selected text-zion-primary" : "border-transparent bg-zion-surface text-zion-muted hover:bg-zion-canvas"}`}
+aria-pressed={activeInformationSection === "summary"}
                         >
-                          Resumo rápido
-                        </button>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-zion-accent"><path d="M3 3h8v8H3z M13 3h8v5h-8z M3 13h8v8H3z M13 10h8v11h-8z" /></svg><span className="min-w-0 break-words">Resumo rápido</span>
+</button>
                         <button
                           type="button"
                           onClick={() => setActiveInformationSection("opportunity")}
-                          className={`rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm transition ${activeInformationSection === "opportunity"
-                            ? "bg-zion-primary text-white"
-                            : "bg-zion-surface text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected"}`}
+                          className={`inline-flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-lg border px-3 py-1.5 text-left text-[13px] leading-5 font-semibold transition focus-visible:outline-2 focus-visible:outline-zion-accent sm:min-h-9 ${activeInformationSection === "opportunity" ? "border-zion-accent/30 bg-zion-selected text-zion-primary" : "border-transparent bg-zion-surface text-zion-muted hover:bg-zion-canvas"}`}
+aria-pressed={activeInformationSection === "opportunity"}
                         >
-                          Dados da oportunidade
-                        </button>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-zion-accent"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10 M12 12h.01" /></svg><span className="min-w-0 break-words">Dados da oportunidade</span>
+</button>
                         <button
                           type="button"
                           onClick={() => setActiveInformationSection("context")}
-                          className={`rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm transition ${activeInformationSection === "context"
-                            ? "bg-zion-primary text-white"
-                            : "bg-zion-surface text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected"}`}
+                          className={`inline-flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-lg border px-3 py-1.5 text-left text-[13px] leading-5 font-semibold transition focus-visible:outline-2 focus-visible:outline-zion-accent sm:min-h-9 ${activeInformationSection === "context" ? "border-zion-accent/30 bg-zion-selected text-zion-primary" : "border-transparent bg-zion-surface text-zion-muted hover:bg-zion-canvas"}`}
+aria-pressed={activeInformationSection === "context"}
                         >
-                          Interesses e contexto
-                        </button>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-zion-accent"><path d="M20 13l-7 7-9-9V4h7z M8 8h.01" /></svg><span className="min-w-0 break-words">Interesses e contexto</span>
+</button>
                         <button
                           type="button"
                           onClick={() => setActiveInformationSection("tasks")}
-                          className={`rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm transition ${activeInformationSection === "tasks"
-                            ? "bg-zion-primary text-white"
-                            : "bg-zion-surface text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected"}`}
+                          className={`inline-flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-lg border px-3 py-1.5 text-left text-[13px] leading-5 font-semibold transition focus-visible:outline-2 focus-visible:outline-zion-accent sm:min-h-9 ${activeInformationSection === "tasks" ? "border-zion-accent/30 bg-zion-selected text-zion-primary" : "border-transparent bg-zion-surface text-zion-muted hover:bg-zion-canvas"}`}
+aria-pressed={activeInformationSection === "tasks"}
                         >
-                          Pendências comerciais
-                        </button>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-zion-accent"><path d="M8 4H4v17h16V4h-4 M8 2h8v5H8z M8 12h8 M8 16h8" /></svg><span className="min-w-0 break-words">Pendências comerciais</span>
+</button>
                         <button
                           type="button"
                           onClick={() => setActiveInformationSection("financial")}
-                          className={`rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm transition ${activeInformationSection === "financial"
-                            ? "bg-zion-primary text-white"
-                            : "bg-zion-surface text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected"}`}
+                          className={`inline-flex min-h-11 min-w-0 max-w-full items-center gap-2 rounded-lg border px-3 py-1.5 text-left text-[13px] leading-5 font-semibold transition focus-visible:outline-2 focus-visible:outline-zion-accent sm:min-h-9 ${activeInformationSection === "financial" ? "border-zion-accent/30 bg-zion-selected text-zion-primary" : "border-transparent bg-zion-surface text-zion-muted hover:bg-zion-canvas"}`}
+aria-pressed={activeInformationSection === "financial"}
                         >
-                          Financeiro
-                        </button>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-zion-accent"><path d="M3 5h17v14H3z M3 9h17 M15 12h6v4h-6z" /></svg><span className="min-w-0 break-words">Financeiro</span>
+</button>
                       </div>
 
                       {activeInformationSection === "summary" ? (
@@ -7526,11 +7559,11 @@ export default function LeadPage() {
                                                   </p>
                                                 </div>
                                                 <div className="grid gap-3 md:grid-cols-2">
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.6 3a2 2 0 0 1-.6 2L7.9 10a16 16 0 0 0 6.1 6.1l1.3-1.2a2 2 0 0 1 2-.6l3 .6a2 2 0 0 1 1.7 2z"
                                                     label="Telefone"
                                                     value={lead.phone ?? "Sem telefone"}
                                                   />
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l2-4a8.5 8.5 0 1 1 15-4.5z M8 11h9 M8 15h5"
                                                     label="Status da conversa"
                                                     value={
                                                       conversation
@@ -7538,11 +7571,11 @@ export default function LeadPage() {
                                                         : "Sem conversa"
                                                     }
                                                   />
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10 M12 12h.01"
                                                     label="Etapa comercial"
                                                     value={selectedOpportunityStageLabel}
                                                   />
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M8 4H4v17h16V4h-4 M8 2h8v5H8z M8 12h8 M8 16h8"
                                                     label="Pendências abertas"
                                                     value={`${commercialTasks.length}`}
                                                   />
@@ -7726,7 +7759,7 @@ export default function LeadPage() {
                                                   </p>
                                                 </div>
                                                 <div className="grid gap-3 md:grid-cols-2">
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M4 4h16v16H4z M8 12l3 3 5-6"
                                                     label="Oportunidade atual"
                                                     value={
                                                       selectedOpportunity
@@ -7736,19 +7769,19 @@ export default function LeadPage() {
                                                           : "Nenhuma selecionada"
                                                     }
                                                   />
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10 M12 12h.01"
                                                     label="Etapa atual"
                                                     value={selectedOpportunityStageLabel}
                                                   />
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M12 3l9 5-9 5-9-5 9-5z M3 12l9 5 9-5 M3 16l9 5 9-5"
                                                     label="Oportunidades ativas"
                                                     value={`${activeOpportunities.length}`}
                                                   />
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M8 3h8l4 4v14H8z M16 3v5h4 M11 12h6 M11 16h6 M4 6v12"
                                                     label="Orçamentos e contratos"
                                                     value={`${generatedQuotes.length} orçamento(s) e ${generatedContracts.length} contrato(s)`}
                                                   />
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M12 2l8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z M8 12l3 3 5-6"
                                                     label="Avisos seguros"
                                                     value={
                                                       requiresOpportunitySelection
@@ -7810,73 +7843,73 @@ export default function LeadPage() {
                                                   </p>
                                                 </div>
                                                 <div className="grid gap-3 md:grid-cols-2">
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M20 13l-7 7-9-9V4h7z M8 8h.01"
                                                     label="Produto citado"
                                                     value={productReferenceDisplay.value}
                                                     help={productReferenceDisplay.help}
                                                     onEdit={() => beginEditingFact("interested_product_reference")}
                                                   />
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M3 16L16 3l5 5L8 21z M7 12l3 3 M11 8l3 3 M15 4l3 3"
                                                     label="Área informada"
                                                     value={requestedAreaDisplay.value}
                                                     help={requestedAreaDisplay.help}
                                                     onEdit={() => beginEditingFact("requested_area_m2")}
                                                   />
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M9 3H3v6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6 M8 8h8v8H8z"
                                                     label="Espaço informado"
                                                     value={spaceTextDisplay.value}
                                                     help={spaceTextDisplay.help}
                                                     onEdit={() => beginEditingFact("space_text")}
                                                   />
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
                                                     label="Localização mencionada"
                                                     value={locationTextDisplay.value}
                                                     help={locationTextDisplay.help}
                                                     onEdit={() => beginEditingFact("location_text")}
                                                   />
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M14 6l4 4 M13 7l4 4 M4 20l9-9 M4 20l-1-3 9-9 M14 6l3-3 4 4-3 3"
                                                     label="Interesse em instalação"
                                                     value={installationInterestDisplay.value}
                                                     help={installationInterestDisplay.help}
                                                     onEdit={() => beginEditingFact("installation_interest")}
                                                   />
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M8 15l3 3 5-5"
                                                     label="Interesse em visita técnica"
                                                     value={technicalVisitInterestDisplay.value}
                                                     help={technicalVisitInterestDisplay.help}
                                                     onEdit={() => beginEditingFact("technical_visit_interest")}
                                                   />
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M3 5h18v14H3z M3 10h18 M7 15h4"
                                                     label="Pagamento/parcelamento mencionado"
                                                     value={paymentInterestDisplay.value}
                                                     help={paymentInterestDisplay.help}
                                                     onEdit={() => beginEditingFact("payment_interest")}
                                                   />
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M3 5h17v14H3z M3 9h17 M15 12h6v4h-6z"
                                                     label="Orçamento ou faixa mencionada"
                                                     value={budgetTextDisplay.value}
                                                     help={budgetTextDisplay.help}
                                                     onEdit={() => beginEditingFact("budget_text")}
                                                   />
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M12 3v5 M12 8H5v5 M12 8h7v5 M3 13h4v5H3z M17 13h4v5h-4z M10 3h4"
                                                     label="Contexto de decisão"
                                                     value={decisionContextDisplay.value}
                                                     help={decisionContextDisplay.help}
                                                     onEdit={() => beginEditingFact("decision_context")}
                                                   />
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M12 6v6l4 2"
                                                     label="Período preferido"
                                                     value={preferredPeriodDisplay.value}
                                                     help={preferredPeriodDisplay.help}
                                                     onEdit={() => beginEditingFact("preferred_period_text")}
                                                   />
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M4 5h16 M4 12h16 M4 19h16 M8 3v4 M16 10v4 M10 17v4"
                                                     label="Preferências do cliente"
                                                     value={customerPreferencesDisplay.value}
                                                     help={customerPreferencesDisplay.help}
                                                     onEdit={() => beginEditingFact("customer_preferences_text")}
                                                   />
-                                                  <InfoCard
+                                                  <InfoCard executiveIcon="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l2-4a8.5 8.5 0 1 1 15-4.5z M12 7v5 M12 15h.01"
                                                     label="Objeção relevante"
                                                     value={relevantObjectionDisplay.value}
                                                     help={relevantObjectionDisplay.help}
@@ -7898,13 +7931,19 @@ export default function LeadPage() {
                                                 </div>
 
                                                 {commercialTasks.length === 0 ? (
-                                                  <EmptyState text="Ainda não existem pendências comerciais registradas para este cliente." />
+                                                  <div className="flex min-w-0 flex-col items-center justify-center gap-2 rounded-xl border border-zion-border bg-zion-canvas px-4 py-5 text-center">
+<span className="flex h-12 w-12 items-center justify-center rounded-xl bg-zion-selected text-zion-accent" aria-hidden="true">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-6 w-6"><path d="M8 4H4v17h16V4h-4 M8 2h8v5H8z M8 14l3 3 5-6" /></svg>
+</span>
+<div className="text-sm font-bold text-zion-primary">Nenhuma pendência registrada</div>
+<p className="max-w-lg break-words text-sm leading-5 text-zion-muted">{"Ainda não existem pendências comerciais registradas para este cliente."}</p>
+</div>
                                                 ) : (
                                                   <div className="space-y-3">
                                                     {commercialTasks.map((task) => (
                                                       <div
                                                         key={task.id}
-                                                        className="rounded-2xl border border-zion-border bg-zion-canvas p-4"
+                                                        className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-4 shadow-sm"
                                                       >
                                                         <div className="flex flex-wrap items-center gap-2">
                                                           <span className="rounded-full bg-zion-primary px-3 py-1 text-xs font-semibold text-white">
@@ -7963,7 +8002,7 @@ export default function LeadPage() {
                   ) : null}
 
                   {activeDetailsTab === "pdfs" || (activeDetailsTab === "summary" && activeInformationSection === "financial") ? (
-                    <div className="space-y-5">
+                    <div className="space-y-5 pt-5">
                       {activeDetailsTab === "summary" && activeInformationSection === "financial" ? (
                       <section className="rounded-2xl border border-zion-border bg-zion-surface p-5 shadow-sm">
                         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -7972,7 +8011,7 @@ export default function LeadPage() {
                               Financeiro da oportunidade
                             </h2>
                             <p className="mt-1 text-xs leading-5 text-zion-muted">
-                              Valores derivados somente do orcamento aceito vigente e do estado financeiro resolvido desta oportunidade.
+                              Valores derivados somente do orçamento aceito vigente e do estado financeiro resolvido desta oportunidade.
                             </p>
                           </div>
                           <button
@@ -7985,10 +8024,11 @@ export default function LeadPage() {
                               paymentSubmitting ||
                               !selectedOpportunity
                             }
-                            className="rounded-xl bg-zion-primary px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-zion-primary px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-zion-primary-hover focus-visible:outline-2 focus-visible:outline-zion-accent disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-9"
                           >
-                            Abrir pagamento
-                          </button>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-4 w-4 shrink-0"><path d="M3 5h17v14H3z M3 9h17 M15 12h6v4h-6z" /></svg>
+<span>Abrir pagamento</span>
+</button>
                         </div>
 
                         {acceptedQuoteSummary.status === "loading" || paymentLoading ? (
@@ -7997,38 +8037,38 @@ export default function LeadPage() {
                           </div>
                         ) : !paymentState || confirmedPaymentCents === null ? (
                           <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-                            Estado dos pagamentos indisponivel. Nenhum saldo foi presumido.
+                            Estado dos pagamentos indisponível. Nenhum saldo foi presumido.
                           </div>
                         ) : (
                           <div className="mt-4 space-y-3">
-                            <div className="grid gap-3 md:grid-cols-4">
-                              <InfoCard
-                                label="Orcamento aceito"
+                            <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                              <InfoCard executiveIcon="M6 2h8l4 4v16H6z M14 2v5h4 M9 14l2 2 4-4"
+                                label="Orçamento aceito"
                                 value={
                                   acceptedQuoteTotalCents === null
-                                    ? "Valor aprovado indisponivel"
+                                    ? "Valor aprovado indisponível"
                                     : acceptedQuoteSummary.quote?.title ||
                                   acceptedQuoteSummary.quote?.quote_number ||
                                   "Versao aceita vigente"
                                 }
                               />
-                              <InfoCard
+                              <InfoCard executiveIcon="M3 5h18v14H3z M7 12h.01 M17 12h.01 M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
                                 label="Valor aprovado"
                                 value={
                                   acceptedQuoteTotalCents === null
-                                    ? "Indisponivel"
+                                    ? "Indisponível"
                                     : formatCurrencyBRL(acceptedQuoteTotalCents / 100)
                                 }
                               />
-                              <InfoCard
+                              <InfoCard executiveIcon="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M8 12l3 3 5-6"
                                 label="Pagamentos confirmados"
                                 value={formatCurrencyBRL(confirmedPaymentCents / 100)}
                               />
-                              <InfoCard
+                              <InfoCard executiveIcon="M3 5h17v14H3z M3 9h17 M15 12h6v4h-6z"
                                 label="Saldo restante"
                                 value={
                                   paymentBalanceCents === null
-                                    ? "Indisponivel: sem valor aprovado confiavel"
+                                    ? "Indisponível: sem valor aprovado confiável"
                                     : paymentHasValueDivergence
                                     ? `Divergencia de ${formatCurrencyBRL(Math.abs(paymentBalanceCents || 0) / 100)}`
                                     : formatCurrencyBRL((paymentBalanceCents || 0) / 100)
@@ -8036,34 +8076,40 @@ export default function LeadPage() {
                               />
                             </div>
 
-                            <div className="grid gap-3 md:grid-cols-2">
-                              <InfoCard label="Situacao financeira" value={paymentSituation} />
-                              <InfoCard
-                                label="Historico financeiro"
+                            <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+                              <InfoCard executiveIcon="M3 12h4l3-7 4 14 3-7h4" label="Situação financeira" value={paymentSituation} />
+                              <InfoCard executiveIcon="M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 7v5l4 2"
+                                label="Histórico financeiro"
                                 value={`${paymentHistory.length} registro(s) no historico financeiro`}
                               />
                             </div>
 
                             {acceptedQuoteTotalCents === null ? (
-                              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-                                Pagamentos confirmados disponiveis, mas nao ha orcamento aceito vigente comprovado para calcular o saldo.
+                              <div className="flex min-w-0 items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0"><path d="M12 3L2 21h20L12 3z M12 9v5 M12 17h.01" /></svg>
+
+                                Pagamentos confirmados disponíveis, mas não há orçamento aceito vigente comprovado para calcular o saldo.
                               </div>
                             ) : null}
 
                             {paymentHasValueDivergence ? (
-                              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900">
-                                Os pagamentos confirmados superam o valor do orcamento aceito vigente. Revise a divergencia comercial; o saldo nao foi tratado como divida negativa.
+                              <div className="flex min-w-0 items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0"><path d="M12 3L2 21h20L12 3z M12 9v5 M12 17h.01" /></svg>
+
+                                Os pagamentos confirmados superam o valor do orçamento aceito vigente. Revise a divergência comercial; o saldo não foi tratado como dívida negativa.
                               </div>
                             ) : null}
 
-                            <div className="rounded-2xl border border-zion-border bg-zion-canvas p-4">
+                            <div className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-4 shadow-sm">
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                  <h3 className="text-sm font-bold text-zion-ink">
-                                    Historico detalhado
+                                  <h3 className="flex items-center gap-2 text-sm font-bold text-zion-ink">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-zion-accent"><path d="M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 7v5l4 2" /></svg>
+
+                                    Histórico detalhado
                                   </h3>
                                   <p className="mt-1 text-xs text-zion-muted">
-                                    Recebimentos, estornos e eventos de quitacao deste ciclo da oportunidade.
+                                    Recebimentos, estornos e eventos de quitação deste ciclo da oportunidade.
                                   </p>
                                 </div>
                                 <span className="text-xs font-semibold text-zion-muted">
@@ -8072,7 +8118,9 @@ export default function LeadPage() {
                               </div>
 
                               {paymentHistory.length === 0 ? (
-                                <div className="mt-3 rounded-xl bg-zion-surface p-3 text-sm text-zion-muted ring-1 ring-zion-border">
+                                <div className="mt-3 flex min-w-0 items-center gap-3 rounded-xl border border-zion-border bg-zion-canvas p-3 text-sm leading-5 text-zion-muted">
+<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zion-selected text-zion-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-[18px] w-[18px] shrink-0"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3z M8 8h8 M8 12h8 M8 16h5" /></svg></span>
+
                                   Nenhum evento financeiro registrado neste ciclo.
                                 </div>
                               ) : (
@@ -8144,28 +8192,24 @@ export default function LeadPage() {
                       {activeDetailsTab === "pdfs" ? (
                         <>
 
-                      <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-zion-canvas p-2 ring-1 ring-zion-border">
-                        <button
+                      <div className="flex min-w-0 flex-wrap items-center gap-2 rounded-xl border border-zion-border bg-zion-surface p-1.5 shadow-sm">
+                        <button aria-pressed={activeGeneratedPdfTab === "quotes"}
                           type="button"
                           onClick={() => setActiveGeneratedPdfTab("quotes")}
-                          className={`rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm transition ${
-                            activeGeneratedPdfTab === "quotes"
-                              ? "bg-zion-primary text-white"
-                              : "bg-zion-surface text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected"
-                          }`}
+                          className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-zion-accent sm:min-h-9 ${activeGeneratedPdfTab === "quotes" ? "border-zion-accent/40 bg-zion-selected text-zion-primary" : "border-transparent bg-transparent text-zion-ink hover:bg-zion-canvas"}`}
                         >
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-4 w-4 shrink-0 text-zion-accent"><path d="M6 2h8l4 4v16H6z M14 2v5h4 M9 13h6 M9 17h6" /></svg>
+
                           {`Orçamentos (${generatedQuotes.length})`}
                         </button>
 
-                        <button
+                        <button aria-pressed={activeGeneratedPdfTab === "contracts"}
                           type="button"
                           onClick={() => setActiveGeneratedPdfTab("contracts")}
-                          className={`rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm transition ${
-                            activeGeneratedPdfTab === "contracts"
-                              ? "bg-zion-primary text-white"
-                              : "bg-zion-surface text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected"
-                          }`}
+                          className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-zion-accent sm:min-h-9 ${activeGeneratedPdfTab === "contracts" ? "border-zion-accent/40 bg-zion-selected text-zion-primary" : "border-transparent bg-transparent text-zion-ink hover:bg-zion-canvas"}`}
                         >
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-4 w-4 shrink-0 text-zion-accent"><path d="M6 2h8l4 4v16H6z M14 2v5h4 M9 14l2 2 4-4" /></svg>
+
                           {`Contratos (${generatedContracts.length})`}
                         </button>
                       </div>
@@ -8204,7 +8248,9 @@ export default function LeadPage() {
                           ) : null}
 
                           {!generatedQuotesLoading && generatedQuotes.length === 0 ? (
-                            <div className="mt-3 rounded-2xl bg-zion-canvas p-4 text-sm text-zion-muted ring-1 ring-zion-border">
+                            <div className="mt-3 flex min-w-0 items-center gap-3 rounded-xl border border-zion-border bg-zion-canvas p-4 text-sm leading-5 text-zion-muted">
+<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zion-selected text-zion-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-5 w-5"><path d="M6 2h8l4 4v16H6z M14 2v5h4 M9 13h6 M9 17h6" /></svg></span>
+
                               {selectedDocumentOpportunityId
                                 ? "Nenhum orçamento gerado ainda."
                                 : "Nenhum orçamento livre para este cliente."}
@@ -8266,10 +8312,10 @@ export default function LeadPage() {
                                 return (
                                   <div
                                     key={quote.id}
-                                    className="rounded-2xl border border-zion-border bg-zion-canvas p-4"
+                                    className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-4 shadow-sm"
                                   >
                                     <div className="flex flex-wrap items-start justify-between gap-3">
-                                      <div className="min-w-0">
+                                      <div className="min-w-0 flex-1 basis-[360px]">
                                         <div className="flex flex-wrap items-center gap-2">
                                           <span className="rounded-full bg-zion-primary px-3 py-1 text-xs font-semibold text-white">
                                             {quote.quote_number || "Sem número"}
@@ -8282,23 +8328,23 @@ export default function LeadPage() {
                                         <div className="mt-3 text-sm font-semibold text-zion-ink">
                                           {quote.title || "Orçamento sem título"}
                                         </div>
-                                        <div className="mt-2 grid gap-3 text-sm text-zion-muted md:grid-cols-2">
-                                          <InfoCard
+                                        <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0 [&>*]:[overflow-wrap:anywhere]">
+                                          <InfoCard executiveIcon="M3 5h18v14H3z M7 12h.01 M17 12h.01 M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
                                             label="Valor total"
                                             value={formatCurrencyBRL((Number(quote.total_cents || 0) || 0) / 100)}
                                           />
-                                          <InfoCard
+                                          <InfoCard executiveIcon="M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18"
                                             label="Criado em"
                                             value={formatDateTime(quote.created_at)}
                                           />
-                                          <InfoCard
+                                          <InfoCard executiveIcon="M6 2h8l4 4v16H6z M14 2v5h4 M9 13h6 M9 17h6"
                                             label="Arquivo PDF"
                                             value={
                                               quote.current_version?.original_filename ||
                                               "PDF ainda nao disponivel"
                                             }
                                           />
-                                          <InfoCard
+                                          <InfoCard executiveIcon="M5 3h14l2 10v7H3v-7z M3 13h18 M7 17h.01 M11 17h.01"
                                             label="Tamanho"
                                             value={
                                               typeof quote.current_version?.size_bytes === "number"
@@ -8434,8 +8480,10 @@ export default function LeadPage() {
 
                       {activeGeneratedPdfTab === "contracts" ? (
                         <div className="grid min-w-0 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(320px,360px)]">
-                          <section className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-3 ring-1 ring-zion-border lg:sticky lg:top-0 lg:col-start-2 lg:row-start-1 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto">
-                            <div className="text-sm font-semibold text-zion-ink">
+                          <section className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-3 ring-1 ring-zion-border lg:sticky lg:top-0 lg:col-start-2 lg:row-start-1 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto shadow-sm">
+                            <div className="flex items-center gap-2 text-sm font-bold text-zion-ink">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-5 w-5 shrink-0 text-zion-accent"><path d="M3 4h18v16H3z M7 9a2 2 0 1 0 4 0 2 2 0 0 0-4 0 M5 16c0-4 8-4 8 0 M15 9h4 M15 13h4" /></svg>
+
                               Dados do cliente
                             </div>
 
@@ -8554,7 +8602,7 @@ export default function LeadPage() {
                             Contratos
                           </div>
                           <div className="mt-1 text-xs text-zion-muted">
-                            Contratos gerados para este lead e seus proximos passos operacionais.
+                            Contratos gerados para este lead e seus próximos passos operacionais.
                           </div>
 
                           {generatedContractsError ? (
@@ -8592,12 +8640,14 @@ export default function LeadPage() {
                           ) : null}
 
                           {!generatedContractsLoading && generatedContracts.length === 0 ? (
-                            <div className="mt-3 rounded-2xl bg-zion-canvas p-4 text-sm text-zion-muted ring-1 ring-zion-border">
+                            <div className="mt-3 min-w-0 space-y-2 rounded-xl border border-zion-border bg-zion-canvas p-4 text-sm leading-5 text-zion-muted">
+<span className="flex h-10 w-10 items-center justify-center rounded-lg bg-zion-selected text-zion-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-5 w-5"><path d="M6 2h8l4 4v16H6z M14 2v5h4 M9 14l2 2 4-4" /></svg></span>
+
                               {selectedDocumentOpportunityId ? (
                                 <>
-                                  <p>Nenhum contrato canonico gerado ainda.</p>
+                                  <p>Nenhum contrato canônico gerado ainda.</p>
                                   <p className="mt-1 text-xs text-zion-muted">
-                                    O contrato manual pode ser criado somente a partir de um rascunho salvo e valido.
+                                    O contrato manual pode ser criado somente a partir de um rascunho salvo e válido.
                                   </p>
                                   <button
                                     type="button"
@@ -8655,10 +8705,10 @@ export default function LeadPage() {
                                 return (
                                   <div
                                     key={contract.id}
-                                    className="rounded-2xl border border-zion-border bg-zion-canvas p-4"
+                                    className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-4 shadow-sm"
                                   >
                                     <div className="flex flex-wrap items-start justify-between gap-3">
-                                      <div className="min-w-0">
+                                      <div className="min-w-0 flex-1 basis-[360px]">
                                         <div className="flex flex-wrap items-center gap-2">
                                           <span className="rounded-full bg-zion-primary px-3 py-1 text-xs font-semibold text-white">
                                             {contract.contract_number || "Sem número"}
@@ -8671,39 +8721,39 @@ export default function LeadPage() {
                                         <div className="mt-3 text-sm font-semibold text-zion-ink">
                                           {contract.title || "Contrato sem titulo"}
                                         </div>
-                                        <div className="mt-2 grid gap-3 text-sm text-zion-muted md:grid-cols-2">
-                                          <InfoCard
+                                        <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0 [&>*]:[overflow-wrap:anywhere]">
+                                          <InfoCard executiveIcon="M3 5h18v14H3z M7 12h.01 M17 12h.01 M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
                                             label="Valor total"
                                             value={formatCurrencyBRL((Number(contract.total_cents || 0) || 0) / 100)}
                                           />
-                                          <InfoCard
+                                          <InfoCard executiveIcon="M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18"
                                             label="Criado em"
                                             value={formatDateTime(contract.created_at)}
                                           />
-                                          <InfoCard
+                                          <InfoCard executiveIcon="M22 2L9 15 M22 2l-7 20-6-7-7-6z"
                                             label="Enviado em"
                                             value={formatDateTime(contract.sent_at)}
                                           />
-                                          <InfoCard
+                                          <InfoCard executiveIcon="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M8 12l3 3 5-6"
                                             label="Aceite do cliente"
                                             value={formatDateTime(contract.customer_signed_at)}
                                           />
-                                          <InfoCard
-                                            label="Conclusao"
+                                          <InfoCard executiveIcon="M4 4h16v16H4z M8 12l3 3 5-6"
+                                            label="Conclusão"
                                             value={formatDateTime(contract.completed_at)}
                                           />
-                                          <InfoCard
+                                          <InfoCard executiveIcon="M8 3h8l4 4v14H8z M16 3v5h4 M4 6v12 M11 12h6"
                                             label="PDF atual"
                                             value={hasCurrentVersion
                                               ? `V${contract.current_version?.version_number ?? "?"} · ${formatContractStatusLabel(contract.current_version?.status || contract.status)}`
-                                              : "PDF ainda nao gerado"}
+                                              : "PDF ainda não gerado"}
                                           />
                                           {hasCurrentVersion && contract.current_version ? (
                                             <>
-                                              <InfoCard label="Versao criada em" value={formatDateTime(contract.current_version.created_at)} />
-                                              <InfoCard label="Versao aprovada em" value={formatDateTime(contract.current_version.approved_at)} />
-                                              <InfoCard label="Versao enviada em" value={formatDateTime(contract.current_version.sent_at || contract.sent_at)} />
-                                              <InfoCard label="Identificador da versao" value={contract.current_version.id} />
+                                              <InfoCard executiveIcon="M6 2h8l4 4v16H6z M14 2v5h4 M9 14h6 M12 11v6" label="Versão criada em" value={formatDateTime(contract.current_version.created_at)} />
+                                              <InfoCard executiveIcon="M6 2h8l4 4v16H6z M14 2v5h4 M9 14l2 2 4-4" label="Versão aprovada em" value={formatDateTime(contract.current_version.approved_at)} />
+                                              <InfoCard executiveIcon="M3 4h18v16H3z M3 5l9 8 9-8" label="Versão enviada em" value={formatDateTime(contract.current_version.sent_at || contract.sent_at)} />
+                                              <InfoCard executiveIcon="M9 3L6 21 M18 3l-3 18 M3 9h18 M2 15h18" label="Identificador da versão" value={contract.current_version.id} />
                                             </>
                                           ) : null}
                                         </div>
@@ -8824,7 +8874,7 @@ export default function LeadPage() {
 
                                         {isCompleted ? (
                                           <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-600/20">
-                                            Concluido
+                                            Concluído
                                           </span>
                                         ) : null}
 
@@ -8860,7 +8910,13 @@ export default function LeadPage() {
                   {activeDetailsTab === "appointments" ? (
                     <div>
                       {appointments.length === 0 ? (
-                        <EmptyState text="Ainda nao existem compromissos registrados para este cliente." />
+                        <div className="flex min-w-0 flex-col items-center justify-center gap-2 rounded-xl border border-zion-border bg-zion-canvas px-4 py-5 text-center">
+<span className="flex h-12 w-12 items-center justify-center rounded-xl bg-zion-selected text-zion-accent">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-6 w-6"><path d="M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M8 14h3 M13 14h3" /></svg>
+</span>
+<div className="text-sm font-bold text-zion-primary">Nenhum compromisso registrado</div>
+<p className="max-w-lg break-words text-sm leading-5 text-zion-muted">{"Ainda não existem compromissos registrados para este cliente."}</p>
+</div>
                       ) : (
                         <div className="space-y-3">
                           {appointments.map((appointment) => (
@@ -8872,11 +8928,13 @@ export default function LeadPage() {
                               return (
                             <div
                               key={appointment.id}
-                              className="rounded-2xl border border-zion-border bg-zion-canvas p-4"
+                              className="min-w-0 rounded-xl border border-zion-border bg-zion-surface p-4 shadow-sm"
                             >
                               <div className="flex flex-wrap items-start justify-between gap-3">
                                 <div>
-                                  <div className="text-sm font-semibold text-zion-ink">
+                                  <div className="text-sm font-semibold text-zion-ink flex min-w-0 items-center gap-2 break-words">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-zion-accent"><path d="M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18" /></svg>
+
                                     {formatAppointmentTypeLabel(appointment.appointment_type)}
                                   </div>
                                   <div className="mt-1 text-xs text-zion-muted">
@@ -8906,11 +8964,11 @@ export default function LeadPage() {
 
                               <div className="mt-3 grid gap-3 md:grid-cols-2">
                                 <InfoCard
-                                  label="Endereco"
+                                  label="Endereço"
                                   value={appointment.address_text || "Sem endereco registrado"}
                                 />
                                 <InfoCard
-                                  label="Observacoes"
+                                  label="Observações"
                                   value={appointment.notes || "Sem observacoes registradas"}
                                 />
                               </div>
@@ -8930,25 +8988,26 @@ export default function LeadPage() {
           {isPaymentModalOpen ? (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-0 sm:px-3 sm:py-3 lg:px-6 lg:py-5">
               <div className="flex h-dvh max-h-dvh w-full min-w-0 max-w-5xl flex-col overflow-hidden rounded-none bg-zion-surface shadow-2xl ring-1 ring-zion-border sm:h-auto sm:max-h-[92vh] sm:rounded-3xl">
-                <div className="flex min-w-0 items-start justify-between gap-2 border-b border-zion-border bg-zion-primary px-3 py-3 text-white sm:gap-4 sm:px-5 sm:py-4">
-                  <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.25em] text-white/50">
+                <div className="flex shrink-0 min-w-0 items-center justify-between gap-3 border-b border-zion-border bg-zion-primary px-3 py-2.5 text-white sm:px-5">
+                  <div className="flex min-w-0 flex-1 items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-6 w-6"><path d="M3 5h17v14H3z M3 9h17 M15 12h6v4h-6z" /></svg></span><div>
+                    <div className="sr-only">
                       Oportunidade comercial
                     </div>
-                    <h2 className="mt-1 text-lg font-bold">Pagamento</h2>
-                    <div className="mt-1 text-xs text-white/60">
+                    <h2 className="break-words text-base font-bold leading-6 tracking-tight sm:text-lg">Pagamento</h2>
+                    <div className="mt-0.5 break-words text-[13px] leading-[18px] text-white/85">
                       Registre apenas valores que foram confirmados pela loja.
                     </div>
-                  </div>
+                  </div></div>
 
                   <button
                     type="button"
                     onClick={closePaymentModal}
                     disabled={paymentSubmitting}
-                    className="rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold text-white ring-1 ring-white/15 hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-9 sm:px-3"
                   >
-                    Fechar
-                  </button>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-4 w-4 shrink-0"><path d="M6 6l12 12M18 6L6 18" /></svg>
+<span>Fechar</span>
+</button>
                 </div>
 
                 <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-3 sm:max-h-[80vh] sm:p-5 lg:p-7">
@@ -8988,13 +9047,16 @@ export default function LeadPage() {
                         </div>
                       ) : (
                         <p className="text-sm text-zion-muted">
-                          Estado do pagamento indisponivel.
+                          Estado do pagamento indisponível.
                         </p>
                       )}
                     </div>
 
-                    <div className="grid gap-4 rounded-2xl border border-zion-border p-4">
-                      <div>
+                    <div className="grid min-w-0 grid-cols-1 gap-4 rounded-xl border border-zion-border bg-zion-surface p-4 shadow-sm sm:grid-cols-2">
+<div className="flex min-w-0 items-center gap-2 text-sm font-bold text-zion-ink sm:col-span-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-5 w-5 shrink-0 text-zion-accent"><path d="M3 5h18v14H3z M3 10h18 M7 15h4" /></svg>
+<span>Registrar pagamento</span></div>
+
+                      <div className="min-w-0">
                         <label className="text-xs font-semibold text-zion-muted">
                           Valor confirmado
                         </label>
@@ -9011,12 +9073,12 @@ export default function LeadPage() {
                             }
                             disabled={paymentSubmitting}
                             placeholder="0,00"
-                            className="w-full rounded-xl border border-zion-border bg-zion-surface px-3 py-2 text-base sm:text-sm text-zion-ink outline-none focus:border-zion-accent disabled:bg-gray-100"
+                            className="w-full rounded-xl border border-zion-border bg-zion-canvas px-3 py-2 text-base sm:text-sm text-zion-ink outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 disabled:bg-gray-100 min-w-0"
                           />
                         </div>
                       </div>
 
-                      <div>
+                      <div className="min-w-0">
                         <label className="text-xs font-semibold text-zion-muted">
                           Forma de pagamento
                         </label>
@@ -9028,13 +9090,13 @@ export default function LeadPage() {
                           }
                           disabled={paymentSubmitting}
                           placeholder="Ex.: pix"
-                          className="mt-1 w-full rounded-xl border border-zion-border bg-zion-surface px-3 py-2 text-base sm:text-sm text-zion-ink outline-none focus:border-zion-accent disabled:bg-gray-100"
+                          className="mt-1 w-full rounded-xl border border-zion-border bg-zion-canvas px-3 py-2 text-base sm:text-sm text-zion-ink outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 disabled:bg-gray-100 min-w-0"
                         />
                       </div>
 
-                      <div>
+                      <div className="min-w-0 sm:col-span-2">
                         <label className="text-xs font-semibold text-zion-muted">
-                          Observacoes
+                          Observações
                         </label>
                         <textarea
                           value={paymentNotes}
@@ -9044,7 +9106,7 @@ export default function LeadPage() {
                           disabled={paymentSubmitting}
                           rows={3}
                           placeholder="Opcional"
-                          className="mt-1 w-full resize-none rounded-xl border border-zion-border bg-zion-surface px-3 py-2 text-base sm:text-sm text-zion-ink outline-none focus:border-zion-accent disabled:bg-gray-100"
+                          className="mt-1 w-full resize-none rounded-xl border border-zion-border bg-zion-canvas px-3 py-2 text-base sm:text-sm text-zion-ink outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 disabled:bg-gray-100 min-w-0"
                         />
                       </div>
 
@@ -9060,7 +9122,7 @@ export default function LeadPage() {
                           paymentLoading ||
                           !selectedOpportunity
                         }
-                        className="rounded-xl bg-zion-primary px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-xl bg-zion-primary px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2"
                       >
                         {paymentSubmitting
                           ? "Salvando..."
@@ -9074,7 +9136,7 @@ export default function LeadPage() {
                           Pagamento quitado
                         </div>
                         <p className="mt-1 text-xs leading-5 text-zion-muted">
-                          A loja confirmou que a obrigacao de pagamento foi
+                          A loja confirmou que a obrigação de pagamento foi
                           satisfeita.
                         </p>
 
@@ -9086,17 +9148,19 @@ export default function LeadPage() {
                           disabled={paymentSubmitting || paymentLoading}
                           className="mt-3 rounded-xl bg-zion-surface px-4 py-2.5 text-sm font-semibold text-zion-ink ring-1 ring-zion-border hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          Reabrir obrigacao de pagamento
+                          Reabrir obrigação de pagamento
                         </button>
                       </div>
                     ) : (
                       <div className="rounded-2xl border border-zion-border p-4">
-                        <div className="text-sm font-semibold text-zion-ink">
-                          Confirmacao de quitacao
+                        <div className="text-sm font-semibold text-zion-ink flex items-center gap-2">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-5 w-5 shrink-0 text-zion-accent"><path d="M12 2l8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z M8 12l3 3 5-6" /></svg>
+
+                          Confirmação de quitação
                         </div>
                         <p className="mt-1 text-xs leading-5 text-zion-muted">
-                          Use esta acao somente quando a loja tiver confirmado
-                          que a obrigacao de pagamento desta oportunidade foi
+                          Use esta ação somente quando a loja tiver confirmado
+                          que a obrigação de pagamento desta oportunidade foi
                           satisfeita.
                         </p>
 
@@ -9113,7 +9177,7 @@ export default function LeadPage() {
                           }
                           className="mt-3 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          Confirmar obrigacao quitada
+                          Confirmar obrigação quitada
                         </button>
                       </div>
                     )}
@@ -9247,14 +9311,14 @@ export default function LeadPage() {
             />
           ) : null}
 
-          <div className="flex h-[calc(100dvh-15rem)] min-h-[280px] min-w-0 flex-col sm:h-[620px]">
+          <div className="flex min-h-min min-w-0 flex-1 flex-col">
             <div
               ref={messagesContainerRef}
-              className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-zion-canvas px-3 pt-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-4 sm:pt-4 sm:pb-4 lg:px-5"
+              className="min-h-16 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-zion-canvas px-3 py-3 [contain:size] sm:px-4 sm:py-4 lg:px-5"
             >
               {!conversation ? (
                 <div className="rounded-2xl bg-zion-surface p-4 text-sm text-zion-muted ring-1 ring-zion-border">
-                  Este lead ainda nao possui conversa criada.
+                  Este lead ainda não possui conversa criada.
                 </div>
               ) : messages.length === 0 ? (
                 <div className="rounded-2xl bg-zion-surface p-4 text-sm text-zion-muted ring-1 ring-zion-border">
@@ -9705,7 +9769,7 @@ export default function LeadPage() {
               </div>
             ) : null}
 
-            <div className={humanResponseCommitments.some((commitment) => commitment.status === "active") ? "mb-3 flex flex-wrap items-center gap-2" : "hidden"}>
+            <div className={humanResponseCommitments.some((commitment) => commitment.status === "active") ? "mb-3 flex min-w-0 shrink-0 flex-wrap items-center gap-2" : "hidden"}>
               {humanResponseCommitments.filter((commitment) => commitment.status === "active").map((commitment) => (
                 <span key={commitment.id} className="inline-flex items-center gap-1 rounded-xl bg-zion-canvas px-2 py-1 text-xs text-zion-muted ring-1 ring-zion-border">
                   Até {new Date(commitment.due_at).toLocaleString("pt-BR")}
@@ -9715,7 +9779,7 @@ export default function LeadPage() {
               ))}
             </div>
 
-            <div className="sticky bottom-0 z-20 min-w-0 shrink-0 border-t border-zion-border bg-zion-surface px-2 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:relative sm:bottom-auto sm:z-auto sm:px-4 sm:py-3 lg:px-5">
+            <div className="relative z-20 min-w-0 shrink-0 border-t border-zion-border bg-zion-surface px-2 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:z-auto sm:px-4 sm:py-3 lg:px-5">
               <input
                 ref={documentInputRef}
                 type="file"
@@ -10019,7 +10083,12 @@ export default function LeadPage() {
             </div>
           </div>
         </div>
-        <div className="mt-4 rounded-3xl bg-zion-surface p-4 shadow-sm ring-1 ring-zion-border">
+        <details className="max-h-[min(32dvh,14rem)] min-w-0 shrink-0 overflow-y-auto overscroll-contain border-t border-zion-border bg-zion-surface px-3 py-2 sm:px-4 lg:px-5">
+          <summary className="cursor-pointer break-words rounded-lg px-2 py-2 text-xs font-semibold text-zion-muted hover:bg-zion-canvas focus-visible:outline-2 focus-visible:outline-zion-accent">
+            Área de testes — Simular mensagem do cliente
+            {simulatedRecordingAudio ? " — Gravando áudio" : ""}
+          </summary>
+          <div className="min-w-0 px-2 pb-2 pt-3">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
@@ -10054,7 +10123,7 @@ export default function LeadPage() {
             className="hidden"
           />
 
-          <div className="mt-4 grid gap-3 md:grid-cols-[1fr_220px]">
+          <div className="mt-4 grid min-w-0 gap-3 md:grid-cols-[minmax(0,1fr)_220px]">
             <input
               value={simulatedCustomerMessage}
               onChange={(event) => setSimulatedCustomerMessage(event.target.value)}
@@ -10065,7 +10134,7 @@ export default function LeadPage() {
                 uploadingCustomerAttachment ||
                 simulatedRecordingAudio
               }
-              className="h-11 rounded-xl border border-zion-border bg-zion-canvas px-4 text-base sm:text-sm outline-none focus:border-zion-accent disabled:cursor-not-allowed disabled:bg-gray-100"
+              className="h-11 w-full min-w-0 rounded-xl border border-zion-border bg-zion-canvas px-4 text-base sm:text-sm outline-none focus:border-zion-accent disabled:cursor-not-allowed disabled:bg-gray-100"
               placeholder="Digite como se fosse o cliente"
             />
 
@@ -10078,7 +10147,7 @@ export default function LeadPage() {
                 uploadingCustomerAttachment ||
                 simulatedRecordingAudio
               }
-              className="h-11 rounded-xl border border-zion-border bg-zion-canvas px-3 text-base sm:text-sm outline-none focus:border-zion-accent disabled:cursor-not-allowed disabled:bg-gray-100"
+              className="h-11 w-full min-w-0 max-w-full rounded-xl border border-zion-border bg-zion-canvas px-3 text-base sm:text-sm outline-none focus:border-zion-accent disabled:cursor-not-allowed disabled:bg-gray-100"
             >
               <option value="customer_location_photo">Foto do local</option>
               <option value="customer_product_or_pool_photo">Foto de produto/piscina</option>
@@ -10180,7 +10249,8 @@ export default function LeadPage() {
               {simulatingCustomer || uploadingCustomerAttachment ? "Enviando..." : "Simular cliente"}
             </button>
           </div>
-        </div>
+          </div>
+        </details>
 
         {editingFactKey && editingFactConfig ? (
           <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4">
