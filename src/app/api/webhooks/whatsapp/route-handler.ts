@@ -404,6 +404,7 @@ function isDuplicateInsertError(error: { code?: string | null; message?: string 
   return code === "23505" || message.includes("duplicate key") || message.includes("already exists");
 }
 
+
 async function insertExternalWebhookAudit(args: {
   supabase: ReturnType<typeof getSupabaseAdmin>;
   provider: string;
@@ -804,6 +805,33 @@ async function zionBackendOriginalPOST(request: Request) {
 
       if (!integration) {
         unresolved += 1;
+        continue;
+      }
+
+      if (event.eventKind === "message_echo") {
+        const { data: ingress, error: ingressError } = await supabase.rpc(
+          "persist_human_echo_at_trusted_ingress_by_system",
+          {
+            p_organization_id: integration.organization_id,
+            p_store_id: integration.store_id,
+            p_phone_number_id: event.phoneNumberId,
+            p_display_phone_number: event.displayPhoneNumber || integration.display_phone_number,
+            p_message: event.message,
+            p_payload: payloadToStore,
+            p_external_event_id: event.externalEventId,
+            p_received_at: new Date().toISOString(),
+          },
+        );
+        if (ingressError) {
+          throw new Error(`Falha no ingresso confiável do eco WhatsApp: ${ingressError.message}`);
+        }
+        const ingressRow = Array.isArray(ingress) ? ingress[0] : ingress;
+        const ingressStatus = String(
+          (ingressRow as { status?: unknown } | null)?.status || "",
+        );
+        if (ingressStatus === "claimed" || ingressStatus === "stale_historical") saved += 1;
+        else if (ingressStatus.startsWith("duplicate_")) duplicates += 1;
+        else unresolved += 1;
         continue;
       }
 

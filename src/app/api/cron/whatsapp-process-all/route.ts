@@ -207,22 +207,9 @@ async function zionBackendOriginalGET(req: Request) {
 
   try {
     const timeoutSupabase = getSupabaseAdmin();
-    const { data: timeoutData, error: timeoutError } = await timeoutSupabase.rpc(
-      "process_stale_human_conversations",
-    );
-
-    if (timeoutError) {
-      throw new Error(`Falha ao processar expiracoes de takeover humano: ${timeoutError.message}`);
-    }
-
-    if (timeoutData === null || timeoutData === undefined) {
-      throw new Error("RPC temporal de takeover humano nao retornou resultado.");
-    }
-
-    const humanTakeoverTimeoutProcessed = Number(timeoutData);
-    if (!Number.isSafeInteger(humanTakeoverTimeoutProcessed) || humanTakeoverTimeoutProcessed < 0) {
-      throw new Error("RPC temporal de takeover humano retornou resultado invalido.");
-    }
+    // Human control is indefinite. The legacy metric remains for response
+    // compatibility, but this cron never invokes a temporal takeover authority.
+    const humanTakeoverTimeoutProcessed = 0;
 
     const inboxLimit = parseEnvLimit(process.env.WHATSAPP_CRON_INBOX_LIMIT, 10);
     const pendingLimit = parseEnvLimit(process.env.WHATSAPP_CRON_PENDING_LIMIT, 10);

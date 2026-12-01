@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import {
   generateAndSaveAiSalesReply,
@@ -552,9 +553,35 @@ export function extractIncomingMessage(payload: StoredInboxPayload) {
   const contextNode = isRecord(message?.context) ? message?.context : null;
   const phoneNumberId = asTrimmedString(payload.phone_number_id);
   const contactName = extractContactName(payload);
-  const normalizedDisplayPhone = normalizePhone(
-    asTrimmedString(payload.display_phone_number) || "",
+  const envelope = payload as unknown as Record<string, unknown>;
+  const storedChange = isRecord(envelope.change)
+    ? envelope.change
+    : null;
+  const storedValue = isRecord(storedChange?.value)
+    ? storedChange.value
+    : null;
+  const storedMetadata = isRecord(storedValue?.metadata)
+    ? storedValue.metadata
+    : null;
+
+  const rootDisplayPhone = asTrimmedString(payload.display_phone_number);
+  const nestedDisplayPhone = asTrimmedString(storedMetadata?.display_phone_number);
+  const nestedPhoneNumberId = asTrimmedString(storedMetadata?.phone_number_id);
+
+  const identityConflict = Boolean(
+    (nestedPhoneNumberId && nestedPhoneNumberId !== phoneNumberId) ||
+    (rootDisplayPhone && nestedDisplayPhone &&
+      normalizePhone(rootDisplayPhone) !== normalizePhone(nestedDisplayPhone))
   );
+
+  const displayPhoneNumber = identityConflict
+    ? null
+    : rootDisplayPhone ||
+      (nestedPhoneNumberId && nestedPhoneNumberId === phoneNumberId
+        ? nestedDisplayPhone
+        : null);
+
+  const normalizedDisplayPhone = normalizePhone(displayPhoneNumber || "");
   const normalizedFromPhone = fromPhoneRaw ? normalizePhone(fromPhoneRaw) : null;
   const messageRecord = message as Record<string, unknown> | null;
   const messageTimestampIso = resolveWhatsappStatusTimestamp(messageRecord?.timestamp);
@@ -620,7 +647,7 @@ export function extractIncomingMessage(payload: StoredInboxPayload) {
     contactsPayload,
     phoneNumberId,
     whatsappBusinessAccountId: asTrimmedString(payload.whatsapp_business_account_id),
-    displayPhoneNumber: asTrimmedString(payload.display_phone_number),
+    displayPhoneNumber,
     contactName,
   };
 }
@@ -1334,6 +1361,117 @@ async function updateMessageWhatsappStatus(args: {
   return count === 1;
 }
 
+async function reconcilePersistedWhatsappStatuses(args: {
+  supabase: SupabaseClient;
+  organizationId: string;
+  storeId: string;
+  externalMessageId: string;
+}) {
+  // Narrow the read to the exact status first; only an existing candidate is
+  // sent to the canonical lease/token claim authority.
+  const candidate = await args.supabase
+    .from("channel_whatsapp_inbox")
+    .select("id")
+    .eq("organization_id", args.organizationId)
+    .eq("store_id", args.storeId)
+    .eq("payload->>event_kind", "status")
+    .eq("payload->status->>id", args.externalMessageId)
+    .is("processed_at", null)
+    .limit(1);
+  if (candidate.error) throw new Error(`Falha ao buscar status WhatsApp antecipado: ${candidate.error.message}`);
+  if (!candidate.data?.[0]?.id) return;
+
+  // Claim exactly this status through the canonical lease/token authority.
+  const { data, error } = await args.supabase.rpc("claim_whatsapp_status_event_by_system", {
+    p_organization_id: args.organizationId,
+    p_store_id: args.storeId,
+    p_external_message_id: args.externalMessageId,
+    p_claimed_by: "whatsapp-status-reconciler",
+    p_lease_seconds: 120,
+  });
+  if (error) throw new Error(`Falha ao claimar status WhatsApp antecipado: ${error.message}`);
+  const row = (Array.isArray(data) ? data[0] : data) as InboxRow | null;
+  if (!row?.id || !row.claim_token) return;
+  const payload = isRecord(row.payload) ? row.payload as StoredInboxPayload : null;
+  const status = payload ? extractIncomingStatus(payload) : null;
+  if (!status?.statusValue) {
+    await finalizeWorkerTaskBySystem(args.supabase, {
+      kind: "inbox", organizationId: args.organizationId, storeId: args.storeId,
+      id: row.id, claimToken: row.claim_token, outcome: "retryable",
+      errorText: "whatsapp_status_payload_invalid",
+    });
+    return;
+  }
+  const message = await findMessageByExternalIdForStatus(
+    args.supabase, args.organizationId, args.storeId, args.externalMessageId,
+  );
+  if (!message?.id) {
+    await finalizeWorkerTaskBySystem(args.supabase, {
+      kind: "inbox", organizationId: args.organizationId, storeId: args.storeId,
+      id: row.id, claimToken: row.claim_token, outcome: "retryable",
+      errorText: "whatsapp_status_waiting_for_message",
+    });
+    return;
+  }
+  const statusUpdated = await updateMessageWhatsappStatus({
+    supabase: args.supabase, organizationId: args.organizationId, storeId: args.storeId,
+    message, statusValue: status.statusValue, statusTimestampIso: status.statusTimestampIso,
+    recipientId: status.recipientId, conversation: status.conversation, pricing: status.pricing,
+    errors: status.errors, rawStatusPayload: status.rawStatusPayload,
+  });
+  if (!statusUpdated) {
+    await finalizeWorkerTaskBySystem(args.supabase, {
+      kind: "inbox", organizationId: args.organizationId, storeId: args.storeId,
+      id: row.id, claimToken: row.claim_token, outcome: "retryable",
+      errorText: "whatsapp_status_message_update_not_applied",
+    });
+    throw new Error("whatsapp_status_message_update_not_applied");
+  }
+  await finalizeWorkerTaskBySystem(args.supabase, {
+    kind: "inbox", organizationId: args.organizationId, storeId: args.storeId,
+    id: row.id, claimToken: row.claim_token, outcome: "processed",
+    recoveryEvidence: "whatsapp_status_applied",
+  });
+}
+
+async function beginHumanEchoIngress(args: {
+  supabase: SupabaseClient;
+  organizationId: string;
+  storeId: string;
+  conversationId: string;
+  messageId: string;
+  messageAt: string;
+}) {
+  const { data, error } = await args.supabase.rpc("begin_human_echo_ingress_by_system", {
+    p_organization_id: args.organizationId,
+    p_store_id: args.storeId,
+    p_conversation_id: args.conversationId,
+    p_message_id: args.messageId,
+    p_message_at: args.messageAt,
+  });
+  if (error) throw new Error(`HUMAN_ECHO_INGRESS_FENCE_UNAVAILABLE: ${error.message}`);
+  const row = Array.isArray(data) ? data[0] : data;
+  const status = isRecord(row) ? asTrimmedString(row.status) : asTrimmedString(data);
+  if (!status) throw new Error("HUMAN_ECHO_INGRESS_FENCE_INVALID");
+  return status;
+}
+
+async function completeHumanEchoIngress(args: {
+  supabase: SupabaseClient;
+  organizationId: string;
+  storeId: string;
+  conversationId: string;
+  messageId: string;
+}) {
+  const { error } = await args.supabase.rpc("complete_human_echo_ingress_by_system", {
+    p_organization_id: args.organizationId,
+    p_store_id: args.storeId,
+    p_conversation_id: args.conversationId,
+    p_message_id: args.messageId,
+  });
+  if (error) throw new Error(`HUMAN_ECHO_INGRESS_COMPLETION_FAILED: ${error.message}`);
+}
+
 async function markInboxProcessed(
   supabase: SupabaseClient,
   inbox: InboxRow | string,
@@ -1636,6 +1774,7 @@ async function insertHumanAppEchoMessage(args: {
   phoneNumberId: string;
   contactName: string | null;
   rawMessageType: string;
+  originalMessageType?: string | null;
   whatsappBusinessAccountId: string | null;
   displayPhoneNumber: string | null;
   humanActivityAt: string;
@@ -1660,6 +1799,9 @@ async function insertHumanAppEchoMessage(args: {
     contact_name: args.contactName,
     human_activity_key: args.messageId,
     human_activity_at: args.humanActivityAt,
+    ...(args.originalMessageType && args.originalMessageType !== args.rawMessageType
+      ? { original_message_type: args.originalMessageType }
+      : {}),
     ...(isAudio
       ? {
           media_origin: "human",
@@ -1762,6 +1904,65 @@ async function ensureHumanAppEchoAudioTranscript(args: {
   return { transcript, metadata: nextMetadata };
 }
 
+async function ensureHumanAppEchoMedia(args: {
+  supabase: SupabaseClient;
+  organizationId: string;
+  storeId: string;
+  conversationId: string;
+  message: MessageRow;
+  extracted: ReturnType<typeof extractIncomingMessage>;
+}) {
+  const rawType = args.extracted.rawMessageType;
+  const media = rawType === "audio"
+    ? { id: args.extracted.audioMediaId, mime: args.extracted.audioMimeType, kind: "audio" as const, base: "whatsapp-human-audio" }
+    : rawType === "image"
+      ? { id: args.extracted.imageMediaId, mime: args.extracted.imageMimeType, kind: "image" as const, base: "whatsapp-human-image" }
+      : rawType === "video"
+        ? { id: args.extracted.videoMediaId, mime: args.extracted.videoMimeType, kind: "video" as const, base: "whatsapp-human-video" }
+        : rawType === "document"
+          ? { id: args.extracted.documentMediaId, mime: args.extracted.documentMimeType, kind: "document" as const, base: "whatsapp-human-document" }
+          : null;
+  if (!media?.id) return args.message;
+  const current = getMessageMetadata(args.message.metadata);
+  const hasStorage = Boolean(asTrimmedString(current.storage_bucket) && asTrimmedString(current.storage_path));
+  let stored: DownloadAndStoreWhatsappInboundMediaResult | null = null;
+  if (!hasStorage) {
+    stored = await downloadAndStoreWhatsappInboundMedia({
+      supabase: args.supabase,
+      organizationId: args.organizationId,
+      storeId: args.storeId,
+      conversationId: args.conversationId,
+      mediaId: media.id,
+      mediaKind: media.kind,
+      preferredMimeType: media.mime,
+      fallbackBaseName: media.base,
+    });
+  }
+  const nextMetadata: Record<string, unknown> = {
+    ...current,
+    media_origin: "human",
+    attachment_kind: media.kind,
+    whatsapp_media_id: media.id,
+    ...(stored ? {
+      mime_type: stored.mimeType,
+      storage_bucket: stored.storageBucket,
+      storage_path: stored.storagePath,
+      original_file_name: stored.originalFileName,
+      size_bytes: stored.sizeBytes,
+      sha256: stored.sha256,
+    } : {}),
+  };
+  await updateCustomerMediaMetadata({
+    supabase: args.supabase,
+    organizationId: args.organizationId,
+    storeId: args.storeId,
+    conversationId: args.conversationId,
+    messageId: args.message.id,
+    metadata: nextMetadata,
+  });
+  return { ...args.message, metadata: nextMetadata };
+}
+
 async function ingestCommercialConversationFactsOrThrow(args: Parameters<typeof ingestCommercialConversationFactsFromMessage>[0]) {
   const result = await ingestCommercialConversationFactsFromMessage(args);
   if (result.errors.length > 0) {
@@ -1790,11 +1991,18 @@ async function processHumanAppEcho(args: {
 }) {
   const { extracted } = args;
   const businessPhone = normalizePhone(extracted.displayPhoneNumber || "");
-  const hasValidPayload = extracted.rawMessageType === "text"
-    ? Boolean(extracted.textBody)
-    : extracted.rawMessageType === "audio"
-      ? Boolean(extracted.audioMediaId)
-      : false;
+  const hasMediaIdentity = Boolean(
+    extracted.audioMediaId ||
+      extracted.imageMediaId ||
+      extracted.videoMediaId ||
+      extracted.documentMediaId,
+  );
+  const hasValidPayload = Boolean(
+    extracted.textBody ||
+      hasMediaIdentity ||
+      extracted.locationLatitude !== undefined ||
+      extracted.contactsPayload,
+  );
   if (
     !extracted.toPhoneNormalized ||
     !businessPhone ||
@@ -1822,7 +2030,14 @@ async function processHumanAppEcho(args: {
   }
 
   if (existing?.id) {
-    let existingMessage = existing;
+    let existingMessage = await ensureHumanAppEchoMedia({
+      supabase: args.supabase,
+      organizationId: args.inbox.organization_id,
+      storeId: args.inbox.store_id,
+      conversationId: existing.conversation_id,
+      message: existing,
+      extracted,
+    });
     if (extracted.rawMessageType === "audio") {
       const transcript = await ensureHumanAppEchoAudioTranscript({
         supabase: args.supabase,
@@ -1838,6 +2053,12 @@ async function processHumanAppEcho(args: {
         metadata: transcript.metadata,
       };
     }
+    await reconcilePersistedWhatsappStatuses({
+      supabase: args.supabase,
+      organizationId: args.inbox.organization_id,
+      storeId: args.inbox.store_id,
+      externalMessageId: extracted.messageId || args.inbox.external_event_id,
+    });
     await ingestCommercialConversationFactsOrThrow({
       supabase: args.supabase,
       organizationId: args.inbox.organization_id,
@@ -1851,27 +2072,85 @@ async function processHumanAppEcho(args: {
         content: existingMessage.content || extracted.textBody || null,
       },
     });
+    await completeHumanEchoIngress({
+      supabase: args.supabase,
+      organizationId: args.inbox.organization_id,
+      storeId: args.inbox.store_id,
+      conversationId: existing.conversation_id,
+      messageId: extracted.messageId || args.inbox.external_event_id,
+    });
     return {
       messageId: existing.id,
       leadId: existing.lead_id || thread.leadId,
       conversationId: existing.conversation_id,
+      ingressStatus: "duplicate_completed",
     };
   }
 
-  if (extracted.rawMessageType === "audio") {
-    const { error: takeoverError } = await args.supabase.rpc(
-      "human_takeover_conversation",
-      {
-        p_conversation_id: thread.conversationId,
-        p_reason: "whatsapp_business_app_intervention",
-      },
-    );
-    if (takeoverError) throw takeoverError;
-    if (!hasValidPayload) {
-      throw new Error("invalid_business_app_message_echo_payload");
-    }
-  } else if (!hasValidPayload) {
+  if (!hasValidPayload) {
     throw new Error("invalid_business_app_message_echo_payload");
+  }
+
+  // The trusted ingress RPC atomically records the pending echo and enters
+  // human takeover under the conversation lock. It does not trust metadata.
+  const ingressStatus = await beginHumanEchoIngress({
+    supabase: args.supabase,
+    organizationId: args.inbox.organization_id,
+    storeId: args.inbox.store_id,
+    conversationId: thread.conversationId,
+    messageId: extracted.messageId || args.inbox.external_event_id,
+    messageAt: extracted.messageTimestampIso,
+  });
+  if (ingressStatus !== "claimed") {
+    if (ingressStatus === "duplicate_pending") {
+      const recovered = await findExistingMessageByExternalId(
+        args.supabase,
+        args.inbox.organization_id,
+        args.inbox.store_id,
+        extracted.messageId || args.inbox.external_event_id,
+      );
+      if (recovered?.id && recovered.conversation_id === thread.conversationId) {
+        const enriched = await ensureHumanAppEchoMedia({
+          supabase: args.supabase,
+          organizationId: args.inbox.organization_id,
+          storeId: args.inbox.store_id,
+          conversationId: recovered.conversation_id,
+          message: recovered,
+          extracted,
+        });
+        if (extracted.rawMessageType === "audio") {
+          await ensureHumanAppEchoAudioTranscript({
+            supabase: args.supabase,
+            organizationId: args.inbox.organization_id,
+            storeId: args.inbox.store_id,
+            conversationId: recovered.conversation_id,
+            messageId: recovered.id,
+            metadata: enriched.metadata || {},
+          });
+        }
+        await reconcilePersistedWhatsappStatuses({
+          supabase: args.supabase,
+          organizationId: args.inbox.organization_id,
+          storeId: args.inbox.store_id,
+          externalMessageId: extracted.messageId || args.inbox.external_event_id,
+        });
+        await completeHumanEchoIngress({
+          supabase: args.supabase,
+          organizationId: args.inbox.organization_id,
+          storeId: args.inbox.store_id,
+          conversationId: recovered.conversation_id,
+          messageId: extracted.messageId || args.inbox.external_event_id,
+        });
+        return { messageId: recovered.id, leadId: recovered.lead_id || thread.leadId, conversationId: recovered.conversation_id, ingressStatus };
+      }
+      throw new Error("human_echo_ingress_processing_in_progress");
+    }
+    return {
+      messageId: null,
+      leadId: thread.leadId,
+      conversationId: thread.conversationId,
+      ingressStatus,
+    };
   }
 
   let storedMedia: DownloadAndStoreWhatsappInboundMediaResult | null = null;
@@ -1888,17 +2167,33 @@ async function processHumanAppEcho(args: {
     });
   }
 
+  const persistedMessageType = new Set([
+    "text",
+    "image",
+    "audio",
+    "video",
+    "document",
+  ]).has(extracted.rawMessageType || "")
+    ? extracted.rawMessageType || "text"
+    : "text";
   const inserted = await insertHumanAppEchoMessage({
     supabase: args.supabase,
     conversationId: thread.conversationId,
     inbox: args.inbox,
     messageId: extracted.messageId || args.inbox.external_event_id,
-    content: extracted.textBody || "Funcionário enviou um áudio.",
+    content: extracted.textBody || (
+      extracted.rawMessageType === "audio"
+        ? "Funcionário enviou um áudio."
+        : persistedMessageType === "text" && extracted.rawMessageType !== "text"
+          ? `Funcionário enviou uma mensagem não suportada (${extracted.rawMessageType || "desconhecida"}).`
+          : `Funcionário enviou uma mensagem do tipo ${extracted.rawMessageType || persistedMessageType}.`
+    ),
     fromPhone: extracted.fromPhoneRaw || "",
     toPhone: extracted.toPhoneRaw || "",
     phoneNumberId: extracted.phoneNumberId || "",
     contactName: extracted.contactName,
-    rawMessageType: extracted.rawMessageType || "text",
+    rawMessageType: persistedMessageType,
+    originalMessageType: extracted.rawMessageType,
     whatsappBusinessAccountId: extracted.whatsappBusinessAccountId,
     displayPhoneNumber: extracted.displayPhoneNumber,
     humanActivityAt: extracted.messageTimestampIso,
@@ -1906,16 +2201,12 @@ async function processHumanAppEcho(args: {
     whatsappMediaId: extracted.audioMediaId,
   });
 
-  if (extracted.rawMessageType !== "audio") {
-    const { error: takeoverError } = await args.supabase.rpc(
-      "human_takeover_conversation",
-      {
-        p_conversation_id: thread.conversationId,
-        p_reason: "whatsapp_business_app_intervention",
-      },
-    );
-    if (takeoverError) throw takeoverError;
-  }
+  await reconcilePersistedWhatsappStatuses({
+    supabase: args.supabase,
+    organizationId: args.inbox.organization_id,
+    storeId: args.inbox.store_id,
+    externalMessageId: extracted.messageId || args.inbox.external_event_id,
+  });
 
   let persistedHumanMessage: InsertMessageResult = inserted;
   if (extracted.rawMessageType === "audio") {
@@ -1950,10 +2241,19 @@ async function processHumanAppEcho(args: {
     },
   });
 
+  await completeHumanEchoIngress({
+    supabase: args.supabase,
+    organizationId: args.inbox.organization_id,
+    storeId: args.inbox.store_id,
+    conversationId: persistedHumanMessage.conversation_id || thread.conversationId,
+    messageId: extracted.messageId || args.inbox.external_event_id,
+  });
+
   return {
     messageId: inserted.id,
     leadId: thread.leadId,
     conversationId: thread.conversationId,
+    ingressStatus,
   };
 }
 
@@ -2817,6 +3117,27 @@ export async function dispatchAiSalesReplyForConversation(args: {
     };
   }
 
+  // The ingress fence is a production authority, not an optional test hook.
+  // Missing RPC support fails closed so generation can never outrun ingress.
+  const { data: fence, error: fenceError } = await args.supabase.rpc(
+    "is_human_echo_ingress_pending_by_system",
+    {
+      p_organization_id: args.organizationId,
+      p_store_id: args.storeId,
+      p_conversation_id: args.conversationId,
+    },
+  );
+  if (fenceError) {
+    throw new Error(`HUMAN_ECHO_INGRESS_FENCE_UNAVAILABLE: ${fenceError.message}`);
+  }
+  if (fence === true || (Array.isArray(fence) && fence[0] === true)) {
+    return {
+      ai_status: "skipped_human_active" as const,
+      ai_error: null,
+      ai_message_id: null,
+    };
+  }
+
   const windowState = await loadConversationAiWindowState({
     supabase: args.supabase,
     conversationId: args.conversationId,
@@ -3555,23 +3876,15 @@ async function processSingleInboxRow(
   }
 
   if (eventKind === "message_echo") {
-    if (extracted.rawMessageType !== "text" && extracted.rawMessageType !== "audio") {
-      await markInboxProcessed(supabase, inbox);
-      return {
-        inbox_id: inbox.id,
-        external_event_id: inbox.external_event_id,
-        status: "skipped",
-        detail: "business_app_echo_type_not_supported",
-        ai_status: "skipped_not_text",
-      };
-    }
     const echoed = await processHumanAppEcho({ supabase, inbox, extracted });
     await markInboxProcessed(supabase, inbox);
     return {
       inbox_id: inbox.id,
       external_event_id: inbox.external_event_id,
       status: "succeeded",
-      detail: "business_app_human_intervention_recorded",
+      detail: echoed.ingressStatus === "claimed"
+        ? "business_app_human_intervention_recorded"
+        : `business_app_echo_${echoed.ingressStatus}`,
       message_id: echoed.messageId,
       lead_id: echoed.leadId,
       conversation_id: echoed.conversationId,
@@ -4142,6 +4455,13 @@ async function processSingleInboxRow(
     if (!persistedMessage?.id) {
       throw new Error("persisted_inbound_message_not_found");
     }
+
+    await reconcilePersistedWhatsappStatuses({
+      supabase,
+      organizationId: inbox.organization_id,
+      storeId: inbox.store_id,
+      externalMessageId: resolvedMessageId,
+    });
 
     if (isCustomerMediaMessageType(extracted.rawMessageType)) {
       processedMediaMetadata = await processCustomerMediaIntelligence({

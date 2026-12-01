@@ -119,8 +119,9 @@ test("4-T3 preflight does not require post-install takeover or ACL state", () =>
 });
 
 test("4-T3 matches existing processor and AI fence contracts", () => {
-  assert.match(processor, /human_takeover_conversation/);
-  assert.match(processor, /whatsapp_business_app_intervention/);
+  assert.match(processor, /beginHumanEchoIngress/);
+  assert.match(processor, /begin_human_echo_ingress_by_system/);
+  assert.match(processor, /complete_human_echo_ingress_by_system/);
   assert.match(processor, /human_activity_key/);
   assert.match(processor, /human_activity_at/);
   assert.match(repair, /ensure_human_takeover_lease_by_system\(uuid\)/);
@@ -139,7 +140,8 @@ test("4-T3 covers the real message_echo to AI-blocking chain", () => {
   const echoFlow = processor.slice(echoStart, echoEnd === -1 ? undefined : echoEnd);
   assert.match(echoFlow, /event_kind.*message_echo|message_echo/);
   assert.match(echoFlow, /insertHumanAppEchoMessage/);
-  assert.match(echoFlow, /human_takeover_conversation/);
+  assert.match(echoFlow, /beginHumanEchoIngress/);
+  assert.match(processor, /begin_human_echo_ingress_by_system/);
   assert.match(repair, /record_human_takeover_activity_by_system/);
   assert.match(repair, /human_takeover_conversation/);
   assert.match(aiFence, /conversation_human_takeover_leases/);
@@ -158,7 +160,8 @@ test("4-T3 assigns takeover authority once per source", () => {
   assert.match(patch, /automatic_panel_human_message/);
   assert.equal((replacement.match(/human_takeover_conversation/g) || []).length, 1);
   assert.match(processor, /message_echo/);
-  assert.match(processor, /human_takeover_conversation/);
+  assert.match(processor, /begin_human_echo_ingress_by_system/);
+  assert.match(processor, /insertHumanAppEchoMessage/);
 });
 
 test("4-T3 regression: released takeover starts a new temporal version", () => {
