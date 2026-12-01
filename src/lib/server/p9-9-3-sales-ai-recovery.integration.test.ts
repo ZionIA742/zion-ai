@@ -144,6 +144,21 @@ function createInboundFetch() {
     if (url.includes("/rest/v1/conversation_ai_window_state") && method === "GET") return new Response("[]", { status: 200 });
     if (url.includes("/rest/v1/store_assistant_operational_tasks") && method === "GET") return new Response("[]", { status: 200 });
     if (url.includes("/rest/v1/channel_whatsapp_inbox") && method === "PATCH") return new Response("[]", { status: 200 });
+    if (
+      new URL(url).pathname === "/rest/v1/rpc/is_human_echo_ingress_pending_by_system" &&
+      method === "POST"
+    ) {
+      assert.deepEqual(JSON.parse(body), {
+        p_organization_id: scope.organizationId,
+        p_store_id: scope.storeId,
+        p_conversation_id: scope.conversationId,
+      });
+      // Edgar fixture has no pending human echo ingress.
+      return new Response(JSON.stringify(false), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
     throw new Error(`unexpected inbound call ${method} ${url}`);
   }) as typeof globalThis.fetch;
 
@@ -296,6 +311,10 @@ test("P9 9.3-B integrated Edgar flow uses real inbound, CMIR, materialization an
       },
     });
 
+    assert.ok(inbound.calls.some((call) =>
+      call.method === "POST" &&
+      new URL(call.url).pathname === "/rest/v1/rpc/is_human_echo_ingress_pending_by_system"
+    ));
     assert.equal(result.succeeded, 1);
     assert.equal(result.failed, 0);
     assert.equal(inbound.insertedPayload?.p_conversation_id, scope.conversationId);

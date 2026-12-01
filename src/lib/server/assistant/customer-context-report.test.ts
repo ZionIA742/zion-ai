@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 const { buildCustomerContextReportMetadata } = await import(
-  new URL("./customer-context-report.js", import.meta.url).href
+  new URL("./customer-context-report.ts", import.meta.url).href
 );
 
 type Row = Record<string, unknown>;
