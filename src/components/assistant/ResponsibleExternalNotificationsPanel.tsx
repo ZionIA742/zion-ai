@@ -194,6 +194,7 @@ export default function ResponsibleExternalNotificationsPanel({
   const [errorText, setErrorText] = useState<string | null>(null);
   const [statusText, setStatusText] = useState<string | null>(null);
   const [actionLoadingKeys, setActionLoadingKeys] = useState<Record<string, boolean>>({});
+  const [expandedNotificationIds, setExpandedNotificationIds] = useState<Record<string, boolean>>({});
 
   const panelScopeKey = useMemo(
     () => buildPanelScopeKey(organizationId, storeId),
@@ -201,6 +202,7 @@ export default function ResponsibleExternalNotificationsPanel({
   );
   const panelScopeKeyRef = useRef<string | null>(panelScopeKey);
   const panelLoadRequestSeqRef = useRef(0);
+  const panelActiveLoadSeqRef = useRef<number | null>(null);
   const panelActionRequestSeqRef = useRef(0);
   const canLoad = enabled && !!organizationId && !!storeId;
 
@@ -217,6 +219,7 @@ export default function ResponsibleExternalNotificationsPanel({
     setErrorText(null);
     setStatusText(null);
     setActionLoadingKeys({});
+    setExpandedNotificationIds({});
     onTotalChange?.(0);
   }, [onTotalChange, panelScopeKey]);
 
@@ -232,13 +235,15 @@ export default function ResponsibleExternalNotificationsPanel({
     });
   }, []);
 
-  const loadItems = useCallback(async () => {
+  const loadItems = useCallback(async (manual = false) => {
     if (!canLoad || !organizationId || !storeId) return;
 
     const scopeKey = panelScopeKeyRef.current;
     if (!scopeKey) return;
+    if (manual && panelActiveLoadSeqRef.current === panelLoadRequestSeqRef.current) return;
     const requestSeq = panelLoadRequestSeqRef.current + 1;
     panelLoadRequestSeqRef.current = requestSeq;
+    panelActiveLoadSeqRef.current = requestSeq;
     const isCurrentRequest = () =>
       isCurrentPanelScope(scopeKey) &&
       panelLoadRequestSeqRef.current === requestSeq;
@@ -274,7 +279,16 @@ export default function ResponsibleExternalNotificationsPanel({
         return;
       }
 
-      setItems(Array.isArray(result.items) ? result.items : []);
+      const nextItems = Array.isArray(result.items) ? result.items : [];
+      setItems(nextItems);
+      setExpandedNotificationIds((current) => {
+        const visibleIds = new Set(nextItems.map((item) => item.id));
+        return Object.fromEntries(
+          Object.entries(current).filter(([notificationId, expanded]) =>
+            expanded && visibleIds.has(notificationId)
+          )
+        );
+      });
       const nextTotal = Number(result.total || 0);
       onTotalChange?.(nextTotal);
     } catch (error: unknown) {
@@ -286,6 +300,9 @@ export default function ResponsibleExternalNotificationsPanel({
       setItems([]);
       onTotalChange?.(0);
     } finally {
+      if (panelActiveLoadSeqRef.current === requestSeq) {
+        panelActiveLoadSeqRef.current = null;
+      }
       if (isCurrentRequest()) {
         setLoading(false);
       }
@@ -414,11 +431,19 @@ export default function ResponsibleExternalNotificationsPanel({
 
           <button
             type="button"
-            onClick={() => void loadItems()}
+            onClick={() => void loadItems(true)}
             disabled={!canLoad || loading}
-            className="shrink-0 rounded-full bg-zion-surface px-3 py-1.5 text-[11px] font-semibold text-zion-primary ring-1 ring-zion-border hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-50"
+            aria-busy={loading}
+            aria-label="Atualizar fila de notificacoes"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-zion-surface px-3 py-1.5 text-[11px] font-semibold text-zion-primary ring-1 ring-zion-border hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading ? "Atualizando..." : "Atualizar"}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
+              className={`h-4 w-4 shrink-0 text-zion-accent ${loading ? "motion-safe:animate-spin" : ""}`}
+              aria-hidden="true">
+              <path d="M20 4v6h-6 M20 10a8 8 0 1 0 0 5" />
+            </svg>
+            <span>Atualizar</span>
           </button>
         </div>
 
@@ -493,13 +518,19 @@ export default function ResponsibleExternalNotificationsPanel({
                       actionLoadingKeys[`${item.id}:unlock-processing`] === true;
                     const cancelLoading =
                       actionLoadingKeys[`${item.id}:cancel`] === true;
+                    const isExpanded = expandedNotificationIds[item.id] === true;
 
                     return (
                       <div
                         key={item.id}
-                        className="rounded-2xl border border-zion-border bg-zion-canvas p-3"
+                        className="rounded-2xl border border-zion-border bg-zion-canvas p-3 shadow-[0_4px_14px_rgba(6,22,50,0.04)]"
                       >
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex items-start gap-3">
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-[13px] font-semibold text-zion-brand">
+                              {item.title || "Aviso externo da Assistente"}
+                            </div>
+                            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-zion-muted">
                           <span
                             className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide ${getStatusTone(
                               item.status
@@ -513,13 +544,30 @@ export default function ResponsibleExternalNotificationsPanel({
                           <span className="text-[11px] text-zion-muted">
                             Tentativas: {item.attempts}
                           </span>
+                              <span aria-hidden="true">•</span>
+                              <span>{formatDateTime(item.created_at)}</span>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            aria-expanded={isExpanded}
+                            aria-controls={`notification-details-${item.id}`}
+                            onClick={() =>
+                              setExpandedNotificationIds((current) => ({
+                                ...current,
+                                [item.id]: !current[item.id],
+                              }))
+                            }
+                            className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold text-zion-primary ring-1 ring-zion-border hover:bg-zion-selected"
+                          >
+                            {isExpanded ? "Ocultar detalhes" : "Ver detalhes"}
+                            <svg viewBox="0 0 24 24" className={`h-3.5 w-3.5 transition-transform ${isExpanded ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                              <path d="m6 9 6 6 6-6" />
+                            </svg>
+                          </button>
                         </div>
 
-                        <div className="mt-2 text-[13px] font-semibold text-zion-brand">
-                          {item.title || "Aviso externo da Assistente"}
-                        </div>
-
-                        <div className="mt-2 whitespace-pre-wrap rounded-xl bg-zion-surface px-3 py-2 text-[12px] leading-5 text-zion-ink ring-1 ring-zion-border">
+                        <div className={`${isExpanded ? "" : "line-clamp-2"} mt-2 whitespace-pre-wrap rounded-xl bg-zion-surface px-3 py-2 text-[12px] leading-5 text-zion-ink ring-1 ring-zion-border`}>
                           {item.rendered_message || "Mensagem não informada."}
                         </div>
 
@@ -535,7 +583,8 @@ export default function ResponsibleExternalNotificationsPanel({
                           </div>
                         ) : null}
 
-                        <div className="mt-2 grid gap-2 rounded-xl bg-zion-surface px-3 py-3 text-[12px] leading-5 text-zion-ink ring-1 ring-zion-border md:grid-cols-2">
+                        {isExpanded ? <div id={`notification-details-${item.id}`} className="mt-2 space-y-2">
+                        <div className="grid gap-2 rounded-xl bg-zion-surface px-3 py-3 text-[12px] leading-5 text-zion-ink ring-1 ring-zion-border md:grid-cols-2">
                           <div>
                             <span className="font-semibold text-zion-brand">Documento:</span>{" "}
                             {item.related_document_type
@@ -589,6 +638,7 @@ export default function ResponsibleExternalNotificationsPanel({
                             ) : null}
                           </div>
                         ) : null}
+                        </div> : null}
 
                         {canPrepare || canCancel || canSend || canUnlockProcessing ? (
                           <div className="mt-3 flex flex-wrap gap-2">
@@ -599,7 +649,7 @@ export default function ResponsibleExternalNotificationsPanel({
                                 disabled={
                                   prepareLoading || cancelLoading || sendLoading || unlockLoading
                                 }
-                                className="rounded-full bg-zion-primary px-3 py-1.5 text-[11px] font-semibold text-white hover:opacity-90 disabled:bg-black disabled:cursor-not-allowed disabled:opacity-50"
+                                className="rounded-full bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-3 py-1.5 text-[11px] font-semibold text-white hover:opacity-90 disabled:bg-none disabled:bg-black disabled:cursor-not-allowed disabled:opacity-50"
                               >
                                 {prepareLoading
                                   ? "Preparando..."

@@ -366,14 +366,31 @@ function bubbleWrapperClass(message: AssistantMessage) {
 
 function bubbleClass(message: AssistantMessage) {
   if (isAssistantBubble(message)) {
-    return "bg-zion-surface text-zion-ink ring-1 ring-zion-border rounded-2xl rounded-bl-md";
+    return "bg-zion-surface text-zion-ink shadow-[0_6px_18px_rgba(6,22,50,0.06)] ring-1 ring-zion-border rounded-2xl rounded-bl-md";
   }
 
   if (message.sender_role === "store_responsible") {
-    return "bg-zion-selected text-zion-ink ring-1 ring-zion-border rounded-2xl rounded-br-md";
+    return "bg-zion-selected text-zion-ink shadow-[0_6px_18px_rgba(6,22,50,0.08)] ring-1 ring-zion-border rounded-2xl rounded-br-md";
   }
 
   return "bg-zion-canvas text-zion-ink ring-1 ring-zion-border rounded-2xl";
+}
+
+function renderAssistantReportContent(content: string) {
+  return content.split("\n").map((line, index) => {
+    const titleMatch = line.trim().match(/^\*([^*]+)\*$/);
+    const isTitle = Boolean(titleMatch);
+    const displayLine = titleMatch?.[1] || line;
+
+    return (
+      <span
+        key={`${index}-${line}`}
+        className={isTitle ? "block pb-1 text-[13px] font-bold tracking-[-0.01em] text-zion-brand" : "block"}
+      >
+        {displayLine || "\u00a0"}
+      </span>
+    );
+  });
 }
 
 function formatFileSize(size: number) {
@@ -1181,6 +1198,10 @@ export default function AssistantPage() {
       } finally {
         if (assistantLoadInFlightRef.current?.token === requestToken) {
           assistantLoadInFlightRef.current = null;
+          if (isCurrentAssistantScope(scopeKey)) {
+            setRefreshing(false);
+            setLoading(false);
+          }
         }
         resolveCompletion();
       }
@@ -1466,7 +1487,7 @@ export default function AssistantPage() {
       const assistantWhatsappStatus = result.whatsappSync?.assistantMessage?.status;
       setStatusText(
         assistantWhatsappStatus === "sent" || assistantWhatsappStatus === "already_sent"
-          ? "Assistente respondeu; envio ao WhatsApp foi aceito pelo sender."
+          ? null
           : "Assistente respondeu no painel; encaminhamento ao WhatsApp ainda não foi confirmado.",
       );
       setPendingHumanMessageId(null);
@@ -2136,9 +2157,7 @@ export default function AssistantPage() {
               <div className="min-w-0">
                 <div className="truncate text-base font-bold text-zion-brand">Assistente da loja</div>
                 <div className="mt-0.5 truncate text-[12px] text-zion-muted">
-                  {refreshing
-                    ? "Atualizando conversa..."
-                    : `${summary?.total_messages ?? messages.length} mensagens • ${
+                  {`${summary?.total_messages ?? messages.length} mensagens • ${
                         activePendingActionsCount > 0
                           ? `${activePendingActionsCount} pendências`
                           : "Nada pendente"
@@ -2147,6 +2166,7 @@ export default function AssistantPage() {
                           ? ` • ${unreadNotificationsCount} novas`
                           : ""
                       }`}
+                  <span className="sr-only" role="status" aria-live="polite">{refreshing ? "Atualizando conversa..." : ""}</span>
                 </div>
               </div>
             </div>
@@ -2193,13 +2213,25 @@ export default function AssistantPage() {
 
               <button
                 type="button"
-                onClick={() => void loadAssistant()}
-                disabled={loading || storeLoading || !organizationId || !activeStoreId}
+                onClick={() => {
+                  if (!canLoad || loading || refreshing) return;
+                  const scopeKey = assistantScopeKeyRef.current;
+                  if (!scopeKey || assistantLoadInFlightRef.current?.scopeKey === scopeKey) return;
+                  const completion = loadAssistant({ silent: true });
+                  const token = assistantLoadTokenRef.current;
+                  void completion.catch((error: unknown) => {
+                    if (isCurrentAssistantScope(scopeKey) && assistantLoadTokenRef.current === token) {
+                      setErrorText(error instanceof Error ? error.message : "Nao foi possivel atualizar a conversa.");
+                    }
+                  });
+                }}
+                disabled={loading || refreshing || storeLoading || !organizationId || !activeStoreId}
+                aria-busy={refreshing}
                 aria-label="Recarregar assistente"
                 title="Recarregar assistente"
                 className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-zion-surface text-base font-semibold text-zion-accent ring-1 ring-zion-border transition hover:bg-zion-selected disabled:cursor-not-allowed disabled:opacity-50"
               >
-                ↻
+                <span aria-hidden="true" className={`inline-block ${refreshing ? "motion-safe:animate-spin" : ""}`}>↻</span>
               </button>
             </div>
           </div>
@@ -2358,7 +2390,11 @@ export default function AssistantPage() {
                             </div>
 
                             <div className="whitespace-pre-wrap break-words text-[14px] leading-6 text-zion-ink">
-                              {message.content}
+                              {["report_morning", "report_evening"].includes(
+                                String(message.message_type || "").toLowerCase()
+                              )
+                                ? renderAssistantReportContent(message.content)
+                                : message.content}
                             </div>
 
                             {attachment ? (
@@ -2590,7 +2626,7 @@ export default function AssistantPage() {
                                             "rounded-full px-3 py-1.5 text-[11px] font-semibold ring-1 disabled:cursor-not-allowed disabled:opacity-70",
                                             getContractWorkflowActionKey(action) ===
                                               "generate_contract"
-                                              ? "bg-zion-primary text-white ring-zion-primary"
+                                              ? "bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] text-white ring-zion-primary"
                                               : "bg-zion-surface text-zion-primary ring-zion-border",
                                           ].join(" ")}
                                         >
@@ -3212,7 +3248,7 @@ export default function AssistantPage() {
             ) : null}
           </div>
 
-          <div className="min-w-0 shrink-0 border-t border-zion-border bg-zion-surface px-2 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:px-3 md:px-4 md:pb-2.5">
+          <div className="min-w-0 shrink-0 border-t border-zion-border bg-zion-surface px-2 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-6px_18px_rgba(6,22,50,0.04)] sm:px-3 md:px-4 md:pb-2.5">
             <input
               ref={fileInputRef}
               type="file"
@@ -3341,7 +3377,7 @@ export default function AssistantPage() {
               <button
                 onClick={() => void sendMessageToAssistant()}
                 disabled={sending || (!newMessage.trim() && !pendingAttachment)}
-                className="mb-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zion-primary text-white hover:opacity-90 disabled:bg-black disabled:cursor-not-allowed disabled:opacity-50"
+                className="mb-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] text-white hover:opacity-90 disabled:bg-none disabled:bg-black disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label="Enviar mensagem"
                 title="Enviar"
               >
