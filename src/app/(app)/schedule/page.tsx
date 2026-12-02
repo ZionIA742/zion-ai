@@ -398,6 +398,52 @@ function getItemTypeClass(item: ScheduleItem) {
   return "bg-slate-500 text-white border-slate-600";
 }
 
+
+function AgendaEventIcon({ item }: { item: ScheduleItem }) {
+  const kind = item.itemKind === "block"
+    ? "block"
+    : String(item.itemType || "").toLowerCase();
+
+  const icons: Record<string, string> = {
+    technical_visit:
+      "M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5L15 12l-3-3z",
+    installation:
+      "M4 20l10-10M12 4l3-2 7 7-3 3-3-3-3 3-3-3z",
+    follow_up:
+      "M9 14l-5-5 5-5M4 9h10a6 6 0 0 1 0 12",
+    meeting:
+      "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
+    measurement:
+      "M3 15L15 3l6 6L9 21zM7 11l3 3M11 7l3 3M15 11l3 3",
+    maintenance:
+      "M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12z",
+    post_sale:
+      "M4 13v-2a8 8 0 0 1 16 0v2M4 13h3v6H4zM17 13h3v6h-3zM20 19a3 3 0 0 1-3 3h-4",
+    block:
+      "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3",
+  };
+
+  const path = icons[kind] ||
+    "M3 5h18v16H3zM7 3v4M17 3v4M3 10h18";
+
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      data-agenda-event-icon="true"
+      className="inline-block h-3.5 w-3.5 shrink-0 align-[-2px]"
+    >
+      <path d={path} />
+    </svg>
+  );
+}
+
 function getItemChipClass(item: ScheduleItem) {
   const normalizedStatus = String(item.status || "").toLowerCase();
 
@@ -742,7 +788,7 @@ function DateTimePickerField(props: DateTimePickerFieldProps) {
 
   return (
     <div className="space-y-1">
-      <label className="block text-xs font-semibold text-gray-700">{label}</label>
+      <label className="block text-xs font-semibold text-zion-brand">{label}</label>
 
       <div className="grid gap-2 sm:grid-cols-[1.3fr_0.7fr]">
         <div
@@ -761,14 +807,14 @@ function DateTimePickerField(props: DateTimePickerFieldProps) {
             onClick={toggleCalendar}
             ref={calendarTriggerRef}
             aria-expanded={calendarOpen}
-            className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-left text-base text-gray-900 outline-none transition hover:bg-gray-50 focus:border-black sm:min-h-0 sm:text-xs"
+            className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-zion-border bg-zion-surface px-2.5 py-1.5 text-left text-base text-zion-brand outline-none transition hover:bg-zion-selected/50 focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
           >
-            <span className={dateValue ? "text-gray-900" : "text-gray-400"}>{selectedDateLabel}</span>
-            <span className="text-xs font-semibold text-gray-500">Calendário</span>
+            <span className={dateValue ? "text-zion-brand" : "text-gray-400"}>{selectedDateLabel}</span>
+            <span className="inline-flex shrink-0 items-center text-zion-muted"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span className="sr-only">Calendário</span></span>
           </button>
 
           {calendarOpen ? (
-            <div className="relative z-20 mt-2 w-full min-w-0 rounded-xl border border-black/10 bg-white p-2.5 shadow-xl sm:absolute sm:left-0 sm:top-[calc(100%+6px)] sm:mt-0 sm:min-w-[260px]">
+            <div className="relative z-20 mt-2 w-full min-w-0 rounded-xl border border-zion-border bg-zion-surface p-2.5 shadow-xl sm:absolute sm:left-0 sm:top-[calc(100%+6px)] sm:mt-0 sm:min-w-[260px]">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <button
                   type="button"
@@ -777,12 +823,12 @@ function DateTimePickerField(props: DateTimePickerFieldProps) {
                       (prev) => new Date(Date.UTC(prev.getUTCFullYear(), prev.getUTCMonth() - 1, 1))
                     )
                   }
-                  className="min-h-11 rounded-lg bg-gray-100 px-2 py-1 text-[10px] font-semibold text-gray-700 hover:bg-gray-200 sm:min-h-0"
+                  className="min-h-11 rounded-lg bg-zion-canvas px-2 py-1 text-[10px] font-semibold text-zion-brand hover:bg-zion-selected sm:min-h-0"
                 >
                   Mês anterior
                 </button>
 
-                <div className="text-[11px] font-bold capitalize text-gray-900">
+                <div className="text-[11px] font-bold capitalize text-zion-brand">
                   {formatMonthYear(calendarMonth)}
                 </div>
 
@@ -793,7 +839,7 @@ function DateTimePickerField(props: DateTimePickerFieldProps) {
                       (prev) => new Date(Date.UTC(prev.getUTCFullYear(), prev.getUTCMonth() + 1, 1))
                     )
                   }
-                  className="min-h-11 rounded-lg bg-gray-100 px-2 py-1 text-[10px] font-semibold text-gray-700 hover:bg-gray-200 sm:min-h-0"
+                  className="min-h-11 rounded-lg bg-zion-canvas px-2 py-1 text-[10px] font-semibold text-zion-brand hover:bg-zion-selected sm:min-h-0"
                 >
                   Próximo mês
                 </button>
@@ -803,7 +849,7 @@ function DateTimePickerField(props: DateTimePickerFieldProps) {
                 {WEEKDAY_LABELS.map((weekday) => (
                   <div
                     key={`${label}-${weekday}`}
-                    className="rounded-md bg-gray-50 px-1 py-0.5 text-center text-[9px] font-semibold uppercase tracking-wide text-gray-500"
+                    className="rounded-md bg-zion-canvas px-1 py-0.5 text-center text-[9px] font-semibold uppercase tracking-wide text-zion-muted"
                   >
                     {weekday}
                   </div>
@@ -828,11 +874,11 @@ function DateTimePickerField(props: DateTimePickerFieldProps) {
                       }}
                       className={[
                         "min-h-11 rounded-lg text-center text-sm font-semibold transition sm:h-7 sm:min-h-0 sm:text-[11px]",
-                        sameMonth ? "text-gray-900" : "text-gray-300",
+                        sameMonth ? "text-zion-brand" : "text-gray-300",
                         isSelected
                           ? "bg-black text-white"
                           : isToday
-                          ? "bg-gray-100 text-gray-900 ring-1 ring-black/10"
+                          ? "bg-zion-canvas text-zion-brand ring-1 ring-zion-border"
                           : "hover:bg-gray-100",
                       ].join(" ")}
                     >
@@ -849,7 +895,7 @@ function DateTimePickerField(props: DateTimePickerFieldProps) {
           <select
             value={timeValue}
             onChange={(event) => onTimeChange(event.target.value)}
-            className="min-h-11 w-full min-w-0 rounded-lg border border-black/10 bg-white px-3 py-1.5 font-mono text-base tabular-nums text-gray-900 outline-none focus:border-black sm:min-h-0 sm:min-w-[88px] sm:text-xs"
+            className="min-h-11 w-full min-w-0 rounded-lg border border-zion-border bg-zion-surface px-3 py-1.5 font-mono text-base tabular-nums text-zion-brand outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:min-w-[88px] sm:text-xs"
           >
             {TIME_OPTIONS.map((option) => (
               <option key={`${label}-${option}`} value={option}>
@@ -3549,17 +3595,19 @@ export default function SchedulePage() {
   }
 
   return (
-    <div
+    <div data-zion-agenda-premium="true"
       ref={scheduleFullscreenRef}
       className={
         isExpanded
-          ? "h-screen w-screen overflow-hidden bg-white text-sm"
-          : "h-full w-full overflow-hidden bg-white text-sm"
+          ? "h-screen w-screen overflow-hidden bg-zion-canvas text-sm"
+          : "h-full w-full overflow-hidden bg-zion-canvas text-sm"
       }
     >
+      <style>{"\n/* ZION Agenda Executive - route-scoped visual system */\n\n[data-zion-agenda-premium] {\n  --agenda-navy: #061632;\n  --agenda-blue: #174c85;\n  --agenda-ink: #101d38;\n  --agenda-line: #dce5f1;\n  --agenda-shadow: 0 5px 18px rgba(22,42,75,.065);\n  --agenda-gradient:\n    linear-gradient(90deg,#061632 0%,#0b315d 50%,#174c85 100%);\n  background:\n    linear-gradient(145deg,#f7f9fd 0%,#edf2fa 100%);\n  color: var(--agenda-ink);\n}\n\n/* Toolbar and legend */\n[data-zion-agenda-premium] [data-agenda-part=\"controls\"] {\n  background: transparent;\n  border-bottom: 0;\n  padding: 12px 14px 8px;\n}\n\n[data-zion-agenda-premium] [data-agenda-part=\"toolbar\"] {\n  background: transparent;\n  border: 0;\n  padding: 0 0 10px;\n}\n\n[data-zion-agenda-premium] [data-agenda-part=\"toolbar\"] button {\n  border-radius: 10px;\n  box-shadow: 0 2px 5px rgba(15,35,65,.07);\n  transition:\n    box-shadow .15s ease,\n    filter .15s ease,\n    background-color .15s ease;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"toolbar\"] button:not(:disabled):hover {\n  box-shadow: 0 4px 9px rgba(15,35,65,.13);\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"toolbar\"] button[class*=\"linear-gradient\"] {\n  box-shadow:\n    0 3px 8px rgba(8,30,65,.18),\n    inset 0 1px 0 rgba(255,255,255,.14);\n}\n\n[data-zion-agenda-premium] [data-agenda-part=\"legend\"] {\n  border: 1px solid var(--agenda-line);\n  border-radius: 11px;\n  background: rgba(255,255,255,.85);\n  padding: 9px 12px;\n  box-shadow: var(--agenda-shadow);\n}\n\n/* Calendar surface */\n[data-zion-agenda-premium] [data-agenda-part=\"calendar\"] {\n  margin: 4px 14px 14px;\n  border: 1px solid #d4dfed;\n  border-radius: 15px;\n  background: #fff;\n  box-shadow:\n    0 6px 24px rgba(15,35,65,.075),\n    0 1px 2px rgba(15,35,65,.04);\n  min-width: 0;\n  overflow: hidden;\n}\n\n[data-zion-agenda-premium] [data-agenda-part=\"timeline-header\"],\n[data-zion-agenda-premium] [data-agenda-part=\"month-header\"] {\n  background:\n    linear-gradient(180deg,#f3f6fc,#eaf0f9);\n  border-bottom-color: #d4dfed;\n}\n\n[data-zion-agenda-premium] [data-agenda-part=\"day-header\"] {\n  text-align: center;\n  min-width: 0;\n  border-right-color: #dce5f1;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"day-header\"] > div:first-child {\n  font-size: 12px;\n  font-weight: 700;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"day-header\"] > div:nth-child(2) {\n  justify-content: center;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"day-header\"][data-agenda-today=\"true\"] {\n  background: var(--agenda-gradient);\n  color: #fff;\n  border-radius: 11px;\n  box-shadow: inset 0 1px 0 rgba(255,255,255,.16);\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"day-header\"][data-agenda-today=\"true\"] span,\n[data-zion-agenda-premium]\n[data-agenda-part=\"day-header\"][data-agenda-today=\"true\"] > div {\n  color: #fff;\n  background-color: transparent;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"day-header\"]:not([data-agenda-today=\"true\"]):hover {\n  background: #e3edfb;\n}\n\n/* Timeline lines: preserve exact time positions. */\n[data-zion-agenda-premium]\n[data-agenda-part=\"calendar\"] [class*=\"border-dashed\"][class*=\"pointer-events-none\"] {\n  border-color: #edf1f7;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"calendar\"] [class*=\"border-t\"][class*=\"pointer-events-none\"]:not([class*=\"border-dashed\"]):not([class*=\"border-sky\"]) {\n  border-color: #dde6f2;\n}\n\n/* Retain semantic backgrounds and status indicators. */\n[data-zion-agenda-premium] [data-agenda-part=\"event\"] {\n  border-radius: 10px;\n  box-shadow: 0 2px 5px rgba(15,35,65,.09);\n  border-inline-start-width: 4px;\n  transition: box-shadow .15s ease, filter .15s ease;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"event\"]:hover {\n  box-shadow: 0 4px 12px rgba(15,35,65,.16);\n}\n\n/* Existing up/down controls and their counters remain intact. */\n[data-zion-agenda-premium] [data-agenda-part=\"timeline-arrows\"] button {\n  border-radius: 11px;\n  background: #fbfdff;\n  box-shadow: 0 3px 10px rgba(15,35,65,.12);\n}\n\n/* Dialogs: details, creation and editing. */\n[data-zion-agenda-premium] [data-agenda-dialog] {\n  background:\n    linear-gradient(160deg,#ffffff 35%,#f8faff 100%);\n  border: 1px solid #dce5f1;\n  box-shadow: -12px 0 45px rgba(10,28,58,.15);\n}\n\n[data-zion-agenda-premium]\n[data-agenda-dialog] > div:first-child {\n  background:\n    linear-gradient(110deg,#ffffff,#f4f7fd);\n  border-bottom-color: #dce5f1;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-dialog] input:not([type=\"checkbox\"]):not([type=\"radio\"]),\n[data-zion-agenda-premium]\n[data-agenda-dialog] select,\n[data-zion-agenda-premium]\n[data-agenda-dialog] textarea {\n  border-radius: 9px;\n  border-color: #d8e2f0;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-dialog] input:focus,\n[data-zion-agenda-premium]\n[data-agenda-dialog] select:focus,\n[data-zion-agenda-premium]\n[data-agenda-dialog] textarea:focus {\n  border-color: #528cda;\n  box-shadow: 0 0 0 3px rgba(45,110,205,.10);\n}\n\n[data-zion-agenda-premium]\n[data-agenda-dialog] button[class*=\"linear-gradient\"] {\n  border-radius: 10px;\n  box-shadow: 0 3px 8px rgba(10,32,65,.14);\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"detail-card\"] {\n  background: #fff;\n  border: 0;\n  border-bottom: 1px solid #e2e8f2;\n  border-radius: 8px;\n  box-shadow: none;\n  padding: 11px 4px;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"detail-card\"] > span:first-child {\n  border: 0;\n  box-shadow: none;\n  background: #edf3fb;\n  color: #174c85;\n}\n\n@media (min-width: 640px) {\n  [data-zion-agenda-premium] [data-agenda-dialog] {\n    margin: 8px;\n    height: calc(100% - 16px);\n    border-radius: 17px;\n  }\n}\n\n@media (max-width: 1450px) {\n  [data-zion-agenda-premium]\n  [data-agenda-part=\"toolbar\"] > div {\n    flex-wrap: wrap;\n  }\n}\n\n@media (max-width: 639px) {\n  [data-zion-agenda-premium] [data-agenda-part=\"controls\"] {\n    padding: 8px;\n  }\n\n  [data-zion-agenda-premium] [data-agenda-part=\"calendar\"] {\n    margin: 3px 8px 8px;\n    border-radius: 11px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  [data-zion-agenda-premium] button {\n    transition: none;\n  }\n}\n\n\n/* ZION Agenda R3.3 - clean semantic event presentation */\n\n[data-zion-agenda-premium] [data-agenda-part=\"day-header\"] {\n  font-weight: 600;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"day-header\"][data-agenda-today=\"true\"] {\n  background-image:\n    linear-gradient(90deg,#061632,#0b315d,#174c85);\n  color: white;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"day-header\"][data-agenda-today=\"true\"] > div,\n[data-zion-agenda-premium]\n[data-agenda-part=\"day-header\"][data-agenda-today=\"true\"] span {\n  color: white;\n}\n\n/* Semantic palettes are limited to event cards. */\n\n[data-zion-agenda-premium] [data-agenda-part=\"event\"] {\n  --event-surface: #eef1f6;\n  --event-accent: #64748b;\n  --event-ink: #334155;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-event-type=\"technical_visit\"] {\n  --event-surface: #e1ecff;\n  --event-accent: #0563e8;\n  --event-ink: #163b73;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-event-type=\"installation\"] {\n  --event-surface: #e0f4e5;\n  --event-accent: #16a34a;\n  --event-ink: #14532d;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-event-type=\"follow_up\"] {\n  --event-surface: #fff5d6;\n  --event-accent: #eab308;\n  --event-ink: #713f12;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-event-type=\"meeting\"] {\n  --event-surface: #def4fc;\n  --event-accent: #0891b2;\n  --event-ink: #164e63;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-event-type=\"measurement\"] {\n  --event-surface: #f5e9db;\n  --event-accent: #8b5a2b;\n  --event-ink: #633c20;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-event-type=\"maintenance\"] {\n  --event-surface: #ffebdb;\n  --event-accent: #ea580c;\n  --event-ink: #7c2d12;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-event-type=\"post_sale\"] {\n  --event-surface: #fde5e5;\n  --event-accent: #dc2626;\n  --event-ink: #7f1d1d;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-event-type=\"block\"] {\n  --event-surface: #e5e9f0;\n  --event-accent: #475569;\n  --event-ink: #253247;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"event\"]:not([data-agenda-status=\"cancelled\"]) {\n  background-color: var(--event-surface);\n  color: var(--event-ink);\n  border: 1px solid\n    color-mix(in srgb,var(--event-accent) 22%,white);\n  border-inline-start: 4px solid var(--event-accent);\n  border-radius: 9px;\n  box-shadow: 0 2px 5px rgba(15,35,65,.07);\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"event\"][data-agenda-event-type=\"block\"]:not([data-agenda-status=\"cancelled\"]) {\n  background-image:\n    repeating-linear-gradient(\n      135deg,\n      transparent 0px,\n      transparent 7px,\n      rgba(71,85,105,.045) 7px,\n      rgba(71,85,105,.045) 9px\n    );\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"event\"][data-agenda-status=\"rescheduled\"] {\n  outline: 1px solid #f59e0b;\n  outline-offset: -1px;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-event-icon=\"true\"] {\n  margin-inline-end: 5px;\n  color: var(--event-accent,currentColor);\n}\n\n[data-zion-agenda-premium]\n[data-agenda-status=\"cancelled\"]\n[data-agenda-event-icon=\"true\"] {\n  color: inherit;\n}\n\n/* Compact, readable details drawer. */\n\n[data-zion-agenda-premium]\n[data-agenda-dialog=\"agenda-details-title\"] {\n  background: #fff;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-dialog=\"agenda-details-title\"] h3 {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-dialog=\"agenda-details-title\"]\n[data-agenda-event-icon=\"true\"] {\n  color: #174c85;\n  width: 20px;\n  height: 20px;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"detail-card\"] {\n  padding: 9px 4px;\n  align-items: center;\n  gap: 10px;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"detail-card\"] > span:first-child {\n  width: 32px;\n  height: 32px;\n  background: #eef3fa;\n  color: #174c85;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"detail-card\"] > div > div:first-child {\n  text-transform: none;\n  letter-spacing: normal;\n  font-size: 12px;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"detail-card\"] > div > div:nth-child(2) {\n  font-size: 13px;\n  line-height: 1.45;\n}\n\n@media (min-width: 640px) {\n  [data-zion-agenda-premium]\n  [data-agenda-part=\"detail-card\"] > div {\n    display: grid;\n    grid-template-columns: minmax(105px,.7fr) minmax(0,1.3fr);\n    align-items: start;\n    gap: 8px;\n  }\n\n  [data-zion-agenda-premium]\n  [data-agenda-part=\"detail-card\"] > div > div {\n    min-width: 0;\n    margin-top: 0;\n    overflow-wrap: anywhere;\n  }\n}\n\n\n/* ZION Agenda R3.4 - balanced calendar view control */\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"toolbar\"]\n[data-agenda-view-switch=\"true\"] {\n  display: grid;\n  grid-template-columns: repeat(3,minmax(0,1fr));\n  align-items: stretch;\n  gap: 3px;\n  width: 214px;\n  max-width: 100%;\n  height: 44px;\n  box-sizing: border-box;\n  padding: 3px;\n  border: 1px solid #d5dfed;\n  border-radius: 11px;\n  background: #eaf0f7;\n  box-shadow: none;\n  flex-shrink: 0;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"toolbar\"]\n[data-agenda-view-switch=\"true\"] > button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 100%;\n  height: 100%;\n  min-width: 0;\n  min-height: 0;\n  box-sizing: border-box;\n  padding: 0 4px;\n  border: 0;\n  border-radius: 7px;\n  background: transparent;\n  box-shadow: none;\n  color: #334155;\n  font-size: 12px;\n  font-weight: 600;\n  line-height: 1;\n  white-space: nowrap;\n  transition:\n    background-color .15s ease,\n    color .15s ease;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"toolbar\"]\n[data-agenda-view-switch=\"true\"]\n> button[data-agenda-view-active=\"false\"]:not(:disabled):hover {\n  background: #dce7f5;\n  color: #073b66;\n  box-shadow: none;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"toolbar\"]\n[data-agenda-view-switch=\"true\"]\n> button[data-agenda-view-active=\"true\"] {\n  background:\n    linear-gradient(90deg,#061632 0%,#0b315d 50%,#174c85 100%);\n  color: #fff;\n  box-shadow: 0 1px 3px rgba(8,30,65,.17);\n  filter: none;\n}\n\n[data-zion-agenda-premium]\n[data-agenda-part=\"toolbar\"]\n[data-agenda-view-switch=\"true\"] > button:focus-visible {\n  outline: 2px solid #0563e8;\n  outline-offset: -2px;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  [data-zion-agenda-premium]\n  [data-agenda-view-switch=\"true\"] > button {\n    transition: none;\n  }\n}\n"}</style>
+
       <div className="flex h-full min-h-0 w-full flex-col overflow-hidden">
-        <div className="shrink-0 border-b border-gray-200 bg-white">
-          <div className="min-w-0 overflow-hidden border-b border-black/5 px-3 py-3 sm:px-4">
+        <div data-agenda-part="controls" className="shrink-0 border-b border-zion-border bg-zion-surface">
+          <div data-agenda-part="toolbar" className="min-w-0 overflow-hidden border-b border-zion-border px-3 py-2.5 sm:px-4">
             <div className="flex w-full min-w-0 flex-wrap items-center gap-2 lg:flex-nowrap lg:gap-1.5 lg:whitespace-nowrap">
               <button
                 onClick={(event) => {
@@ -3568,7 +3616,7 @@ export default function SchedulePage() {
                 }}
                 ref={scheduleDialogFallbackRef}
                 disabled={storeLoading || !organizationId || !activeStoreId}
-                className="min-h-11 shrink-0 rounded-lg bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-11 shrink-0 rounded-lg bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 + Novo compromisso
               </button>
@@ -3579,17 +3627,17 @@ export default function SchedulePage() {
                   openCreateBlockPanel();
                 }}
                 disabled={storeLoading || !organizationId || !activeStoreId}
-                className="min-h-11 shrink-0 rounded-lg bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-11 shrink-0 rounded-lg bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] px-3.5 py-2 text-xs font-semibold text-white hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm"
               >
                 Novo bloqueio
               </button>
 
-              <div className="mx-1 hidden h-5 w-px bg-black/10 sm:block" />
+              <div className="mx-1 hidden h-5 w-px bg-zion-border sm:block" />
 
               <button
                 type="button"
                 onClick={goToToday}
-                className="min-h-11 shrink-0 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-50"
+                className="min-h-11 shrink-0 rounded-lg bg-zion-surface px-3.5 py-2 text-xs font-semibold text-zion-primary ring-1 ring-zion-border hover:bg-zion-selected"
               >
                 Hoje
               </button>
@@ -3599,7 +3647,7 @@ export default function SchedulePage() {
                 onClick={goToPreviousPeriod}
                 aria-label="Período anterior"
                 title="Período anterior"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white text-lg font-semibold text-gray-700 ring-1 ring-black/10 hover:bg-gray-50 lg:h-8 lg:w-8"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-zion-surface text-lg font-semibold text-zion-accent ring-1 ring-zion-border hover:bg-zion-selected lg:h-8 lg:w-8"
               >
                 ‹
               </button>
@@ -3609,31 +3657,31 @@ export default function SchedulePage() {
                 onClick={goToNextPeriod}
                 aria-label="Próximo período"
                 title="Próximo período"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white text-lg font-semibold text-gray-700 ring-1 ring-black/10 hover:bg-gray-50 lg:h-8 lg:w-8"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-zion-surface text-lg font-semibold text-zion-accent ring-1 ring-zion-border hover:bg-zion-selected lg:h-8 lg:w-8"
               >
                 ›
               </button>
 
-              <div className="order-first w-full min-w-0 break-words text-sm font-bold text-gray-900 sm:text-base lg:order-none lg:ml-1 lg:mr-2 lg:w-auto lg:min-w-[180px]">
+              <div className="order-first w-full min-w-0 break-words text-sm font-bold text-zion-brand sm:text-base lg:order-none lg:ml-1 lg:mr-2 lg:w-auto lg:min-w-[180px]">
                 {formatPeriodLabel(viewDate, calendarView)}
               </div>
 
               <div className="flex w-full min-w-0 flex-wrap items-center gap-2 lg:ml-auto lg:w-auto lg:shrink-0 lg:flex-nowrap lg:gap-1.5">
-                <div className="flex shrink-0 rounded-lg bg-gray-100 p-0.5 ring-1 ring-black/5">
+                <div data-agenda-view-switch="true" className="flex shrink-0 rounded-lg bg-zion-canvas p-0.5 ring-1 ring-zion-border">
                   {(["day", "week", "month"] as CalendarView[]).map((view) => {
                     const label =
                       view === "day" ? "Dia" : view === "week" ? "Semana" : "Mês";
 
                     return (
-                      <button
+                      <button data-agenda-view-active={calendarView === view ? "true" : "false"} aria-pressed={calendarView === view}
                         key={view}
                         type="button"
                         onClick={() => changeCalendarView(view)}
                         className={[
                           "inline-flex min-h-11 items-center justify-center rounded-md px-3.5 py-2 text-xs font-semibold transition",
                           calendarView === view
-                            ? "bg-white text-gray-950 shadow-sm ring-1 ring-black/10"
-                            : "text-gray-600 hover:text-gray-950",
+                            ? "bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] text-white shadow-sm ring-1 ring-zion-primary"
+                            : "text-zion-muted hover:text-zion-primary",
                         ].join(" ")}
                       >
                         {label}
@@ -3643,49 +3691,44 @@ export default function SchedulePage() {
                 </div>
 
                 {refreshing ? (
-                  <div className="rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-semibold text-gray-600 ring-1 ring-black/10">
+                  <div role="status" aria-live="polite" className="sr-only">
                     Atualizando...
                   </div>
                 ) : null}
 
-                <button
+                <button aria-label="Recarregar agenda" title="Recarregar agenda" aria-busy={loading || refreshing}
                   onClick={() => void loadSchedule()}
                   disabled={loading || storeLoading || !organizationId || !activeStoreId}
-                  className="min-h-11 shrink-0 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-zion-surface shadow-sm ring-1 ring-zion-border transition hover:bg-zion-selected focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zion-accent disabled:cursor-not-allowed disabled:opacity-50 text-zion-accent"
                 >
-                  Recarregar
-                </button>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={"h-5 w-5 " + ((loading || refreshing) ? "motion-safe:animate-spin" : "")} aria-hidden="true" focusable="false"><path d="M20 4v6h-6 M20 10a8 8 0 1 0 0 5" /></svg>
+</button>
 
-                <button
+                <button aria-label={isExpanded ? "Sair do modo expandido" : "Expandir agenda"}
                   type="button"
                   onClick={() => void toggleScheduleFullscreen()}
-                  className={[
-                    "inline-flex min-h-11 items-center justify-center rounded-lg px-3.5 py-2 text-xs font-semibold transition",
-                    isExpanded
-                      ? "bg-slate-900 text-white hover:bg-slate-800"
-                      : "bg-white text-gray-900 ring-1 ring-black/10 hover:bg-gray-50",
-                  ].join(" ")}
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-zion-surface shadow-sm ring-1 ring-zion-border transition hover:bg-zion-selected focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zion-accent disabled:cursor-not-allowed disabled:opacity-50 text-zion-brand"
                   aria-pressed={isExpanded}
                   title={isExpanded ? "Sair do modo expandido" : "Expandir agenda"}
                 >
-                  {isExpanded ? "Sair do modo expandido" : "Expandir"}
-                </button>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true" focusable="false">{isExpanded ? (<path d="M3 9h6V3M21 9h-6V3M9 21v-6H3M15 21v-6h6M3 3l6 6M21 3l-6 6M3 21l6-6M21 21l-6-6" />) : (<path d="M9 3H3v6M15 3h6v6M3 15v6h6M21 15v6h-6M3 3l6 6M21 3l-6 6M3 21l6-6M21 21l-6-6" />)}</svg>
+</button>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
+          <div data-agenda-part="legend" className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               {SCHEDULE_TYPE_LEGEND.map((entry) => (
-                <div key={entry.value} className="flex items-center gap-1.5 text-[11px] font-medium text-gray-700">
+                <div key={entry.value} className="flex items-center gap-1.5 text-[11px] font-medium text-zion-brand">
                   <span className={`h-3 w-3 rounded-sm ${entry.dotClass}`} />
                   {entry.label}
                 </div>
               ))}
             </div>
 
-            <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 border-l border-black/10 pl-4 text-[11px] text-gray-600">
-              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+            <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 border-l border-zion-border pl-4 text-[11px] text-zion-muted">
+              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-zion-muted">
                 Status
               </span>
               <span>
@@ -3708,15 +3751,15 @@ export default function SchedulePage() {
           </div>
         ) : null}
 
-        <div className="min-h-0 flex-1 overflow-hidden">
-          <div className="flex h-full min-h-0 flex-col overflow-hidden bg-white">
+        <div data-agenda-part="calendar" className="min-h-0 flex-1 overflow-hidden">
+          <div className="flex h-full min-h-0 flex-col overflow-hidden bg-zion-surface">
             {loading || storeLoading ? (
-              <div className="flex min-h-0 flex-1 items-center justify-center text-sm text-gray-500">
+              <div className="flex min-h-0 flex-1 items-center justify-center text-sm text-zion-muted">
                 Carregando agenda...
               </div>
             ) : calendarView === "month" ? (
               <div className="flex min-h-0 flex-1 flex-col overflow-auto">
-                <div className="sticky top-0 z-20 grid min-w-[770px] grid-cols-7 border-b border-black/10 bg-white">
+                <div data-agenda-part="month-header" className="sticky top-0 z-20 grid min-w-[770px] grid-cols-7 border-b border-zion-border bg-zion-canvas">
                   {[
                     "Domingo",
                     "Segunda-feira",
@@ -3728,14 +3771,14 @@ export default function SchedulePage() {
                   ].map((label) => (
                     <div
                       key={label}
-                      className="border-r border-black/10 px-3 py-2.5 text-[11px] font-semibold text-gray-600 last:border-r-0"
+                      className="border-r border-zion-border px-3 py-2.5 text-[11px] font-semibold text-zion-muted last:border-r-0"
                     >
                       {label}
                     </div>
                   ))}
                 </div>
 
-                <div className="grid min-h-[780px] min-w-[770px] flex-1 grid-cols-7 grid-rows-6 border-l border-black/10">
+                <div className="grid min-h-[780px] min-w-[770px] flex-1 grid-cols-7 grid-rows-6 border-l border-zion-border">
                   {calendarDays.map((date) => {
                     const dayKey = toDateKey(date);
                     const dayItems = itemsByDate[dayKey] || [];
@@ -3765,9 +3808,9 @@ export default function SchedulePage() {
                           }
                         }}
                         className={[
-                          "min-h-[126px] cursor-pointer border-b border-r border-black/10 bg-white p-2 text-left transition hover:bg-slate-50/60",
-                          !isCurrentMonth ? "bg-gray-50/60 text-gray-400" : "",
-                          isSelected ? "ring-2 ring-inset ring-sky-500/40" : "",
+                          "min-h-[126px] cursor-pointer border-b border-r border-zion-border bg-zion-surface p-2 text-left transition hover:bg-zion-selected/40",
+                          !isCurrentMonth ? "bg-zion-canvas/60 text-gray-400" : "",
+                          isSelected ? "ring-2 ring-inset ring-zion-accent/40" : "",
                         ].join(" ")}
                       >
                         <div className="mb-1 flex items-center justify-between">
@@ -3775,16 +3818,16 @@ export default function SchedulePage() {
                             className={[
                               "inline-flex h-7 min-w-7 items-center justify-center rounded-full px-1.5 text-xs font-semibold",
                               isToday
-                                ? "bg-sky-600 text-white"
+                                ? "bg-zion-accent text-white"
                                 : isCurrentMonth
-                                ? "text-gray-900"
+                                ? "text-zion-brand"
                                 : "text-gray-400",
                             ].join(" ")}
                           >
                             {date.getUTCDate()}
                           </span>
                           {dayItems.length > 0 ? (
-                            <span className="text-[9px] text-gray-400">
+                            <span className="text-[9px] text-zion-muted">
                               {dayItems.length}
                             </span>
                           ) : null}
@@ -3792,7 +3835,7 @@ export default function SchedulePage() {
 
                         <div className="space-y-1">
                           {dayItems.slice(0, 4).map((item) => (
-                            <button
+                            <button data-agenda-event-type={item.itemKind === "block" ? "block" : String(item.itemType || "").toLowerCase()} data-agenda-status={String(item.status || "").toLowerCase()} data-agenda-part="event"
                               key={`${dayKey}-${item.itemId}`}
                               type="button"
                               onClick={(event) => {
@@ -3806,7 +3849,7 @@ export default function SchedulePage() {
                               )}`}
                               title={`${formatItemType(item.itemType)} · ${item.title} · ${formatClock(item.startAt, scheduleTimezoneName)}`}
                             >
-                              {getItemStatusPrefix(item)}
+                              <AgendaEventIcon item={item} />{getItemStatusPrefix(item)}
                               {formatClock(item.startAt, scheduleTimezoneName)} {item.title || "-"}
                             </button>
                           ))}
@@ -3820,7 +3863,7 @@ export default function SchedulePage() {
                                 setViewDate(date);
                                 setCalendarView("day");
                               }}
-                              className="px-1 text-[9px] font-semibold text-sky-700 hover:underline"
+                              className="px-1 text-[9px] font-semibold text-zion-accent hover:underline"
                             >
                               +{dayItems.length - 4} mais
                             </button>
@@ -3839,14 +3882,14 @@ export default function SchedulePage() {
                   className="min-h-0 flex-1 overflow-auto overscroll-contain"
                 >
                   <div className={calendarView === "week" ? "w-full min-w-[840px]" : "w-full min-w-0"}>
-                    <div
+                    <div data-agenda-part="timeline-header"
                       ref={timelineHeaderRef}
-                      className="sticky top-0 z-30 grid border-b border-black/10 bg-white shadow-[0_1px_0_rgba(0,0,0,0.03)]"
+                      className="sticky top-0 z-30 grid border-b border-zion-border bg-zion-canvas shadow-[0_1px_0_rgba(0,0,0,0.03)]"
                       style={{
                         gridTemplateColumns: `72px repeat(${visibleDays.length}, minmax(0, 1fr))`,
                       }}
                     >
-                      <div className="border-r border-black/10 bg-white" />
+                      <div className="border-r border-zion-border bg-zion-canvas" />
                       {visibleDays.map((date) => {
                         const dayKey = toDateKey(date);
                         const header = formatWeekHeader(date);
@@ -3854,7 +3897,7 @@ export default function SchedulePage() {
                         const isSelected = dayKey === selectedDateKey;
 
                         return (
-                          <button
+                          <button data-agenda-part="day-header" data-agenda-today={isToday ? "true" : "false"}
                             key={`header-${dayKey}`}
                             type="button"
                             onClick={() => {
@@ -3867,14 +3910,14 @@ export default function SchedulePage() {
                               }
                             }}
                             className={[
-                              "border-r border-black/10 px-3 py-3 text-left transition last:border-r-0 hover:bg-gray-50",
-                              isSelected ? "bg-sky-50/70" : "bg-white",
+                              "border-r border-zion-border px-3 py-3 text-left transition last:border-r-0 hover:bg-zion-selected/40",
+                              isSelected ? "bg-zion-selected/70" : "bg-zion-canvas",
                             ].join(" ")}
                           >
                             <div
                               className={[
                                 "text-[11px] font-semibold capitalize",
-                                isToday ? "text-sky-700" : "text-gray-500",
+                                isToday ? "text-zion-accent" : "text-zion-muted",
                               ].join(" ")}
                             >
                               {header.weekday}
@@ -3884,14 +3927,14 @@ export default function SchedulePage() {
                                 className={[
                                   "inline-flex h-9 min-w-9 items-center justify-center rounded-full px-1.5 text-xl font-medium",
                                   isToday
-                                    ? "bg-sky-600 text-white"
-                                    : "text-gray-900",
+                                    ? "bg-zion-accent text-white"
+                                    : "text-zion-brand",
                                 ].join(" ")}
                               >
                                 {header.day}
                               </span>
                               {calendarView === "day" ? (
-                                <span className="text-xs capitalize text-gray-500">
+                                <span className="text-xs capitalize text-zion-muted">
                                   {date.toLocaleDateString("pt-BR", {
                                     timeZone: "UTC",
                                     month: "long",
@@ -3913,14 +3956,14 @@ export default function SchedulePage() {
                       }}
                     >
                       <div
-                        className="relative border-r border-black/10 bg-white"
+                        className="relative border-r border-zion-border bg-zion-surface"
                         style={{ height: `${24 * TIMELINE_HOUR_HEIGHT}px` }}
                       >
                         {TIMELINE_HOURS.map((hour) => (
                           <div
                             key={`hour-label-${hour}`}
                             className={[
-                              "absolute left-0 right-0 pr-3 text-right text-[11px] font-medium text-gray-500",
+                              "absolute left-0 right-0 pr-3 text-right text-[11px] font-medium text-zion-muted",
                               hour === 0 ? "translate-y-0" : "-translate-y-1/2",
                             ].join(" ")}
                             style={{
@@ -3970,15 +4013,15 @@ export default function SchedulePage() {
                               }
                             }}
                             className={[
-                              "relative border-r border-black/10 last:border-r-0",
-                              isSelected ? "bg-sky-50/20" : "bg-white",
+                              "relative border-r border-zion-border last:border-r-0",
+                              isSelected ? "bg-zion-selected/20" : "bg-zion-surface",
                             ].join(" ")}
                             style={{ height: `${24 * TIMELINE_HOUR_HEIGHT}px` }}
                           >
                             {TIMELINE_HOURS.map((hour) => (
                               <div
                                 key={`${dayKey}-line-${hour}`}
-                                className="pointer-events-none absolute left-0 right-0 border-t border-gray-200"
+                                className="pointer-events-none absolute left-0 right-0 border-t border-zion-border"
                                 style={{ top: `${hour * TIMELINE_HOUR_HEIGHT}px` }}
                               />
                             ))}
@@ -3986,7 +4029,7 @@ export default function SchedulePage() {
                             {Array.from({ length: 24 }, (_, hour) => (
                               <div
                                 key={`${dayKey}-half-${hour}`}
-                                className="pointer-events-none absolute left-0 right-0 border-t border-dashed border-gray-100"
+                                className="pointer-events-none absolute left-0 right-0 border-t border-dashed border-zion-border/40"
                                 style={{
                                   top: `${
                                     hour * TIMELINE_HOUR_HEIGHT +
@@ -4010,7 +4053,7 @@ export default function SchedulePage() {
                               if (!position) return null;
 
                               return (
-                                <button
+                                <button data-agenda-event-type={item.itemKind === "block" ? "block" : String(item.itemType || "").toLowerCase()} data-agenda-status={String(item.status || "").toLowerCase()} data-agenda-part="event"
                                   key={`${dayKey}-${item.itemId}`}
                                   type="button"
                                   onClick={(event) => {
@@ -4032,7 +4075,7 @@ export default function SchedulePage() {
                                   title={`${formatItemType(item.itemType)} · ${item.title} · ${formatClock(item.startAt, scheduleTimezoneName)}–${formatClock(item.endAt, scheduleTimezoneName)}`}
                                 >
                                   <div className="truncate">
-                                    {getItemStatusPrefix(item)}
+                                    <AgendaEventIcon item={item} />{getItemStatusPrefix(item)}
                                     {item.title || formatItemType(item.itemType)}
                                   </div>
                                   {position.height >= 36 ? (
@@ -4053,14 +4096,14 @@ export default function SchedulePage() {
                   </div>
                 </div>
 
-                <div className="pointer-events-none absolute right-2 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-2">
+                <div data-agenda-part="timeline-arrows" className="pointer-events-none absolute right-2 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-2">
                   <button
                     type="button"
                     onClick={() => jumpToTimelineItem("up")}
                     disabled={timelineCounts.above === 0}
                     aria-label={`Ir ao compromisso anterior. ${timelineCounts.above} acima`}
                     title={`${timelineCounts.above} compromissos acima`}
-                    className="pointer-events-auto flex h-11 sm:h-8 w-11 sm:w-7 flex-col items-center justify-center rounded-md bg-white text-slate-900 shadow-md ring-1 ring-slate-300 transition hover:bg-slate-50 hover:ring-slate-400 disabled:cursor-default disabled:opacity-70"
+                    className="pointer-events-auto flex h-11 sm:h-8 w-11 sm:w-7 flex-col items-center justify-center rounded-md bg-zion-surface text-zion-accent shadow-md ring-1 ring-zion-border transition hover:bg-zion-selected hover:ring-zion-accent/40 disabled:cursor-default disabled:opacity-70"
                   >
                     <svg
                       aria-hidden="true"
@@ -4074,7 +4117,7 @@ export default function SchedulePage() {
                     >
                       <path d="m6 15 6-6 6 6" />
                     </svg>
-                    <span className="text-[9px] font-bold leading-none text-slate-900">
+                    <span className="text-[9px] font-bold leading-none text-zion-brand">
                       {timelineCounts.above}
                     </span>
                   </button>
@@ -4085,7 +4128,7 @@ export default function SchedulePage() {
                     disabled={timelineCounts.below === 0}
                     aria-label={`Ir ao proximo compromisso. ${timelineCounts.below} abaixo`}
                     title={`${timelineCounts.below} compromissos abaixo`}
-                    className="pointer-events-auto flex h-11 sm:h-8 w-11 sm:w-7 flex-col items-center justify-center rounded-md bg-white text-slate-900 shadow-md ring-1 ring-slate-300 transition hover:bg-slate-50 hover:ring-slate-400 disabled:cursor-default disabled:opacity-70"
+                    className="pointer-events-auto flex h-11 sm:h-8 w-11 sm:w-7 flex-col items-center justify-center rounded-md bg-zion-surface text-zion-accent shadow-md ring-1 ring-zion-border transition hover:bg-zion-selected hover:ring-zion-accent/40 disabled:cursor-default disabled:opacity-70"
                   >
                     <svg
                       aria-hidden="true"
@@ -4099,7 +4142,7 @@ export default function SchedulePage() {
                     >
                       <path d="m6 9 6 6 6-6" />
                     </svg>
-                    <span className="text-[9px] font-bold leading-none text-slate-900">
+                    <span className="text-[9px] font-bold leading-none text-zion-brand">
                       {timelineCounts.below}
                     </span>
                   </button>
@@ -4112,11 +4155,11 @@ export default function SchedulePage() {
 
         {selectedItem ? (
           <div
-            className="fixed inset-0 z-50 flex justify-end bg-black/30"
+            className="fixed inset-0 z-50 flex justify-end bg-slate-950/35"
             onClick={closeItemDetails}
           >
-            <div
-              className="flex h-dvh w-full min-w-0 max-w-full flex-col overflow-hidden bg-white shadow-2xl sm:h-full sm:max-w-xl" role="dialog" aria-modal="true" aria-labelledby="agenda-details-title"
+            <div data-agenda-dialog="agenda-details-title"
+              className="flex h-dvh w-full min-w-0 max-w-full flex-col overflow-hidden bg-zion-surface shadow-[-12px_0_40px_rgba(15,23,42,0.14)] sm:h-full sm:max-w-xl" role="dialog" aria-modal="true" aria-labelledby="agenda-details-title"
               ref={detailsDialogRef}
               tabIndex={-1}
               onClick={(event) => event.stopPropagation()}
@@ -4131,12 +4174,12 @@ export default function SchedulePage() {
                 closeItemDetails();
               }}
             >
-              <div className="flex items-start justify-between border-b border-black/10 px-5 py-4">
+              <div className="flex items-start justify-between border-b border-zion-border px-5 py-3.5 bg-zion-surface">
                 <div>
-                  <div className="text-xs font-semibold text-gray-500">
+                  <div className="text-xs font-semibold text-zion-muted">
                     {formatItemKind(selectedItem.itemKind)}
                   </div>
-                  <h3 id="agenda-details-title" className="mt-0.5 text-xl font-bold text-gray-900">
+                  <h3 id="agenda-details-title" className="mt-0.5 text-xl font-bold text-zion-brand"><AgendaEventIcon item={selectedItem} />
                     {selectedItem.title}
                   </h3>
                 </div>
@@ -4144,13 +4187,13 @@ export default function SchedulePage() {
                 <button
                   type="button"
                   onClick={closeItemDetails}
-                  className="rounded-lg bg-white min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-50"
+                  className="rounded-lg bg-zion-surface min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-zion-brand ring-1 ring-zion-border hover:bg-zion-selected/50"
                 >
                   Fechar
                 </button>
               </div>
 
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-5">
                 {saveErrorText ? (
                   <div className="mb-4 rounded-xl bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200">
                     {saveErrorText}
@@ -4166,7 +4209,7 @@ export default function SchedulePage() {
                     {formatStatus(selectedItem.status)}
                   </span>
 
-                  <span className="rounded-full bg-gray-50 px-2.5 py-0.5 text-[11px] font-semibold text-gray-700 ring-1 ring-gray-200">
+                  <span className="rounded-full bg-zion-canvas px-2.5 py-0.5 text-[11px] font-semibold text-zion-brand ring-1 ring-zion-border">
                     {formatItemType(selectedItem.itemType)}
                   </span>
                 </div>
@@ -4189,7 +4232,7 @@ export default function SchedulePage() {
                   <div className="mb-4 flex flex-wrap gap-2">
                     <button
                       onClick={startEditingSelectedItem}
-                      className="rounded-lg bg-black min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-white hover:opacity-90"
+                      className="rounded-lg bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-white hover:brightness-110 shadow-sm"
                     >
                       Editar
                     </button>
@@ -4207,7 +4250,7 @@ export default function SchedulePage() {
                         href={buildGoogleMapsDirectionsUrl(selectedItem.addressText) || "#"}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-50"
+                        className="rounded-lg bg-zion-surface px-3 py-1.5 text-xs font-semibold text-zion-brand ring-1 ring-zion-border hover:bg-zion-selected/50"
                       >
                         Abrir rota no Maps
                       </a>
@@ -4216,7 +4259,7 @@ export default function SchedulePage() {
                         type="button"
                         disabled
                         title="Adicione um endereço ao compromisso para abrir a rota no Maps."
-                        className="cursor-not-allowed rounded-lg bg-gray-50 min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-gray-400 ring-1 ring-black/5"
+                        className="cursor-not-allowed rounded-lg bg-zion-canvas min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-gray-400 ring-1 ring-zion-border"
                       >
                         Abrir rota no Maps
                       </button>
@@ -4228,7 +4271,7 @@ export default function SchedulePage() {
                   <div className="mb-4 flex flex-wrap gap-2">
                     <button
                       onClick={startEditingSelectedItem}
-                      className="rounded-lg bg-black min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-white hover:opacity-90"
+                      className="rounded-lg bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-white hover:brightness-110 shadow-sm"
                     >
                       Editar bloqueio
                     </button>
@@ -4244,10 +4287,10 @@ export default function SchedulePage() {
                 ) : null}
 
                 {selectedItem.itemKind === "appointment" && editMode && editForm ? (
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     <div className="grid gap-3 md:grid-cols-2">
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-gray-700">
+                        <label className="mb-1 block text-xs font-semibold text-zion-brand">
                           Título
                         </label>
                         <input
@@ -4257,12 +4300,12 @@ export default function SchedulePage() {
                               prev ? { ...prev, title: e.target.value } : prev
                             )
                           }
-                          className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                          className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                         />
                       </div>
 
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-gray-700">
+                        <label className="mb-1 block text-xs font-semibold text-zion-brand">
                           Tipo
                         </label>
                         <select
@@ -4278,7 +4321,7 @@ export default function SchedulePage() {
                                     : prev
                                 )
                           }
-                          className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                          className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                         >
                           <option value="technical_visit">Visita técnica</option>
                           <option value="installation">Instalação</option>
@@ -4292,7 +4335,7 @@ export default function SchedulePage() {
                       </div>
 
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-gray-700">
+                        <label className="mb-1 block text-xs font-semibold text-zion-brand">
                           Status
                         </label>
                         <select
@@ -4302,7 +4345,7 @@ export default function SchedulePage() {
                               prev ? { ...prev, status: e.target.value } : prev
                             )
                           }
-                          className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                          className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                         >
                           <option value="scheduled">Agendado</option>
                           <option value="rescheduled">Remarcado</option>
@@ -4312,7 +4355,7 @@ export default function SchedulePage() {
                       </div>
 
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-gray-700">
+                        <label className="mb-1 block text-xs font-semibold text-zion-brand">
                           Cliente
                         </label>
                         <input
@@ -4324,7 +4367,7 @@ export default function SchedulePage() {
                                 : prev
                             )
                           }
-                          className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                          className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                         />
                       </div>
 
@@ -4395,7 +4438,7 @@ export default function SchedulePage() {
                       />
 
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-gray-700">
+                        <label className="mb-1 block text-xs font-semibold text-zion-brand">
                           Telefone
                         </label>
                         <input
@@ -4412,12 +4455,12 @@ export default function SchedulePage() {
                           }
                           placeholder="(11) 99999-9999"
                           inputMode="numeric"
-                          className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                          className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                         />
                       </div>
 
                       <div>
-                        <label className="mb-1 block text-xs font-semibold text-gray-700">
+                        <label className="mb-1 block text-xs font-semibold text-zion-brand">
                           Endereço
                         </label>
                         <input
@@ -4429,13 +4472,13 @@ export default function SchedulePage() {
                                 : prev
                             )
                           }
-                          className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                          className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-gray-700">
+                      <label className="mb-1 block text-xs font-semibold text-zion-brand">
                         Observações
                       </label>
                       <textarea
@@ -4446,7 +4489,7 @@ export default function SchedulePage() {
                           )
                         }
                         rows={5}
-                        className="min-h-11 w-full rounded-xl border border-black/10 px-2.5 py-2 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                        className="min-h-11 w-full rounded-xl border border-zion-border px-2.5 py-2 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                       />
                     </div>
 
@@ -4454,7 +4497,7 @@ export default function SchedulePage() {
                       <button
                         onClick={() => void saveAppointmentEdit()}
                         disabled={savingEdit}
-                        className="rounded-lg bg-black min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-lg bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-white hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm"
                       >
                         {savingEdit ? "Salvando..." : "Salvar alterações"}
                       </button>
@@ -4462,7 +4505,7 @@ export default function SchedulePage() {
                       <button
                         onClick={cancelEditingSelectedItem}
                         disabled={savingEdit}
-                        className="rounded-lg bg-white min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-lg bg-zion-surface min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-zion-brand ring-1 ring-zion-border hover:bg-zion-selected/50 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         Cancelar edição
                       </button>
@@ -4502,7 +4545,7 @@ export default function SchedulePage() {
                             type="button"
                             onClick={() => setCompletionDecisionOpen(false)}
                             disabled={savingEdit}
-                            className="rounded-lg bg-white min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="rounded-lg bg-zion-surface min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-zion-brand ring-1 ring-zion-border hover:bg-zion-selected/50 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             Voltar
                           </button>
@@ -4513,9 +4556,9 @@ export default function SchedulePage() {
                 ) : null}
 
                 {selectedItem.itemKind === "block" && editMode && blockEditForm ? (
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-gray-700">
+                      <label className="mb-1 block text-xs font-semibold text-zion-brand">
                         Título
                       </label>
                       <input
@@ -4525,12 +4568,12 @@ export default function SchedulePage() {
                             prev ? { ...prev, title: e.target.value } : prev
                           )
                         }
-                        className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                        className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                       />
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-gray-700">
+                      <label className="mb-1 block text-xs font-semibold text-zion-brand">
                         Tipo do bloqueio
                       </label>
                       <select
@@ -4540,7 +4583,7 @@ export default function SchedulePage() {
                             prev ? { ...prev, blockType: e.target.value } : prev
                           )
                         }
-                        className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                        className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                       >
                         <option value="manual_block">Bloqueio manual</option>
                         <option value="personal_unavailable">Indisponível</option>
@@ -4619,7 +4662,7 @@ export default function SchedulePage() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-gray-700">
+                      <label className="mb-1 block text-xs font-semibold text-zion-brand">
                         Observações
                       </label>
                       <textarea
@@ -4630,7 +4673,7 @@ export default function SchedulePage() {
                           )
                         }
                         rows={5}
-                        className="min-h-11 w-full rounded-xl border border-black/10 px-2.5 py-2 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                        className="min-h-11 w-full rounded-xl border border-zion-border px-2.5 py-2 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                       />
                     </div>
 
@@ -4638,7 +4681,7 @@ export default function SchedulePage() {
                       <button
                         onClick={() => void saveBlockEdit()}
                         disabled={savingEdit}
-                        className="rounded-lg bg-black min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-lg bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-white hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm"
                       >
                         {savingEdit ? "Salvando..." : "Salvar bloqueio"}
                       </button>
@@ -4646,7 +4689,7 @@ export default function SchedulePage() {
                       <button
                         onClick={cancelEditingSelectedItem}
                         disabled={savingEdit}
-                        className="rounded-lg bg-white min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-lg bg-zion-surface min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-zion-brand ring-1 ring-zion-border hover:bg-zion-selected/50 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         Cancelar edição
                       </button>
@@ -4655,102 +4698,126 @@ export default function SchedulePage() {
                 ) : null}
 
                 {!editMode ? (
-                  <div className="space-y-3">
-                    <div className="rounded-xl bg-gray-50 p-3">
-                      <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <div className="space-y-2.5">
+                    <div data-agenda-part="detail-card" className="flex items-start gap-3 rounded-xl border border-zion-border bg-zion-canvas px-3 py-2.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+<span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zion-border bg-zion-surface text-zion-brand shadow-sm"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
+<div className="min-w-0 flex-1 break-words">
+                      <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                         Início
                       </div>
-                      <div className="mt-0.5 text-xs font-medium text-gray-900">
+                      <div className="mt-0.5 text-xs font-medium text-zion-brand">
                         {formatDateTime(selectedItem.startAt, scheduleTimezoneName)}
                       </div>
                     </div>
+</div>
 
-                    <div className="rounded-xl bg-gray-50 p-3">
-                      <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <div data-agenda-part="detail-card" className="flex items-start gap-3 rounded-xl border border-zion-border bg-zion-canvas px-3 py-2.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+<span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zion-border bg-zion-surface text-zion-brand shadow-sm"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
+<div className="min-w-0 flex-1 break-words">
+                      <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                         Fim
                       </div>
-                      <div className="mt-0.5 text-xs font-medium text-gray-900">
+                      <div className="mt-0.5 text-xs font-medium text-zion-brand">
                         {formatDateTime(selectedItem.endAt, scheduleTimezoneName)}
                       </div>
                     </div>
+</div>
 
-                    <div className="rounded-xl bg-gray-50 p-3">
-                      <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <div data-agenda-part="detail-card" className="flex items-start gap-3 rounded-xl border border-zion-border bg-zion-canvas px-3 py-2.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+<span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zion-border bg-zion-surface text-zion-brand shadow-sm"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/></svg></span>
+<div className="min-w-0 flex-1 break-words">
+                      <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                         Cliente
                       </div>
-                      <div className="mt-0.5 text-xs font-medium text-gray-900">
+                      <div className="mt-0.5 text-xs font-medium text-zion-brand">
                         {selectedItem.customerName || "-"}
                       </div>
-                      <div className="mt-0.5 text-[11px] text-gray-500">
+                      <div className="mt-0.5 text-[11px] text-zion-muted">
                         {formatPhone(selectedItem.customerPhone)}
                       </div>
                     </div>
+</div>
 
                     {selectedItem.itemKind === "appointment" ? (
                       <div className="grid gap-3 md:grid-cols-2">
-                        <div className="rounded-xl bg-gray-50 p-3">
-                          <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        <div data-agenda-part="detail-card" className="flex items-start gap-3 rounded-xl border border-zion-border bg-zion-canvas px-3 py-2.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+<span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zion-border bg-zion-surface text-zion-brand shadow-sm"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]"><path d="M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/><path d="M14 11a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2"/></svg></span>
+<div className="min-w-0 flex-1 break-words">
+                          <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                             Lead vinculado
                           </div>
-                          <div className="mt-0.5 text-xs font-medium text-gray-900">
+                          <div className="mt-0.5 text-xs font-medium text-zion-brand">
                             {selectedItemLeadOption?.leadName || selectedItem.customerName || (selectedItem.leadId ? "Lead vinculado" : "-")}
                           </div>
-                          <div className="mt-1 break-all text-xs text-gray-500">
+                          <div className="mt-1 break-all text-xs text-zion-muted">
                             {selectedItem.leadId || "Sem lead vinculado"}
                           </div>
                           {selectedItemLeadOption?.leadState ? (
-                            <div className="mt-0.5 text-[11px] text-gray-500">
+                            <div className="mt-0.5 text-[11px] text-zion-muted">
                               Etapa atual: {selectedItemLeadOption.leadState}
                             </div>
                           ) : null}
                         </div>
+</div>
 
-                        <div className="rounded-xl bg-gray-50 p-3">
-                          <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        <div data-agenda-part="detail-card" className="flex items-start gap-3 rounded-xl border border-zion-border bg-zion-canvas px-3 py-2.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+<span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zion-border bg-zion-surface text-zion-brand shadow-sm"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]"><path d="M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/><path d="M14 11a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2"/></svg></span>
+<div className="min-w-0 flex-1 break-words">
+                          <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                             Conversa vinculada
                           </div>
-                          <div className="mt-0.5 text-xs font-medium text-gray-900">
+                          <div className="mt-0.5 text-xs font-medium text-zion-brand">
                             {selectedItem.conversationId ? "Conversa conectada" : "Sem conversa vinculada"}
                           </div>
-                          <div className="mt-1 break-all text-xs text-gray-500">
+                          <div className="mt-1 break-all text-xs text-zion-muted">
                             {selectedItem.conversationId || "-"}
                           </div>
                           {selectedItem.conversationId && selectedItemLeadOption?.conversationId === selectedItem.conversationId ? (
-                            <div className="mt-0.5 text-[11px] text-gray-500">
+                            <div className="mt-0.5 text-[11px] text-zion-muted">
                               Status: {selectedItemLeadOption.conversationStatus || "-"}
                               {selectedItemLeadOption.isHumanActive ? " • Humano ativo" : " • IA ativa"}
                             </div>
                           ) : null}
                         </div>
+</div>
                       </div>
                     ) : null}
 
-                    <div className="rounded-xl bg-gray-50 p-3">
-                      <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <div data-agenda-part="detail-card" className="flex items-start gap-3 rounded-xl border border-zion-border bg-zion-canvas px-3 py-2.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+<span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zion-border bg-zion-surface text-zion-brand shadow-sm"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+<div className="min-w-0 flex-1 break-words">
+                      <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                         Endereço
                       </div>
-                      <div className="mt-0.5 whitespace-pre-wrap text-xs font-medium text-gray-900">
+                      <div className="mt-0.5 whitespace-pre-wrap text-xs font-medium text-zion-brand">
                         {selectedItem.addressText || "-"}
                       </div>
                     </div>
+</div>
 
-                    <div className="rounded-xl bg-gray-50 p-3">
-                      <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <div data-agenda-part="detail-card" className="flex items-start gap-3 rounded-xl border border-zion-border bg-zion-canvas px-3 py-2.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+<span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zion-border bg-zion-surface text-zion-brand shadow-sm"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg></span>
+<div className="min-w-0 flex-1 break-words">
+                      <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                         Observações
                       </div>
-                      <div className="mt-0.5 whitespace-pre-wrap text-xs font-medium text-gray-900">
+                      <div className="mt-0.5 whitespace-pre-wrap text-xs font-medium text-zion-brand">
                         {selectedItem.notes || "-"}
                       </div>
                     </div>
+</div>
 
-                    <div className="rounded-xl bg-gray-50 p-3">
-                      <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <div data-agenda-part="detail-card" className="flex items-start gap-3 rounded-xl border border-zion-border bg-zion-canvas px-3 py-2.5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+<span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zion-border bg-zion-surface text-zion-brand shadow-sm"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></span>
+<div className="min-w-0 flex-1 break-words">
+                      <div className="text-xs font-semibold uppercase tracking-wide text-zion-muted">
                         Origem
                       </div>
-                      <div className="mt-0.5 text-xs font-medium text-gray-900">
+                      <div className="mt-0.5 text-xs font-medium text-zion-brand">
                         {selectedItem.source || "-"}
                       </div>
                     </div>
+</div>
                   </div>
                 ) : null}
               </div>
@@ -4760,11 +4827,11 @@ export default function SchedulePage() {
 
         {createBlockOpen ? (
           <div
-            className="fixed inset-0 z-50 flex justify-end bg-black/30"
+            className="fixed inset-0 z-50 flex justify-end bg-slate-950/35"
             onClick={closeCreateBlockPanel}
           >
-            <div
-              className="flex h-dvh w-full min-w-0 max-w-full flex-col overflow-hidden bg-white shadow-2xl sm:h-full sm:max-w-[min(92vw,640px)]" role="dialog" aria-modal="true" aria-labelledby="agenda-block-title"
+            <div data-agenda-dialog="agenda-block-title"
+              className="flex h-dvh w-full min-w-0 max-w-full flex-col overflow-hidden bg-zion-surface shadow-[-12px_0_40px_rgba(15,23,42,0.14)] sm:h-full sm:max-w-[min(92vw,640px)]" role="dialog" aria-modal="true" aria-labelledby="agenda-block-title"
               ref={createBlockDialogRef}
               tabIndex={-1}
               onClick={(event) => event.stopPropagation()}
@@ -4779,12 +4846,12 @@ export default function SchedulePage() {
                 closeCreateBlockPanel();
               }}
             >
-              <div className="flex items-start justify-between border-b border-black/10 px-5 py-4">
+              <div className="flex items-start justify-between border-b border-zion-border px-5 py-3.5 bg-zion-surface">
                 <div>
-                  <div className="text-xs font-semibold text-gray-500">
+                  <div className="text-xs font-semibold text-zion-muted">
                     Novo bloqueio
                   </div>
-                  <h3 id="agenda-block-title" className="mt-0.5 text-xl font-bold text-gray-900">
+                  <h3 id="agenda-block-title" className="mt-0.5 text-xl font-bold text-zion-brand">
                     Criar bloqueio manual
                   </h3>
                 </div>
@@ -4792,22 +4859,22 @@ export default function SchedulePage() {
                 <button
                   type="button"
                   onClick={closeCreateBlockPanel}
-                  className="rounded-lg bg-white min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-50"
+                  className="rounded-lg bg-zion-surface min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-zion-brand ring-1 ring-zion-border hover:bg-zion-selected/50"
                 >
                   Fechar
                 </button>
               </div>
 
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-5">
                 {blockErrorText ? (
                   <div className="mb-4 rounded-xl bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200">
                     {blockErrorText}
                   </div>
                 ) : null}
 
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-gray-700">
+                    <label className="mb-1 block text-xs font-semibold text-zion-brand">
                       Título
                     </label>
                     <input
@@ -4819,12 +4886,12 @@ export default function SchedulePage() {
                         }))
                       }
                       placeholder="Ex.: Consulta médica, viagem, equipe ocupada..."
-                      className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                      className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-gray-700">
+                    <label className="mb-1 block text-xs font-semibold text-zion-brand">
                       Tipo do bloqueio
                     </label>
                     <select
@@ -4835,7 +4902,7 @@ export default function SchedulePage() {
                           blockType: e.target.value,
                         }))
                       }
-                      className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                      className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                     >
                       <option value="manual_block">Bloqueio manual</option>
                       <option value="personal_unavailable">Indisponível</option>
@@ -4846,7 +4913,7 @@ export default function SchedulePage() {
                   </div>
 
                   <div className="hidden">
-                    <label className="mb-1 block text-xs font-semibold text-gray-700">
+                    <label className="mb-1 block text-xs font-semibold text-zion-brand">
                       Opportunity comercial
                     </label>
                     <select
@@ -4861,7 +4928,7 @@ export default function SchedulePage() {
                         appointmentCreateForm.appointmentType !== "technical_visit" ||
                         !appointmentCreateForm.leadId
                       }
-                      className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs disabled:cursor-not-allowed disabled:bg-gray-50"
+                      className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs disabled:cursor-not-allowed disabled:bg-zion-canvas"
                     >
                       <option value="">Sem vínculo comercial</option>
                       {commercialOpportunitySelectOptions.map((opportunity) => (
@@ -4871,7 +4938,7 @@ export default function SchedulePage() {
                         </option>
                       ))}
                     </select>
-                    <div className="mt-0.5 text-[11px] text-gray-500">
+                    <div className="mt-0.5 text-[11px] text-zion-muted">
                       {appointmentCreateForm.appointmentType !== "technical_visit"
                         ? "A projeção automática só se aplica a visita técnica."
                         : loadingLeadCommercialOpportunityOptions
@@ -4935,7 +5002,7 @@ export default function SchedulePage() {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-gray-700">
+                    <label className="mb-1 block text-xs font-semibold text-zion-brand">
                       Observações
                     </label>
                     <textarea
@@ -4947,15 +5014,15 @@ export default function SchedulePage() {
                         }))
                       }
                       rows={5}
-                      className="min-h-11 w-full rounded-xl border border-black/10 px-2.5 py-2 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                      className="min-h-11 w-full rounded-xl border border-zion-border px-2.5 py-2 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                     />
                   </div>
 
-                  <div className="flex flex-wrap gap-2 pt-1">
+                  <div className="flex flex-wrap items-center gap-2 pt-2">
                     <button
                       onClick={() => void saveNewBlock()}
                       disabled={savingBlock}
-                      className="rounded-lg bg-black min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-lg bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-2 sm:text-xs font-semibold text-white hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm sm:px-5"
                     >
                       {savingBlock ? "Salvando..." : "Salvar bloqueio"}
                     </button>
@@ -4963,7 +5030,7 @@ export default function SchedulePage() {
                     <button
                       onClick={closeCreateBlockPanel}
                       disabled={savingBlock}
-                      className="rounded-lg bg-white min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-lg bg-zion-surface min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-2 sm:text-xs font-semibold text-zion-brand ring-1 ring-zion-border hover:bg-zion-selected/50 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm sm:px-4"
                     >
                       Cancelar
                     </button>
@@ -4976,11 +5043,11 @@ export default function SchedulePage() {
 
         {createAppointmentOpen ? (
           <div
-            className="fixed inset-0 z-50 flex justify-end bg-black/30"
+            className="fixed inset-0 z-50 flex justify-end bg-slate-950/35"
             onClick={closeCreateAppointmentPanel}
           >
-            <div
-              className="flex h-dvh w-full min-w-0 max-w-full flex-col overflow-hidden bg-white shadow-2xl sm:h-full sm:max-w-[min(92vw,640px)]" role="dialog" aria-modal="true" aria-labelledby="agenda-appointment-title"
+            <div data-agenda-dialog="agenda-appointment-title"
+              className="flex h-dvh w-full min-w-0 max-w-full flex-col overflow-hidden bg-zion-surface shadow-[-12px_0_40px_rgba(15,23,42,0.14)] sm:h-full sm:max-w-[min(92vw,640px)]" role="dialog" aria-modal="true" aria-labelledby="agenda-appointment-title"
               ref={createAppointmentDialogRef}
               tabIndex={-1}
               onClick={(event) => event.stopPropagation()}
@@ -4995,12 +5062,12 @@ export default function SchedulePage() {
                 closeCreateAppointmentPanel();
               }}
             >
-              <div className="flex items-start justify-between border-b border-black/10 px-5 py-4">
+              <div className="flex items-start justify-between border-b border-zion-border px-5 py-3.5 bg-zion-surface">
                 <div>
-                  <div className="text-xs font-semibold text-gray-500">
+                  <div className="text-xs font-semibold text-zion-muted">
                     Novo compromisso
                   </div>
-                  <h3 id="agenda-appointment-title" className="mt-0.5 text-xl font-bold text-gray-900">
+                  <h3 id="agenda-appointment-title" className="mt-0.5 text-xl font-bold text-zion-brand">
                     Criar compromisso manual
                   </h3>
                 </div>
@@ -5008,13 +5075,13 @@ export default function SchedulePage() {
                 <button
                   type="button"
                   onClick={closeCreateAppointmentPanel}
-                  className="rounded-lg bg-white min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-50"
+                  className="rounded-lg bg-zion-surface min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-zion-brand ring-1 ring-zion-border hover:bg-zion-selected/50"
                 >
                   Fechar
                 </button>
               </div>
 
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-5">
                 {appointmentCreateErrorText ? (
                   <div className="mb-4 rounded-xl bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200">
                     <div>{appointmentCreateErrorText}</div>
@@ -5033,9 +5100,9 @@ export default function SchedulePage() {
                   </div>
                 ) : null}
 
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-gray-700">
+                    <label className="mb-1 block text-xs font-semibold text-zion-brand">
                       Título
                     </label>
                     <input
@@ -5047,13 +5114,13 @@ export default function SchedulePage() {
                         }))
                       }
                       placeholder="Ex.: Visita técnica na casa do cliente"
-                      className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                      className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                     />
                   </div>
 
                   <div className="grid gap-3 md:grid-cols-2">
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-gray-700">
+                      <label className="mb-1 block text-xs font-semibold text-zion-brand">
                         Tipo
                       </label>
                       <select
@@ -5088,7 +5155,7 @@ export default function SchedulePage() {
                               });
                             }
                           }}
-                        className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                        className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                       >
                         <option value="technical_visit">Visita técnica</option>
                         <option value="installation">Instalação</option>
@@ -5102,7 +5169,7 @@ export default function SchedulePage() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-gray-700">
+                      <label className="mb-1 block text-xs font-semibold text-zion-brand">
                         Status inicial
                       </label>
                       <select
@@ -5113,7 +5180,7 @@ export default function SchedulePage() {
                             status: e.target.value,
                           }))
                         }
-                        className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                        className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                       >
                         <option value="scheduled">Agendado</option>
                         <option value="rescheduled">Remarcado</option>
@@ -5177,13 +5244,13 @@ export default function SchedulePage() {
 
                   <div className="grid gap-3 md:grid-cols-2">
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-gray-700">
+                      <label className="mb-1 block text-xs font-semibold text-zion-brand">
                         Lead vinculado
                       </label>
                       <select
                         value={appointmentCreateForm.leadId}
                         onChange={(e) => handleAppointmentLeadChange(e.target.value)}
-                        className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                        className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                       >
                         <option value="">Sem vínculo manual</option>
                         {leadOptions.map((lead) => (
@@ -5192,7 +5259,7 @@ export default function SchedulePage() {
                           </option>
                         ))}
                       </select>
-                      <div className="mt-0.5 text-[11px] text-gray-500">
+                      <div className="mt-0.5 text-[11px] text-zion-muted">
                         {loadingLeadOptions
                           ? "Carregando leads da loja..."
                           : createLeadConversationState.status === "loading"
@@ -5204,16 +5271,16 @@ export default function SchedulePage() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-gray-700">
+                      <label className="mb-1 block text-xs font-semibold text-zion-brand">
                         Conversa vinculada
                       </label>
                       <input
                         value={effectiveCreateConversationId}
                         readOnly
                         placeholder="Será preenchida automaticamente pelo lead"
-                        className="min-h-11 w-full rounded-lg border border-black/10 bg-gray-50 px-2.5 py-1.5 text-base text-gray-600 outline-none sm:min-h-0 sm:text-xs"
+                        className="min-h-11 w-full rounded-lg border border-zion-border bg-zion-canvas px-2.5 py-1.5 text-base text-zion-muted outline-none sm:min-h-0 sm:text-xs"
                       />
-                      <div className="mt-0.5 text-[11px] text-gray-500">
+                      <div className="mt-0.5 text-[11px] text-zion-muted">
                         {createLeadConversationState.status === "loading"
                           ? "Buscando a conversa mais recente desse lead..."
                           : createLeadConversationState.status === "resolved"
@@ -5229,7 +5296,7 @@ export default function SchedulePage() {
 
                   {appointmentCreateForm.appointmentType === "technical_visit" ? (
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-gray-700">
+                      <label className="mb-1 block text-xs font-semibold text-zion-brand">
                         Oportunidade vinculada
                       </label>
                       <select
@@ -5258,7 +5325,7 @@ export default function SchedulePage() {
                             }
                           }}
                         disabled={!appointmentCreateForm.leadId}
-                        className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs disabled:cursor-not-allowed disabled:bg-gray-50"
+                        className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs disabled:cursor-not-allowed disabled:bg-zion-canvas"
                       >
                         <option value="">
                           Selecione a oportunidade comercial
@@ -5274,7 +5341,7 @@ export default function SchedulePage() {
                           </option>
                         ))}
                       </select>
-                      <div className="mt-0.5 text-[11px] text-gray-500">
+                      <div className="mt-0.5 text-[11px] text-zion-muted">
                         {!appointmentCreateForm.leadId
                           ? "Escolha primeiro o lead para listar as opportunities compatíveis."
                           : loadingLeadCommercialOpportunityOptions
@@ -5287,7 +5354,7 @@ export default function SchedulePage() {
                   ) : null}
 
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-gray-700">
+                    <label className="mb-1 block text-xs font-semibold text-zion-brand">
                       Cliente
                     </label>
                     <input
@@ -5299,12 +5366,12 @@ export default function SchedulePage() {
                         }))
                       }
                       placeholder="Nome do cliente"
-                      className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                      className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-gray-700">
+                    <label className="mb-1 block text-xs font-semibold text-zion-brand">
                       Telefone
                     </label>
                     <input
@@ -5317,12 +5384,12 @@ export default function SchedulePage() {
                       }
                       placeholder="(11) 99999-9999"
                       inputMode="numeric"
-                      className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                      className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-gray-700">
+                    <label className="mb-1 block text-xs font-semibold text-zion-brand">
                       Endereço
                     </label>
                     <input
@@ -5338,17 +5405,17 @@ export default function SchedulePage() {
                           }));
                         }}
                       placeholder="Endereço do atendimento"
-                      className="min-h-11 w-full rounded-lg border border-black/10 px-2.5 py-1.5 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                      className="min-h-11 w-full rounded-lg border border-zion-border px-2.5 py-1.5 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                     />
                       {appointmentCustomerLocationHint ? (
-                        <div className="mt-1 text-[11px] text-gray-500">
+                        <div className="mt-1 text-[11px] text-zion-muted">
                           {appointmentCustomerLocationHint}
                         </div>
                       ) : null}
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-gray-700">
+                    <label className="mb-1 block text-xs font-semibold text-zion-brand">
                       Observações
                     </label>
                     <textarea
@@ -5360,25 +5427,25 @@ export default function SchedulePage() {
                         }))
                       }
                       rows={5}
-                      className="min-h-11 w-full rounded-xl border border-black/10 px-2.5 py-2 text-base outline-none focus:border-black sm:min-h-0 sm:text-xs"
+                      className="min-h-11 w-full rounded-xl border border-zion-border px-2.5 py-2 text-base outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:min-h-0 sm:text-xs"
                     />
                   </div>
 
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <button
-                      onClick={() => void saveNewAppointment()}
-                      disabled={savingAppointmentCreate}
-                      className="rounded-lg bg-black min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {savingAppointmentCreate ? "Salvando..." : "Salvar compromisso"}
-                    </button>
-
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zion-border pt-3">
                     <button
                       onClick={closeCreateAppointmentPanel}
                       disabled={savingAppointmentCreate}
-                      className="rounded-lg bg-white min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-1.5 sm:text-xs font-semibold text-gray-900 ring-1 ring-black/10 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-lg bg-zion-surface min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-2 sm:text-xs font-semibold text-zion-brand ring-1 ring-zion-border hover:bg-zion-selected/50 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm sm:px-4"
                     >
                       Cancelar
+                    </button>
+
+                    <button
+                      onClick={() => void saveNewAppointment()}
+                      disabled={savingAppointmentCreate}
+                      className="rounded-lg bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] min-h-11 px-3 py-2 text-sm sm:min-h-0 sm:py-2 sm:text-xs font-semibold text-white hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm inline-flex items-center justify-center gap-2 sm:px-5"
+                    ><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 13v5M9.5 15.5h5"/></svg>
+                      {savingAppointmentCreate ? "Salvando..." : "Salvar compromisso"}
                     </button>
                   </div>
                 </div>
