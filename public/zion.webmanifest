@@ -1,0 +1,25 @@
+{
+  "id": "/dashboard",
+  "name": "ZION",
+  "short_name": "ZION",
+  "lang": "pt-BR",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#061632",
+  "icons": [
+    {
+      "src": "/branding/zion-official-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/branding/zion-official-mark.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

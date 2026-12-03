@@ -61,7 +61,12 @@ function isPublicPath(pathname: string): boolean {
   return (
     PUBLIC_PATHS.has(pathname) ||
     pathname.startsWith("/_next/") ||
-    pathname === "/favicon.ico"
+    pathname === "/favicon.ico" ||
+    pathname === "/zion.webmanifest" ||
+    pathname === "/zion-admin.webmanifest" ||
+    pathname === "/branding/zion-official-mark.png" ||
+    pathname === "/branding/zion-official-icon-192.png" ||
+    pathname === "/branding/zion-official-apple-180.png"
   );
 }
 

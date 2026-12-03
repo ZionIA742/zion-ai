@@ -13,6 +13,9 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
+  manifest: "/zion.webmanifest",
+  icons: { apple: [{ url: "/branding/zion-official-apple-180.png", sizes: "180x180", type: "image/png" }] },
+  appleWebApp: { capable: true, title: "ZION" },
   title: "Zion AI",
   description: "IA comercial para lojas de piscinas",
 }

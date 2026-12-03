@@ -1,0 +1,25 @@
+{
+  "id": "/zion-admin",
+  "name": "ZION ADM",
+  "short_name": "ZION ADM",
+  "lang": "pt-BR",
+  "start_url": "/zion-admin",
+  "scope": "/zion-admin",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#061632",
+  "icons": [
+    {
+      "src": "/branding/zion-official-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/branding/zion-official-mark.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
