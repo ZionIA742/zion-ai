@@ -245,6 +245,30 @@ function matchesSearch(value: string, search: string) {
   return normalizeText(value).includes(normalizedSearch);
 }
 
+const helpIconPaths: Record<string, string> = {
+  comecando: "M4 14c-1 2-1 4-1 7 3 0 5 0 7-1m-2-7 3 3m-5-4 1-5 5-1m-2 10 5-1 1-5M8 13c1-5 5-9 13-10 0 8-4 12-9 13l-4-3Z M15 9a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0Z",
+  dashboard: "M4 19V9h4v10H4ZM10 19V4h4v15h-4ZM16 19v-7h4v7h-4Z",
+  crm: "M15 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2m10-14a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm9 14v-2a4 4 0 0 0-3-3.9M16 3a4 4 0 0 1 0 8",
+  inbox: "M4 4h16l2 10v5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-5L4 4Zm-2 10h6l2 3h4l2-3h6",
+  agenda: "M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm2-2v4m10-4v4M3 10h18M8 15h2m4 0h2",
+  "ia-vendedora": "M12 3l2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3L12 3ZM5 3v4M3 5h4m13 12v4m-2-2h4",
+  "ia-assistente": "M12 3v3M9 3h6M5 7h14a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3Zm3 5h.01M16 12h.01M9 16h6",
+  catalogo: "M12 2 3 7v10l9 5 9-5V7l-9-5ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5",
+  configuracoes: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM10 2h4l.7 3 2 .9 2.6-1.6 2.4 3.5-2.1 2.3.1 2.8 2.1 2.3-2.4 3.5-2.6-1.6-2 .9-.7 3h-4l-.7-3-2-.9-2.6 1.6-2.4-3.5 2.1-2.3-.1-2.8L2.2 7.8l2.4-3.5L7.2 6l2-.9L10 2Z",
+  search: "M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-2.3 5.7L22 22",
+  faq: "M3 3h15a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm5 5a3 3 0 0 1 6 0c0 2-3 2-3 4m0 2h.01",
+  limits: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v6m0-10h.01",
+  responsibilities: "M12 2 3.5 6v6c0 5 3.5 8 8.5 10 5-2 8.5-5 8.5-10V6L12 2ZM8 12l3 3 5-6",
+};
+
+function HelpVisualIcon({ name, className = "h-5 w-5 shrink-0" }: { name: string; className?: string }) {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d={helpIconPaths[name] ?? helpIconPaths.limits} />
+    </svg>
+  );
+}
+
 export default function HelpPage() {
   const [search, setSearch] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -286,72 +310,72 @@ export default function HelpPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 text-gray-950">
-      <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+    <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-3.5 text-zion-brand">
+      <section className="rounded-2xl border border-zion-border bg-white p-4 shadow-[0_3px_12px_rgba(15,35,65,0.07)] sm:px-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-gray-500">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-zion-muted">
               Central de Ajuda
             </p>
-            <h1 className="mt-1 text-xl font-bold tracking-tight text-gray-950">
+            <h1 className="mt-1 text-xl font-bold tracking-tight text-zion-brand sm:text-2xl">
               Como usar o ZION
             </h1>
           </div>
 
-          <label className="relative block w-full lg:max-w-md">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">
-              🔎
+          <label className="relative block w-full lg:w-[46%] lg:max-w-xl">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zion-brand">
+              <HelpVisualIcon name="search" className="h-[19px] w-[19px]" />
             </span>
             <input
               type="search"
+              aria-label="Pesquisar na Central de Ajuda"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Procure uma dúvida ou digite uma pergunta..."
-              className="h-10 w-full rounded-xl border border-gray-300 bg-white pl-9 pr-3 text-base sm:text-sm outline-none transition placeholder:text-gray-400 focus:border-gray-900"
+              className="h-11 w-full rounded-xl border border-zion-border bg-[#FAFBFD] pl-10 pr-3 text-base sm:text-sm text-zion-brand shadow-sm outline-none transition placeholder:text-zion-muted focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
             />
           </label>
         </div>
       </section>
 
       {!hasResults ? (
-        <section className="rounded-2xl border border-dashed border-gray-300 bg-white p-5 text-sm text-gray-600 shadow-sm">
+        <section className="rounded-2xl border border-dashed border-zion-border bg-white p-5 text-sm text-zion-muted shadow-sm">
           Nenhum resultado encontrado. Tente procurar por palavras como CRM, agenda,
           pagamento, IA, catálogo, desconto ou Pix.
         </section>
       ) : null}
 
       {filteredTopics.length > 0 ? (
-        <section className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        <section className="grid items-start gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
           {filteredTopics.map((topic) => {
             const isOpen = openId === topic.id;
 
             return (
               <article
                 key={topic.id}
-                className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm"
+                className="min-w-0 overflow-hidden rounded-xl border border-zion-border bg-white shadow-[0_2px_6px_rgba(15,35,65,0.08)]"
               >
                 <button
                   type="button"
                   onClick={() => toggleOpen(topic.id)}
-                  className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-gray-50"
+                  aria-expanded={isOpen}
+                  className={`flex min-w-0 w-full items-center justify-between gap-3 px-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zion-accent min-h-[52px] py-2.5 ${isOpen ? "bg-zion-selected/75" : "hover:bg-zion-selected/40"}`}
                 >
-                  <span className="text-sm font-semibold text-gray-950">
-                    {topic.title}
-                  </span>
-                  <span className="text-lg leading-none text-gray-500">
+                  <span className="flex min-w-0 flex-1 items-center gap-3 text-sm font-semibold text-zion-brand"><HelpVisualIcon name={topic.id} /><span className="min-w-0 break-words">{topic.title}</span></span>
+                  <span className="shrink-0 text-lg leading-none text-zion-brand">
                     {isOpen ? "−" : "+"}
                   </span>
                 </button>
 
                 {isOpen ? (
-                  <div className="border-t border-gray-200 bg-gray-50 px-4 py-3">
-                    <p className="text-xs leading-5 text-gray-700">
+                  <div className="border-t border-zion-border bg-[#F3F6FB] px-4 py-3">
+                    <p className="text-[13px] leading-5 text-zion-brand">
                       {topic.description}
                     </p>
-                    <ul className="mt-2 space-y-1.5 text-xs leading-5 text-gray-700">
+                    <ul className="mt-2 space-y-1.5 text-[13px] leading-5 text-zion-brand">
                       {topic.bullets.map((bullet) => (
                         <li key={bullet} className="flex gap-2">
-                          <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-gray-900" />
+                          <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-zion-accent" />
                           <span>{bullet}</span>
                         </li>
                       ))}
@@ -365,15 +389,15 @@ export default function HelpPage() {
       ) : null}
 
       {filteredFaqItems.length > 0 ? (
-        <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+        <section className="rounded-2xl border border-zion-border bg-white p-4 shadow-[0_3px_12px_rgba(15,35,65,0.07)] sm:px-5">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="text-sm font-bold text-gray-950">Perguntas frequentes</h2>
-            <span className="text-xs text-gray-500">
+            <h2 className="flex min-w-0 items-center gap-2.5 text-base font-bold text-zion-brand sm:text-lg"><HelpVisualIcon name="faq" />Perguntas frequentes</h2>
+            <span className="text-xs text-zion-muted">
               {filteredFaqItems.length} resultado(s)
             </span>
           </div>
 
-          <div className="grid gap-2 lg:grid-cols-2">
+          <div className="grid items-start gap-2 lg:grid-cols-2">
             {filteredFaqItems.map((item) => {
               const id = `faq-${item.question}`;
               const isOpen = openId === id;
@@ -381,23 +405,24 @@ export default function HelpPage() {
               return (
                 <article
                   key={item.question}
-                  className="overflow-hidden rounded-xl border border-gray-200 bg-white"
+                  className="min-w-0 overflow-hidden rounded-xl border border-zion-border bg-white"
                 >
                   <button
                     type="button"
                     onClick={() => toggleOpen(id)}
-                    className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition hover:bg-gray-50"
+                    aria-expanded={isOpen}
+                    className={`flex min-w-0 w-full items-center justify-between gap-3 px-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zion-accent min-h-11 py-2 ${isOpen ? "bg-zion-selected/75" : "hover:bg-zion-selected/40"}`}
                   >
-                    <span className="text-xs font-semibold leading-5 text-gray-950">
+                    <span className="min-w-0 break-words text-[13px] font-semibold leading-5 text-zion-brand">
                       {item.question}
                     </span>
-                    <span className="text-base leading-none text-gray-500">
+                    <span className="shrink-0 text-base leading-none text-zion-brand">
                       {isOpen ? "−" : "+"}
                     </span>
                   </button>
 
                   {isOpen ? (
-                    <p className="border-t border-gray-200 bg-gray-50 px-4 py-3 text-xs leading-5 text-gray-700">
+                    <p className="border-t border-zion-border bg-[#F3F6FB] px-4 py-3 text-[13px] leading-5 text-zion-brand">
                       {item.answer}
                     </p>
                   ) : null}
@@ -408,27 +433,26 @@ export default function HelpPage() {
         </section>
       ) : null}
 
-      <section className="grid gap-2 lg:grid-cols-2">
+      <section className="grid items-start gap-2 lg:grid-cols-2">
         {shouldShowLimits ? (
-          <article className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+          <article className="min-w-0 overflow-hidden rounded-xl border border-zion-border bg-white shadow-[0_2px_6px_rgba(15,35,65,0.08)]">
             <button
               type="button"
               onClick={() => toggleOpen("limits")}
-              className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-gray-50"
+              aria-expanded={openId === "limits"}
+              className={`flex min-w-0 w-full items-center justify-between gap-3 px-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zion-accent min-h-[52px] py-2.5 ${openId === "limits" ? "bg-zion-selected/75" : "hover:bg-zion-selected/40"}`}
             >
-              <span className="text-sm font-semibold text-gray-950">
-                O que o ZION não faz
-              </span>
-              <span className="text-lg leading-none text-gray-500">
+              <span className="flex min-w-0 flex-1 items-center gap-3 text-sm font-semibold text-zion-brand"><HelpVisualIcon name="limits" /><span className="min-w-0 break-words">O que o ZION não faz</span></span>
+              <span className="shrink-0 text-lg leading-none text-zion-brand">
                 {openId === "limits" ? "−" : "+"}
               </span>
             </button>
 
             {openId === "limits" ? (
-              <ul className="border-t border-gray-200 bg-gray-50 px-4 py-3 text-xs leading-5 text-gray-700">
+              <ul className="border-t border-zion-border bg-[#F3F6FB] px-4 py-3 text-[13px] leading-5 text-zion-brand">
                 {notIncludedItems.map((item) => (
                   <li key={item} className="mb-1.5 flex gap-2 last:mb-0">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-gray-900" />
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-zion-accent" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -438,25 +462,24 @@ export default function HelpPage() {
         ) : null}
 
         {shouldShowResponsibilities ? (
-          <article className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+          <article className="min-w-0 overflow-hidden rounded-xl border border-zion-border bg-white shadow-[0_2px_6px_rgba(15,35,65,0.08)]">
             <button
               type="button"
               onClick={() => toggleOpen("responsibilities")}
-              className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-gray-50"
+              aria-expanded={openId === "responsibilities"}
+              className={`flex min-w-0 w-full items-center justify-between gap-3 px-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zion-accent min-h-[52px] py-2.5 ${openId === "responsibilities" ? "bg-zion-selected/75" : "hover:bg-zion-selected/40"}`}
             >
-              <span className="text-sm font-semibold text-gray-950">
-                Responsabilidades da loja
-              </span>
-              <span className="text-lg leading-none text-gray-500">
+              <span className="flex min-w-0 flex-1 items-center gap-3 text-sm font-semibold text-zion-brand"><HelpVisualIcon name="responsibilities" /><span className="min-w-0 break-words">Responsabilidades da loja</span></span>
+              <span className="shrink-0 text-lg leading-none text-zion-brand">
                 {openId === "responsibilities" ? "−" : "+"}
               </span>
             </button>
 
             {openId === "responsibilities" ? (
-              <ul className="border-t border-gray-200 bg-gray-50 px-4 py-3 text-xs leading-5 text-gray-700">
+              <ul className="border-t border-zion-border bg-[#F3F6FB] px-4 py-3 text-[13px] leading-5 text-zion-brand">
                 {responsibilityItems.map((item) => (
                   <li key={item} className="mb-1.5 flex gap-2 last:mb-0">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-gray-900" />
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-zion-accent" />
                     <span>{item}</span>
                   </li>
                 ))}
