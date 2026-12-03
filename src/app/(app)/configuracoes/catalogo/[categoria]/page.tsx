@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CatalogDrawer, CatalogPhotoLayer, CatalogVisualStyles, CatalogIcon, catalogCategoryIcon, catalogChipTone } from "@/app/(app)/configuracoes/catalog-visual-shell";
 import { useParams } from "next/navigation";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useStoreContext } from "@/components/StoreProvider";
@@ -518,7 +519,7 @@ function buildEditForm(item: CatalogItemRow): EditCatalogForm {
 
 function DetailChip({ value }: { value: string }) {
   return (
-    <span className="inline-flex rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-700">
+    <span data-catalog-chip={catalogChipTone(value)} className="inline-flex rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-700">
       {value}
     </span>
   );
@@ -533,7 +534,7 @@ function SectionCard({
 }) {
   return (
     <section className="border-t border-gray-200 pt-4 first:border-t-0 first:pt-0">
-      <h3 className="mb-3 text-sm font-bold text-gray-900">{title}</h3>
+      <h3 data-catalog-section-title="true" className="mb-3 text-sm font-bold text-zion-brand"><CatalogIcon kind={/foto/i.test(title) ? "photo" : /caracter/i.test(title) ? "ruler" : "info"} className="h-4 w-4" />{title}</h3>
       {children}
     </section>
   );
@@ -553,7 +554,7 @@ function SelectField({
       <select
         value={value}
         onChange={onChange}
-        className="w-full appearance-none rounded-xl border border-gray-200 bg-white py-2.5 pl-3 pr-10 text-base sm:text-sm font-medium text-gray-700 outline-none transition hover:border-gray-300 focus:border-gray-400"
+        className="w-full appearance-none rounded-xl border border-zion-border bg-white py-2.5 pl-3 pr-10 text-base sm:text-sm font-medium text-gray-700 outline-none transition hover:border-gray-300 focus:border-gray-400"
       >
         {children}
       </select>
@@ -586,7 +587,7 @@ function CharacteristicsTable({
     <SectionCard title={title}>
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {rows.map((row, index) => (
-          <div
+          <div data-catalog-characteristic="true"
             key={`${row.label}-${index}`}
             className="min-w-0 rounded-xl bg-gray-50 px-3 py-2.5"
           >
@@ -1247,10 +1248,11 @@ async function handleDeleteItem(itemId: string) {
   }, [currentPage, totalPages]);
 
   return (
-    <div className="space-y-4">
+    <div data-zion-catalog-page="true" className="space-y-4">
+<CatalogVisualStyles />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-black tracking-[-0.02em] text-black">
+          <h1 data-catalog-title="true" className="text-2xl font-bold tracking-[-0.02em] text-zion-brand"><CatalogIcon kind={catalogCategoryIcon(pageTitle)} />
             {pageTitle}
           </h1>
           <span className="rounded-full bg-gray-200 px-2.5 py-1 text-xs font-bold text-gray-700">
@@ -1282,7 +1284,7 @@ async function handleDeleteItem(itemId: string) {
               </svg>
               <span className="sr-only">Abrir ações de apagar</span>
             </summary>
-            <div className="absolute right-0 z-20 mt-2 w-72 rounded-xl border border-gray-200 bg-white p-2 shadow-xl">
+            <div className="absolute right-0 z-20 mt-2 w-72 rounded-xl border border-zion-border bg-white p-2 shadow-xl">
               <button
                 type="button"
                 onClick={() => void handleDeleteAllItemsInCategory()}
@@ -1305,15 +1307,15 @@ async function handleDeleteItem(itemId: string) {
 
           <Link
             href="/configuracoes"
-            className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-900 transition hover:bg-gray-50"
+            className="rounded-xl border border-zion-border bg-white px-3 py-2 text-sm font-semibold text-gray-900 transition hover:bg-zion-selected/40"
           >
             Voltar para configurações
           </Link>
         </div>
       </div>
-      <div className="rounded-2xl border border-gray-200 bg-white p-3">
+      <div data-catalog-filters="true" className="rounded-2xl border border-zion-border bg-white p-3">
         <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
-          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-zion-border bg-gray-50 px-3 py-2.5">
             <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-gray-500" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="11" cy="11" r="7"></circle>
               <path d="m20 20-3.5-3.5"></path>
@@ -1401,20 +1403,20 @@ async function handleDeleteItem(itemId: string) {
           Nenhuma loja ativa encontrada.
         </div>
       ) : loading ? (
-        <div className="rounded-xl border border-gray-200 bg-white px-4 py-4 text-sm text-gray-600">
+        <div className="rounded-xl border border-zion-border bg-white px-4 py-4 text-sm text-gray-600">
           Carregando itens...
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-xl border border-gray-200 bg-white px-4 py-4 text-sm text-gray-600">
+        <div className="rounded-xl border border-zion-border bg-white px-4 py-4 text-sm text-gray-600">
           Nenhum item cadastrado nesta categoria.
         </div>
       ) : filteredItems.length === 0 ? (
-        <div className="rounded-xl border border-gray-200 bg-white px-4 py-4 text-sm text-gray-600">
+        <div className="rounded-xl border border-zion-border bg-white px-4 py-4 text-sm text-gray-600">
           Nenhum item encontrado para a busca "{searchTerm}".
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
-          <div className="hidden grid-cols-[minmax(280px,1.5fr)_minmax(170px,0.75fr)_minmax(120px,0.55fr)_minmax(210px,0.9fr)_96px] items-center gap-4 border-b border-gray-200 bg-gray-50 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-gray-500 lg:grid">
+        <div data-catalog-list="true" className="overflow-hidden rounded-2xl border border-zion-border bg-white">
+          <div data-catalog-table-head="true" className="hidden grid-cols-[minmax(280px,1.5fr)_minmax(170px,0.75fr)_minmax(120px,0.55fr)_minmax(210px,0.9fr)_96px] items-center gap-4 border-b border-gray-200 bg-gray-50 px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-gray-500 lg:grid">
             <div>Produto</div>
             <div>Identificação</div>
             <div>Preço</div>
@@ -1448,7 +1450,7 @@ async function handleDeleteItem(itemId: string) {
 
             return (
               <section key={item.id} className={isExpanded || isEditing ? "bg-gray-50/40" : "bg-white"}>
-                <div className="grid gap-3 px-4 py-3.5 transition hover:bg-gray-50 lg:grid-cols-[minmax(280px,1.5fr)_minmax(170px,0.75fr)_minmax(120px,0.55fr)_minmax(210px,0.9fr)_96px] lg:items-center lg:gap-4">
+                <div data-catalog-table-row="true" className="grid gap-3 px-4 py-3.5 transition hover:bg-gray-50 lg:grid-cols-[minmax(280px,1.5fr)_minmax(170px,0.75fr)_minmax(120px,0.55fr)_minmax(210px,0.9fr)_96px] lg:items-center lg:gap-4">
                   <button
                     type="button"
                     onClick={() =>
@@ -1489,7 +1491,7 @@ async function handleDeleteItem(itemId: string) {
                     </div>
                   </div>
 
-                  <div className="pl-0 sm:pl-[76px] text-sm font-bold text-gray-950 lg:pl-0">
+                  <div data-catalog-price="true" className="pl-0 sm:pl-[76px] text-sm font-bold text-gray-950 lg:pl-0">
                     {priceLabel}
                   </div>
 
@@ -1499,11 +1501,11 @@ async function handleDeleteItem(itemId: string) {
                   </div>
 
                   <div className="flex items-center justify-end gap-1.5 pl-0 sm:pl-[76px] lg:pl-0">
-                    <button
+                    <button data-catalog-edit="true"
                       type="button"
                       onClick={() => startEditing(item)}
-                      className="rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-xs font-semibold text-gray-800 transition hover:bg-gray-50"
-                    >
+                      className="rounded-lg border border-zion-border bg-white px-2.5 py-2 text-xs font-semibold text-gray-800 transition hover:bg-zion-selected/40"
+                    ><CatalogIcon kind="edit" className="h-3.5 w-3.5" />
                       Editar
                     </button>
 
@@ -1513,7 +1515,7 @@ async function handleDeleteItem(itemId: string) {
                         setExpandedItemId((current) => (current === item.id ? null : item.id))
                       }
                       disabled={isEditing}
-                      className="flex h-11 sm:h-9 w-11 sm:w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition hover:bg-gray-50 disabled:cursor-default disabled:opacity-50"
+                      className="flex h-11 sm:h-9 w-11 sm:w-9 items-center justify-center rounded-lg border border-zion-border bg-white text-gray-600 transition hover:bg-zion-selected/40 disabled:cursor-default disabled:opacity-50"
                       aria-label={isExpanded ? "Ocultar detalhes" : "Ver detalhes"}
                       title={isExpanded ? "Ocultar detalhes" : "Ver detalhes"}
                     >
@@ -1531,9 +1533,28 @@ async function handleDeleteItem(itemId: string) {
                 </div>
 
                 {isExpanded || isEditing ? (
-                  <div className="space-y-5 border-t border-gray-200 bg-white px-4 py-5 sm:px-5">
+                  ((isEditing || !editingItemId) ? (<CatalogDrawer title={String(item.name ?? "")} category={pageTitle} editing={isEditing} onDismiss={() => setExpandedItemId(null)} editAction={<button data-catalog-edit="true"
+                      type="button"
+                      onClick={() => startEditing(item)}
+                      className="rounded-lg border border-zion-border bg-white px-2.5 py-2 text-xs font-semibold text-gray-800 transition hover:bg-zion-selected/40"
+                    ><CatalogIcon kind="edit" className="h-3.5 w-3.5" />
+                      Editar
+                    </button>} summary={<div className="flex min-w-0 flex-1 flex-wrap items-center gap-3"><div data-catalog-price="true" className="pl-0 sm:pl-[76px] text-sm font-bold text-gray-950 lg:pl-0">
+                    {priceLabel}
+                  </div><div className="flex flex-wrap gap-1.5 pl-0 sm:pl-[76px] lg:pl-0">
+                    <DetailChip value={item.is_active ? "Ativo" : "Inativo"} />
+                    <DetailChip value={stockLabel} />
+                  </div></div>} notice={<div data-catalog-notices="true">{errorText ? (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+          {errorText}
+        </div>
+      ) : null}{successText ? (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-700">
+          {successText}
+        </div>
+      ) : null}</div>}><div data-catalog-detail-body="true" className="space-y-5 border-t border-gray-200 bg-white px-4 py-5 sm:px-5">
                   {isEditing && editForm ? (
-                    <div className="rounded-2xl bg-gray-50 p-4">
+                    <div data-catalog-edit-form="true" className="rounded-2xl bg-gray-50 p-4">
                       <div className="mb-4">
                         <div className="text-sm font-bold text-gray-950">Editar item</div>
                         <div className="mt-1 text-xs text-gray-500">Atualize somente os dados que precisam mudar.</div>
@@ -1550,7 +1571,7 @@ async function handleDeleteItem(itemId: string) {
                                 current ? { ...current, name: event.target.value } : current
                               )
                             }
-                            className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-black"
+                            className="w-full rounded-xl border border-zion-border bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                           />
                         </div>
 
@@ -1565,7 +1586,7 @@ async function handleDeleteItem(itemId: string) {
                                 current ? { ...current, sku: event.target.value } : current
                               )
                             }
-                            className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-black"
+                            className="w-full rounded-xl border border-zion-border bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                           />
                         </div>
 
@@ -1580,7 +1601,7 @@ async function handleDeleteItem(itemId: string) {
                                 current ? { ...current, brand: event.target.value } : current
                               )
                             }
-                            className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-black"
+                            className="w-full rounded-xl border border-zion-border bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                           />
                         </div>
 
@@ -1595,7 +1616,7 @@ async function handleDeleteItem(itemId: string) {
                                 current ? { ...current, line: event.target.value } : current
                               )
                             }
-                            className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-black"
+                            className="w-full rounded-xl border border-zion-border bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                           />
                         </div>
 
@@ -1610,7 +1631,7 @@ async function handleDeleteItem(itemId: string) {
                                 current ? { ...current, unit_label: event.target.value } : current
                               )
                             }
-                            className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-black"
+                            className="w-full rounded-xl border border-zion-border bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                           />
                         </div>
 
@@ -1625,7 +1646,7 @@ async function handleDeleteItem(itemId: string) {
                                 current ? { ...current, size_details: event.target.value } : current
                               )
                             }
-                            className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-black"
+                            className="w-full rounded-xl border border-zion-border bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                           />
                         </div>
 
@@ -1640,7 +1661,7 @@ async function handleDeleteItem(itemId: string) {
                                 current ? { ...current, width_cm: event.target.value } : current
                               )
                             }
-                            className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-black"
+                            className="w-full rounded-xl border border-zion-border bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                           />
                         </div>
 
@@ -1655,7 +1676,7 @@ async function handleDeleteItem(itemId: string) {
                                 current ? { ...current, height_cm: event.target.value } : current
                               )
                             }
-                            className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-black"
+                            className="w-full rounded-xl border border-zion-border bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                           />
                         </div>
 
@@ -1670,7 +1691,7 @@ async function handleDeleteItem(itemId: string) {
                                 current ? { ...current, length_cm: event.target.value } : current
                               )
                             }
-                            className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-black"
+                            className="w-full rounded-xl border border-zion-border bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                           />
                         </div>
 
@@ -1685,7 +1706,7 @@ async function handleDeleteItem(itemId: string) {
                                 current ? { ...current, weight_kg: event.target.value } : current
                               )
                             }
-                            className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-black"
+                            className="w-full rounded-xl border border-zion-border bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                           />
                         </div>
 
@@ -1700,7 +1721,7 @@ async function handleDeleteItem(itemId: string) {
                                 current ? { ...current, price: event.target.value } : current
                               )
                             }
-                            className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-black"
+                            className="w-full rounded-xl border border-zion-border bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                             placeholder="129,90"
                           />
                         </div>
@@ -1718,7 +1739,7 @@ async function handleDeleteItem(itemId: string) {
                                   : current
                               )
                             }
-                            className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-black"
+                            className="w-full rounded-xl border border-zion-border bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                             placeholder="Ex.: 0"
                           />
                         </div>
@@ -1769,7 +1790,7 @@ async function handleDeleteItem(itemId: string) {
                               )
                             }
                             rows={3}
-                            className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-black"
+                            className="w-full rounded-xl border border-zion-border bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                           />
                         </div>
 
@@ -1787,7 +1808,7 @@ async function handleDeleteItem(itemId: string) {
                               )
                             }
                             rows={3}
-                            className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-black"
+                            className="w-full rounded-xl border border-zion-border bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                           />
                         </div>
 
@@ -1809,17 +1830,17 @@ async function handleDeleteItem(itemId: string) {
                               )
                             }
                             rows={5}
-                            className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-black"
+                            className="w-full rounded-xl border border-zion-border bg-white px-3 py-2 text-base sm:text-sm outline-none focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                           />
                         </div>
                       </div>
 
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <button
+                      <div data-catalog-form-actions="true" className="mt-3 flex flex-wrap gap-2">
+                        <button data-catalog-primary="true"
                           type="button"
                           onClick={() => void handleSaveItem(item.id)}
                           disabled={savingItemId === item.id}
-                          className="rounded-xl bg-black px-3 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                          className="rounded-xl bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] px-3 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus-visible:ring-2 focus-visible:ring-zion-accent"
                         >
                           {savingItemId === item.id ? "Salvando..." : "Salvar"}
                         </button>
@@ -1827,7 +1848,7 @@ async function handleDeleteItem(itemId: string) {
                         <button
                           type="button"
                           onClick={cancelEditing}
-                          className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-900"
+                          className="rounded-xl border border-zion-border bg-white px-3 py-2 text-sm font-semibold text-gray-900"
                         >
                           Cancelar
                         </button>
@@ -1864,7 +1885,7 @@ async function handleDeleteItem(itemId: string) {
                   <SectionCard title="Fotos do item">
                     {isEditing ? (
                       <div className="space-y-3">
-                        <div className="rounded-xl border border-gray-200 bg-gray-50 p-3">
+                        <div className="rounded-xl border border-zion-border bg-gray-50 p-3">
                           <input
                             ref={(element) => {
                               fileInputRefs.current[item.id] = element;
@@ -1873,7 +1894,7 @@ async function handleDeleteItem(itemId: string) {
                             multiple
                             accept="image/*"
                             onChange={(event) => handleCatalogFilesChange(item.id, event)}
-                            className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 outline-none file:mr-3 file:rounded-lg file:border-0 file:bg-black file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white"
+                            className="block w-full rounded-lg border border-zion-border bg-white px-3 py-2 text-sm text-gray-700 outline-none file:mr-3 file:rounded-lg file:border-0 file:bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                           />
                           <p className="mt-2 text-xs text-gray-500">
                             Até {MAX_CATALOG_PHOTOS} imagens, máximo de 50 MB por arquivo.
@@ -1881,7 +1902,7 @@ async function handleDeleteItem(itemId: string) {
                         </div>
 
                         {(selectedCatalogFilesByItemId[item.id] || []).length > 0 ? (
-                          <div className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+                          <div className="rounded-xl border border-zion-border bg-gray-50 px-3 py-2 text-sm text-gray-700">
                             {(selectedCatalogFilesByItemId[item.id] || []).map((file) => (
                               <div
                                 key={`${file.name}-${file.size}`}
@@ -1898,11 +1919,11 @@ async function handleDeleteItem(itemId: string) {
                           </div>
                         ) : null}
 
-                        <button
+                        <button data-catalog-primary="true"
                           type="button"
                           onClick={() => void handleUploadNewPhotos(item.id)}
                           disabled={uploadingPhotosItemId === item.id}
-                          className="rounded-xl bg-black px-3 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                          className="rounded-xl bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] px-3 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 shadow-sm focus-visible:ring-2 focus-visible:ring-zion-accent"
                         >
                           {uploadingPhotosItemId === item.id
                             ? "Adicionando fotos..."
@@ -1910,19 +1931,19 @@ async function handleDeleteItem(itemId: string) {
                         </button>
 
                         {itemPhotos.length === 0 ? (
-                          <div className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-4 text-sm text-gray-600">
+                          <div className="rounded-xl border border-zion-border bg-gray-50 px-3 py-4 text-sm text-gray-600">
                             Nenhuma foto cadastrada para este item.
                           </div>
                         ) : (
-                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                          <div data-catalog-photo-grid="true" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                             {itemPhotos.map((photo) => {
                               const isDeletingPhoto = deletingPhotoId === photo.id;
                               const photoUrl = photoUrlByPhotoId[photo.id] || "";
 
                               return (
-                                <div
+                                <div data-catalog-photo-card="true"
                                   key={photo.id}
-                                  className="overflow-hidden rounded-xl border border-gray-200 bg-gray-50"
+                                  className="overflow-hidden rounded-xl border border-zion-border bg-gray-50"
                                 >
                                   <button
                                     type="button"
@@ -1970,18 +1991,18 @@ async function handleDeleteItem(itemId: string) {
                         )}
                       </div>
                     ) : itemPhotos.length === 0 ? (
-                      <div className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-4 text-sm text-gray-600">
+                      <div className="rounded-xl border border-zion-border bg-gray-50 px-3 py-4 text-sm text-gray-600">
                         Nenhuma foto cadastrada para este item.
                       </div>
                     ) : (
-                      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6">
+                      <div data-catalog-photo-grid="true" className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6">
                         {itemPhotos.map((photo) => {
                           const photoUrl = photoUrlByPhotoId[photo.id] || "";
 
                           return (
-                            <div
+                            <div data-catalog-photo-card="true"
                               key={photo.id}
-                              className="overflow-hidden rounded-lg border border-gray-200 bg-gray-50"
+                              className="overflow-hidden rounded-lg border border-zion-border bg-gray-50"
                             >
                               <button
                                 type="button"
@@ -2015,7 +2036,7 @@ async function handleDeleteItem(itemId: string) {
                       </div>
                     )}
                   </SectionCard>
-                </div>
+                </div></CatalogDrawer>) : null)
                 ) : null}
               </section>
             );
@@ -2032,7 +2053,7 @@ async function handleDeleteItem(itemId: string) {
                   type="button"
                   onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
                   disabled={safeCurrentPage === 1}
-                  className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-lg border border-zion-border bg-white px-3 py-2 text-sm font-semibold text-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Anterior
                 </button>
@@ -2043,7 +2064,7 @@ async function handleDeleteItem(itemId: string) {
                   type="button"
                   onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
                   disabled={safeCurrentPage === totalPages}
-                  className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-lg border border-zion-border bg-white px-3 py-2 text-sm font-semibold text-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Próxima
                 </button>
@@ -2054,7 +2075,7 @@ async function handleDeleteItem(itemId: string) {
       )}
 
       {selectedCatalogPhoto ? (
-        <div
+        <CatalogPhotoLayer><div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 py-6"
           onClick={() => setSelectedCatalogPhoto(null)}
         >
@@ -2067,7 +2088,7 @@ async function handleDeleteItem(itemId: string) {
                 <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gray-500">
                   Foto do item
                 </div>
-                <h2 className="mt-1 truncate text-base font-bold text-gray-900">
+                <h2 className="mt-1 truncate text-base font-bold text-zion-brand">
                   {selectedCatalogPhoto.fileName}
                 </h2>
                 <div className="mt-0.5 truncate text-xs text-gray-500">
@@ -2078,7 +2099,7 @@ async function handleDeleteItem(itemId: string) {
               <button
                 type="button"
                 onClick={() => setSelectedCatalogPhoto(null)}
-                className="shrink-0 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50"
+                className="shrink-0 rounded-xl border border-zion-border bg-white px-3 py-2 text-sm font-semibold text-gray-900 hover:bg-zion-selected/40"
               >
                 Fechar
               </button>
@@ -2092,7 +2113,7 @@ async function handleDeleteItem(itemId: string) {
               />
             </div>
           </div>
-        </div>
+        </div></CatalogPhotoLayer>
       ) : null}
     </div>
   );
