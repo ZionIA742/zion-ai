@@ -9,7 +9,7 @@ const loadStart = source.indexOf("  const loadBaseData = useCallback(async () =>
 assert.equal(loadStart > -1, true, "loadBaseData not found");
 
 const loadEnd = source.indexOf(
-  "  }, [organizationId, activeStore?.id, activeStore?.name]);",
+  "  }, [activeStore?.name, captureOnboardingScope, isCurrentOnboardingScope]);",
   loadStart,
 );
 assert.equal(loadEnd > loadStart, true, "loadBaseData end not found");
@@ -37,7 +37,7 @@ assert.equal(
 const saveStart = source.indexOf("  async function saveStep3(event: FormEvent) {");
 assert.equal(saveStart > -1, true, "saveStep3 not found");
 
-const saveEnd = source.indexOf("  const whatsappStatusConnected = useMemo(() => {", saveStart);
+const saveEnd = source.indexOf("  const whatsappStatusConnected = useMemo(", saveStart);
 assert.equal(saveEnd > saveStart, true, "saveStep3 end not found");
 
 const saveBlock = source.slice(saveStart, saveEnd);

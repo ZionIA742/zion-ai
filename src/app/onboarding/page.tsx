@@ -388,6 +388,39 @@ function removeFromLocalStorageSafe(key: string) {
   }
 }
 
+function OnboardingIcon({ name, className = "h-5 w-5" }: { name: string | number; className?: string }) {
+  const shapes: Record<string, string[]> = {
+    "1": ["M3 9l2-5h14l2 5","M3 9v3a2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 0 4.5 0V9H3","M5 14v7h14v-7M10 21v-5h4v5"],
+    "2": ["m12 3 9 5-9 5-9-5 9-5Z","M3 8v8l9 5 9-5V8M12 13v8M7.5 5.5l9 5"],
+    "3": ["M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z","M3 21v-2a7 7 0 0 1 11-5.74","m16 18 2 2 4-5"],
+    "4": ["M20.7 11.6a8.6 8.6 0 0 1-12.8 7.5L3 21l1.7-4.9a8.6 8.6 0 1 1 16-4.5Z", "M8.5 7.5c-.7.2-1 1.2-.6 2.4.8 2.7 3 4.7 5.7 5.4 1 .2 2-.3 2.2-1.2l.2-.8-2.5-1.2-.8 1c-1.4-.6-2.4-1.6-3-3l.9-.9L9.5 7l-1 .5Z"],
+    venda_piscinas: ["M7 13V5a2 2 0 0 1 4 0v1M15 13V5a2 2 0 0 1 4 0v1M7 8h8M7 11h8","M2 16c2-2 4-2 6 0s4 2 6 0 4-2 8 0M2 20c2-2 4-2 6 0s4 2 6 0 4-2 8 0"],
+    venda_produtos_quimicos: ["M9 3h6M10 3v7l-6 9a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3","M7 16h10M10 18h.01M14 13h.01"],
+    venda_acessorios: ["M3 7h18v13H3zM8 7V4h8v3M3 12h18M10 11v3h4v-3"],
+    instalacao_piscinas: ["M14.7 6.3a5 5 0 0 0-6.4 6.4l-5.6 5.6a2.1 2.1 0 0 0 3 3l5.6-5.6a5 5 0 0 0 6.4-6.4l-3 3-3-3 3-3Z"],
+    visita_tecnica: ["M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3","M9 2h6v5H9z","m8 15 3 3 5-6"],
+    manutencao: ["M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z","M10 2h4l.7 3 2 .9 2.7-1.6 2 3.5-2.3 2v2.4l2.3 2-2 3.5-2.7-1.6-2 .9-.7 3h-4l-.7-3-2-.9-2.7 1.6-2-3.5 2.3-2V9.8l-2.3-2 2-3.5L7.3 6l2-.9L10 2Z"],
+    outro: ["M12 5v14M5 12h14"],
+    back: ["M19 12H5m7-7-7 7 7 7"], next: ["M5 12h14m-7-7 7 7-7 7"],
+    check: ["m5 12 4 4L19 6"], refresh: ["M20 11a8 8 0 0 0-14-5L3 9m0-6v6h6M4 13a8 8 0 0 0 14 5l3-3m0 6v-6h-6"],
+    globe: ["M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"],
+    document: ["M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"]
+  };
+  if (String(name) === "4") {
+    return (
+      <svg aria-hidden="true" className={className} viewBox="0 0 16 16" fill="currentColor">
+        <path d="M13.601 2.326A7.854 7.854 0 0 0 8.012 0C3.65 0 .1 3.55.1 7.913c0 1.395.364 2.757 1.057 3.957L.034 16l4.225-1.108a7.9 7.9 0 0 0 3.75.956h.003c4.36 0 7.91-3.55 7.91-7.913a7.86 7.86 0 0 0-2.321-5.609ZM8.012 14.51a6.57 6.57 0 0 1-3.35-.917l-.24-.142-2.507.657.67-2.445-.158-.251a6.57 6.57 0 0 1-1.005-3.5c0-3.626 2.95-6.576 6.592-6.576a6.54 6.54 0 0 1 4.65 1.926 6.54 6.54 0 0 1 1.925 4.65c-.002 3.638-2.952 6.597-6.577 6.597Z" />
+        <path d="M11.62 9.548c-.197-.099-1.17-.577-1.35-.643-.182-.066-.313-.099-.446.1-.132.197-.51.642-.625.775-.116.132-.23.148-.428.049-.197-.1-.834-.307-1.59-.98-.588-.524-.985-1.171-1.1-1.37-.116-.197-.013-.304.086-.402.09-.09.198-.23.297-.346.099-.116.132-.198.198-.33.066-.132.033-.247-.017-.346-.049-.099-.445-1.073-.61-1.47-.16-.385-.324-.333-.445-.339l-.38-.007c-.132 0-.346.05-.528.247-.181.198-.693.677-.693 1.65 0 .974.71 1.914.81 2.046.098.132 1.397 2.134 3.385 2.992.473.204.843.326 1.13.418.475.151.908.13 1.25.079.38-.057 1.17-.479 1.334-.94.165-.462.165-.858.116-.94-.05-.083-.182-.132-.38-.232Z" />
+      </svg>
+    );
+  }
+  return (
+    <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.85} strokeLinecap="round" strokeLinejoin="round">
+      {(shapes[String(name)] ?? shapes.outro).map((d) => <path key={d} d={d} />)}
+    </svg>
+  );
+}
+
 function StepBadge({
   step,
   currentStep,
@@ -406,23 +439,26 @@ function StepBadge({
       type="button"
       onClick={onClick}
       className={cx(
-        "rounded-xl border px-4 py-3 text-left transition",
+        "flex min-h-[72px] min-w-0 items-center gap-3 rounded-xl border px-3 py-3 text-left shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zion-accent sm:px-4",
         active
-          ? "border-black bg-black text-white"
-          : "border-gray-300 bg-white text-gray-700 hover:bg-gray-50",
+          ? "border-zion-primary bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] text-white shadow-md"
+          : "border-zion-border bg-white text-zion-ink hover:bg-zion-selected/40",
       )}
     >
-      <p className="text-xs font-medium opacity-80">Etapa {step}</p>
-      <p className="mt-1 text-sm font-semibold">{title}</p>
+      <span className={cx("flex h-10 w-10 shrink-0 items-center justify-center rounded-lg", active ? "border border-white/15 bg-white/10 text-white" : "bg-zion-selected/60 text-zion-accent")}><OnboardingIcon name={step} /></span>
+      <div className="min-w-0">
+        <p className={cx("text-xs font-medium", active ? "text-blue-100" : "text-zion-muted")}>Etapa {step}</p>
+        <p className="mt-0.5 text-sm font-semibold leading-tight">{title}</p>
+      </div>
     </button>
   );
 }
 
 function SectionTitle({ title, hint }: { title: string; hint?: string }) {
   return (
-    <div className="mb-3">
-      <h2 className="text-sm font-medium text-gray-900">{title}</h2>
-      {hint ? <p className="mt-1 text-sm leading-6 text-gray-500">{hint}</p> : null}
+    <div className="mb-2">
+      <h2 className="text-sm font-semibold text-zion-ink">{title}</h2>
+      {hint ? <p className="mt-1 text-sm leading-5 text-zion-muted">{hint}</p> : null}
     </div>
   );
 }
@@ -463,7 +499,7 @@ function SelectorGrid({
   columns?: string;
 }) {
   return (
-    <div className={cx("grid grid-cols-1 gap-3", columns)}>
+    <div className={cx("grid grid-cols-1 gap-2", columns)}>
       {options.map((option) => {
         const selected = selectedValues.includes(option.value);
         return (
@@ -472,27 +508,21 @@ function SelectorGrid({
             type="button"
             onClick={() => onToggle(option.value)}
             className={cx(
-              "rounded-xl border px-4 py-3 text-left transition",
+              "min-h-12 rounded-lg border px-3.5 py-2.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zion-accent",
               selected
-                ? "border-black bg-black text-white"
-                : "border-gray-300 bg-white text-gray-800 hover:bg-gray-50",
+                ? "border-blue-300 bg-zion-selected/55 text-zion-ink"
+                : "border-zion-border bg-white text-zion-ink hover:bg-zion-canvas",
             )}
           >
             <div className="flex items-center gap-3">
-              <span
-                className={cx(
-                  "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs",
-                  selected
-                    ? "border-white bg-white text-black"
-                    : "border-gray-300 bg-white text-transparent",
-                )}
-              >
+              <OnboardingIcon name={option.value} className="h-5 w-5 shrink-0 text-zion-primary" />
+              <span className={cx("order-last ml-auto inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border", selected ? "border-zion-accent bg-zion-accent text-white" : "border-zion-border bg-white text-transparent")}>
                 ✓
               </span>
               <div>
-                <p className="text-sm font-medium">{option.label}</p>
+                <p className="text-sm font-semibold">{option.label}</p>
                 {option.hint ? (
-                  <p className={cx("mt-1 text-xs", selected ? "text-white/80" : "text-gray-500")}>
+                  <p className={cx("mt-1 text-xs", selected ? "text-zion-muted" : "text-zion-muted")}>
                     {option.hint}
                   </p>
                 ) : null}
@@ -531,13 +561,13 @@ function BrandSelectList({
   const hasOther = rows.includes("outro");
 
   return (
-    <div className="space-y-3">
+    <div className="grid grid-cols-1 items-start gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
       {rows.map((value, index) => (
         <select
           key={`brand-row-${index}`}
           value={value}
           onChange={(event) => updateRow(index, event.target.value)}
-          className="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-base sm:text-sm outline-none focus:border-black"
+          className="w-full rounded-lg border border-zion-border bg-white px-4 py-2.5 text-base text-zion-ink outline-none transition focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 sm:text-sm"
         >
           <option value="">Selecione uma marca</option>
           {POOL_MARKET_BRAND_OPTIONS.map((option) => (
@@ -559,7 +589,7 @@ function BrandSelectList({
       <button
         type="button"
         onClick={addRow}
-        className="rounded-xl border border-dashed border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-zion-border bg-white px-4 py-2.5 text-sm font-semibold text-zion-ink transition hover:bg-zion-selected/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zion-accent disabled:opacity-60 col-span-full justify-self-start"
       >
         + Adicionar mais uma marca
       </button>
@@ -569,7 +599,7 @@ function BrandSelectList({
           type="text"
           value={otherValue}
           onChange={(event) => onOtherChange(event.target.value)}
-          className="w-full rounded-xl border border-gray-300 px-4 py-2.5 outline-none focus:border-black text-base"
+          className="w-full rounded-lg border border-zion-border bg-white px-4 py-2.5 text-base text-zion-ink outline-none transition focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15 col-span-full"
           placeholder="Qual é a outra marca? Se forem várias, separe por vírgula."
         />
       ) : null}
@@ -579,9 +609,9 @@ function BrandSelectList({
 
 function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="grid gap-1 border-b border-gray-100 py-3 last:border-b-0 md:grid-cols-[190px_minmax(0,1fr)] md:gap-4">
-      <span className="text-sm text-gray-500">{label}</span>
-      <span className="text-sm font-medium text-gray-900">{value || "Não definido"}</span>
+    <div className="grid min-w-0 content-start gap-0.5 border-b border-zion-border/70 py-2.5">
+      <span className="text-xs text-zion-muted">{label}</span>
+      <span className="break-words text-sm font-semibold text-zion-ink">{value || "Não definido"}</span>
     </div>
   );
 }
@@ -2281,7 +2311,7 @@ function OnboardingContent() {
 
   if (storeLoading) {
     return (
-      <div className="min-h-screen bg-gray-100 px-4 py-6">
+      <div className="min-h-screen bg-zion-canvas px-4 py-6">
         <div className="mx-auto max-w-[1100px]">
           <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
             <p className="text-sm text-gray-600">Carregando loja...</p>
@@ -2293,7 +2323,7 @@ function OnboardingContent() {
 
   if (fatalError) {
     return (
-      <div className="min-h-screen bg-gray-100 px-4 py-6">
+      <div className="min-h-screen bg-zion-canvas px-4 py-6">
         <div className="mx-auto max-w-[1100px]">
           <div className="rounded-2xl border border-red-200 bg-red-50 p-6 shadow-sm">
             <p className="text-sm text-red-800">{fatalError}</p>
@@ -2306,9 +2336,27 @@ function OnboardingContent() {
   if (!activeStore || !organizationId) return null;
 
   return (
-    <div className="min-h-screen bg-gray-100 px-4 py-6">
-      <div className="mx-auto max-w-[1100px]">
-        <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+    <div className="min-h-screen bg-zion-canvas text-zion-ink">
+      <header className="border-b border-zion-border bg-white">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-8">
+          <div className="flex items-center gap-3">
+            <img src="/branding/zion-official-mark.png" alt="" className="h-11 w-11 shrink-0 rounded-xl object-contain" />
+            <div><p className="text-xl font-bold leading-tight tracking-tight">ZION</p><p className="text-xs text-zion-muted">Configuração inicial</p></div>
+          </div>
+          <div className="hidden items-center gap-2 text-sm font-semibold text-zion-muted sm:flex"><OnboardingIcon name={1} className="h-5 w-5 text-zion-accent" />Cadastro da loja</div>
+        </div>
+      </header>
+      <div className="mx-auto max-w-[1240px] px-4 py-5 sm:px-6 sm:py-6">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zion-muted">Onboarding</p><h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-[28px]">Vamos configurar sua loja</h1></div>
+          <div className="w-full sm:w-52">
+            <div className="mb-1 flex justify-between text-xs text-zion-muted"><span>Etapa {currentStep} de 4</span><span>{currentStep}/4</span></div>
+            <div role="progressbar" aria-label="Etapa atual do onboarding" aria-valuemin={1} aria-valuemax={4} aria-valuenow={currentStep} className="h-1.5 overflow-hidden rounded-full bg-zion-border">
+              <div className={cx("h-full rounded-full transition-[width] motion-reduce:transition-none bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)]", currentStep === 1 ? "w-1/4" : currentStep === 2 ? "w-1/2" : currentStep === 3 ? "w-3/4" : "w-full")} />
+            </div>
+          </div>
+        </div>
+        <div className="mb-4 grid grid-cols-2 gap-2.5 md:grid-cols-4">
           <StepBadge step={1} currentStep={currentStep} title="Loja" onClick={() => changeStep(1)} />
           <StepBadge
             step={2}
@@ -2330,15 +2378,19 @@ function OnboardingContent() {
           />
         </div>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-3 sm:p-6 shadow-sm">
-          <div className="mb-6">
-            <h1 className="text-2xl font-bold text-gray-900">
-              {currentStep === 1 && "Etapa 1 — Loja"}
-              {currentStep === 2 && "Etapa 2 — O que a loja faz"}
-              {currentStep === 3 && "Etapa 3 — Responsável"}
-              {currentStep === 4 && "Etapa 4 — WhatsApp e ativação"}
-            </h1>
+        <div className="overflow-hidden rounded-2xl border border-zion-border bg-white shadow-[0_4px_18px_rgba(15,23,42,0.04)]">
+          <div className="flex items-center gap-3 border-b border-zion-border px-4 py-4 sm:px-6">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-zion-selected/60 text-zion-accent"><OnboardingIcon name={currentStep} className="h-6 w-6" /></span>
+            <div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zion-muted">Etapa 0{currentStep}</p>
+              <h2 className="mt-0.5 text-xl font-bold tracking-tight text-zion-ink sm:text-2xl">
+              {currentStep === 1 && "Etapa 1 — Loja".split(" \u2014 ").pop()}
+              {currentStep === 2 && "Etapa 2 — O que a loja faz".split(" \u2014 ").pop()}
+              {currentStep === 3 && "Etapa 3 — Responsável".split(" \u2014 ").pop()}
+              {currentStep === 4 && "Etapa 4 — WhatsApp e ativação".split(" \u2014 ").pop()}
+              </h2>
+            </div>
           </div>
+          <div className="px-4 py-4 sm:px-6 sm:py-5">
 
           {formError ? (
             <div className="mb-6">
@@ -2353,7 +2405,7 @@ function OnboardingContent() {
           ) : null}
 
           {currentStep === 1 ? (
-            <form onSubmit={saveStep1} className="space-y-6">
+            <form onSubmit={saveStep1} className="space-y-4 sm:space-y-5">
               <div>
                 <SectionTitle
                   title="Qual é o nome da loja?"
@@ -2363,7 +2415,7 @@ function OnboardingContent() {
                   type="text"
                   value={step1Form.store_display_name}
                   onChange={(event) => updateStep1Field("store_display_name", event.target.value)}
-                  className="w-full rounded-xl border border-gray-300 px-4 py-2.5 outline-none focus:border-black text-base"
+                  className="w-full rounded-lg border border-zion-border bg-white px-4 py-2.5 text-base text-zion-ink outline-none transition focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                   placeholder="Ex.: Piscinas do Vale"
                   required
                 />
@@ -2377,7 +2429,7 @@ function OnboardingContent() {
                 <textarea
                   value={step1Form.store_description}
                   onChange={(event) => updateStep1Field("store_description", event.target.value)}
-                  className="min-h-24 w-full resize-y rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-black text-base"
+                  className="min-h-20 resize-y w-full rounded-lg border border-zion-border bg-white px-4 py-2.5 text-base text-zion-ink outline-none transition focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                   placeholder="Ex.: Loja especializada em piscinas, equipamentos e serviços."
                 />
               </div>
@@ -2392,7 +2444,7 @@ function OnboardingContent() {
                     type="text"
                     value={step1Form.city}
                     onChange={(event) => updateStep1Field("city", event.target.value)}
-                    className="w-full rounded-xl border border-gray-300 px-4 py-2.5 outline-none focus:border-black text-base"
+                    className="w-full rounded-lg border border-zion-border bg-white px-4 py-2.5 text-base text-zion-ink outline-none transition focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                     placeholder="Cidade"
                     required
                   />
@@ -2400,19 +2452,21 @@ function OnboardingContent() {
                     type="text"
                     value={step1Form.state}
                     onChange={(event) => updateStep1Field("state", event.target.value)}
-                    className="w-full rounded-xl border border-gray-300 px-4 py-2.5 outline-none focus:border-black text-base"
+                    className="w-full rounded-lg border border-zion-border bg-white px-4 py-2.5 text-base text-zion-ink outline-none transition focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                     placeholder="Estado (ex.: São Paulo)"
                     required
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end border-t border-gray-200 pt-4">
+              <div className="-mx-4 -mb-4 flex flex-wrap items-center justify-between gap-3 border-t border-zion-border bg-zion-canvas/45 px-4 py-3 sm:-mx-6 sm:-mb-5 sm:px-6">
+                <span className="text-xs text-zion-muted">Etapa 1 de 4</span>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-black px-5 py-2.5 font-medium text-white disabled:opacity-60"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-zion-primary bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zion-accent disabled:cursor-not-allowed disabled:border-zion-border disabled:bg-none disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
                 >
+                  <OnboardingIcon name="next" className="h-4 w-4" />
                   {saving ? "Salvando..." : "Salvar e continuar"}
                 </button>
               </div>
@@ -2420,7 +2474,7 @@ function OnboardingContent() {
           ) : null}
 
           {currentStep === 2 ? (
-            <form onSubmit={saveStep2} className="space-y-6">
+            <form onSubmit={saveStep2} className="space-y-4 sm:space-y-5">
               <div>
                 <SectionTitle
                   title="O que a loja vende e oferece?"
@@ -2436,7 +2490,7 @@ function OnboardingContent() {
                     type="text"
                     value={step2Form.store_services_other}
                     onChange={(event) => updateStep2Field("store_services_other", event.target.value)}
-                    className="mt-3 w-full rounded-xl border border-gray-300 px-4 py-2.5 outline-none focus:border-black text-base"
+                    className="mt-3 w-full rounded-lg border border-zion-border bg-white px-4 py-2.5 text-base text-zion-ink outline-none transition focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                     placeholder="Qual é o outro produto ou serviço?"
                   />
                 ) : null}
@@ -2457,19 +2511,21 @@ function OnboardingContent() {
                 />
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-gray-200 pt-4">
+              <div className="-mx-4 -mb-4 flex flex-wrap items-center justify-between gap-3 border-t border-zion-border bg-zion-canvas/45 px-4 py-3 sm:-mx-6 sm:-mb-5 sm:px-6">
                 <button
                   type="button"
                   onClick={() => changeStep(1)}
-                  className="rounded-xl border border-gray-300 px-5 py-2.5 font-medium text-gray-700 transition hover:bg-gray-50"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-zion-border bg-white px-4 py-2.5 text-sm font-semibold text-zion-ink transition hover:bg-zion-selected/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zion-accent disabled:opacity-60"
                 >
+                  <OnboardingIcon name="back" className="h-4 w-4" />
                   Voltar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-black px-5 py-2.5 font-medium text-white disabled:opacity-60"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-zion-primary bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zion-accent disabled:cursor-not-allowed disabled:border-zion-border disabled:bg-none disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
                 >
+                  <OnboardingIcon name="next" className="h-4 w-4" />
                   {saving ? "Salvando..." : "Salvar e continuar"}
                 </button>
               </div>
@@ -2477,21 +2533,21 @@ function OnboardingContent() {
           ) : null}
 
           {currentStep === 3 ? (
-            <form onSubmit={saveStep3} className="space-y-6">
+            <form onSubmit={saveStep3} className="space-y-4 sm:space-y-5">
               <div>
                 <SectionTitle title="Nome do responsável principal" />
                 <input
                   type="text"
                   value={step3Form.responsible_name}
                   onChange={(event) => updateStep3Field("responsible_name", event.target.value)}
-                  className="w-full rounded-xl border border-gray-300 px-4 py-2.5 outline-none focus:border-black text-base"
+                  className="w-full rounded-lg border border-zion-border bg-white px-4 py-2.5 text-base text-zion-ink outline-none transition focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                   placeholder="Ex.: Junior"
                   required
                 />
               </div>
 
 
-              <div>
+              <div className="grid gap-2 [&>div]:contents [&>div>h2]:order-1 [&>input]:order-2 [&>div>p]:order-3 [&>div>p]:mt-2 [&>div>p]:rounded-lg [&>div>p]:border [&>div>p]:border-blue-200 [&>div>p]:bg-zion-selected/40 [&>div>p]:p-3 [&>div>p]:text-zion-primary">
                 <SectionTitle
                   title="Qual é o WhatsApp autorizado dessa pessoa?"
                   hint="Esse não é o número comercial da loja. Depois da ativação, o ZION usará esse número para reconhecer o responsável quando ele falar com a IA Assistente pelo WhatsApp comercial da loja."
@@ -2502,25 +2558,27 @@ function OnboardingContent() {
                   onChange={(event) =>
                     updateStep3Field("responsible_whatsapp", formatWhatsappInput(event.target.value))
                   }
-                  className="w-full rounded-xl border border-gray-300 px-4 py-2.5 outline-none focus:border-black text-base"
+                  className="w-full rounded-lg border border-zion-border bg-white px-4 py-2.5 text-base text-zion-ink outline-none transition focus:border-zion-accent focus:ring-2 focus:ring-zion-accent/15"
                   placeholder="Ex.: +55 11 99999-9999"
                   required
                 />
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-gray-200 pt-4">
+              <div className="-mx-4 -mb-4 flex flex-wrap items-center justify-between gap-3 border-t border-zion-border bg-zion-canvas/45 px-4 py-3 sm:-mx-6 sm:-mb-5 sm:px-6">
                 <button
                   type="button"
                   onClick={() => changeStep(2)}
-                  className="rounded-xl border border-gray-300 px-5 py-2.5 font-medium text-gray-700 transition hover:bg-gray-50"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-zion-border bg-white px-4 py-2.5 text-sm font-semibold text-zion-ink transition hover:bg-zion-selected/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zion-accent disabled:opacity-60"
                 >
+                  <OnboardingIcon name="back" className="h-4 w-4" />
                   Voltar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-black px-5 py-2.5 font-medium text-white disabled:opacity-60"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-zion-primary bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zion-accent disabled:cursor-not-allowed disabled:border-zion-border disabled:bg-none disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
                 >
+                  <OnboardingIcon name="next" className="h-4 w-4" />
                   {saving ? "Salvando..." : "Salvar e continuar"}
                 </button>
               </div>
@@ -2528,13 +2586,14 @@ function OnboardingContent() {
           ) : null}
 
           {currentStep === 4 ? (
-            <div className="space-y-6">
+            <div className="space-y-3">
               {hasSiteOrFacebookPage === null ? (
-                <div className="rounded-2xl border border-gray-200 bg-white p-5">
-                  <p className="text-base font-semibold text-gray-900">
+                <div className="rounded-xl border border-zion-border bg-white p-4 sm:p-5">
+                  <p className="flex items-center gap-2 text-sm font-semibold text-zion-ink">
+                    <OnboardingIcon name="globe" className="h-4 w-4 shrink-0 text-zion-primary" />
                     Você já tem um site ou Página do Facebook da sua loja?
                   </p>
-                  <div className="mt-4 flex flex-wrap gap-3">
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
                     {([
                       ["yes", "Sim"],
                       ["no", "Não"],
@@ -2547,24 +2606,25 @@ function OnboardingContent() {
                         className={cx(
                           "rounded-xl border px-5 py-2.5 text-sm font-semibold transition",
                           siteOrFacebookPageSelection === value
-                            ? "border-black bg-black text-white"
-                            : "border-gray-300 text-gray-700 hover:bg-gray-50",
+                            ? "border-zion-primary bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] text-white"
+                            : "border-zion-border bg-white text-zion-ink hover:bg-zion-canvas",
                         )}
                       >
                         {label}
                       </button>
                     ))}
-                  </div>
+
                   <button
                     type="button"
                     disabled={siteOrFacebookPageSelection === null}
                     onClick={() => {
                       if (siteOrFacebookPageSelection) setHasSiteOrFacebookPage(siteOrFacebookPageSelection);
                     }}
-                    className="mt-4 rounded-xl bg-black px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-zion-primary bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zion-accent disabled:cursor-not-allowed disabled:border-zion-border disabled:bg-none disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none sm:ml-auto"
                   >
                     Confirmar
                   </button>
+                  </div>
                 </div>
               ) : (
                 <div className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-600">
@@ -2594,17 +2654,17 @@ function OnboardingContent() {
 
               <div
                 className={cx(
-                  "rounded-2xl border p-5",
+                  "rounded-xl border bg-white p-4 sm:p-5",
                   whatsappStatusConnected
-                    ? "border-emerald-200 bg-emerald-50"
+                    ? "border-zion-border"
                     : whatsappStatusError
-                      ? "border-red-200 bg-red-50"
-                      : "border-amber-200 bg-amber-50",
+                      ? "border-red-200"
+                      : "border-amber-200",
                 )}
               >
                 <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                   <div>
-                    <p className="text-sm font-semibold text-gray-900">WhatsApp comercial da loja</p>
+                    <p className="flex items-center gap-2 text-sm font-semibold text-zion-ink"><OnboardingIcon name={4} className="h-5 w-5 shrink-0 text-zion-primary" />WhatsApp comercial da loja</p>
                     <p className="mt-1 text-sm leading-6 text-gray-600">
                       O número comercial deve vir da conexão oficial com a Meta. O onboarding não permite digitar ou trocar esse número manualmente.
                     </p>
@@ -2613,16 +2673,17 @@ function OnboardingContent() {
                     type="button"
                     onClick={() => void fetchWhatsappStatus()}
                     disabled={whatsappStatusLoading}
-                    className="shrink-0 rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
+                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-zion-border bg-white px-4 py-2.5 text-sm font-semibold text-zion-ink transition hover:bg-zion-selected/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zion-accent disabled:opacity-60 shrink-0"
                   >
+                    <OnboardingIcon name="refresh" className={cx("h-4 w-4", whatsappStatusLoading && "animate-spin motion-reduce:animate-none")} />
                     {whatsappStatusLoading ? "Atualizando..." : "Atualizar status"}
                   </button>
                 </div>
 
-                <div className="mt-4 grid gap-3 md:grid-cols-2">
-                  <div className="rounded-xl border border-white/80 bg-white/80 p-4">
+                <div className="mt-3 grid gap-2.5 md:grid-cols-3">
+                  <div className="rounded-lg border border-zion-border bg-zion-canvas px-3 py-3 min-w-0">
                     <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Status</p>
-                    <p className="mt-1 text-base font-semibold text-gray-900">
+                    <p className={cx("mt-1 inline-flex max-w-full rounded-full border px-2.5 py-1 text-xs font-semibold", whatsappStatusConnected ? "border-green-200 bg-green-50 text-green-800" : whatsappStatusError ? "border-red-200 bg-red-50 text-red-800" : "border-amber-200 bg-amber-50 text-amber-800")}>
                       {whatsappStatusConnected
                         ? "Conectado"
                         : whatsappStatusError
@@ -2631,9 +2692,9 @@ function OnboardingContent() {
                     </p>
                   </div>
                   {whatsappStatus?.operationalState && whatsappStatus.operationalState !== "connected_unverified" ? (
-                    <div className="rounded-xl border border-white/80 bg-white/80 p-4">
+                    <div className="rounded-lg border border-zion-border bg-zion-canvas px-3 py-3 min-w-0">
                       <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Processamento</p>
-                      <p className="mt-1 text-base font-semibold text-gray-900">
+                      <p className={cx("mt-1 inline-flex max-w-full rounded-full border px-2.5 py-1 text-xs font-semibold", whatsappStatus.operationalState === "pending_attention" ? "border-amber-300 bg-amber-50 text-amber-800" : whatsappStatus.operationalState === "processing_error" || whatsappStatus.operationalState === "integration_error" ? "border-red-200 bg-red-50 text-red-800" : "border-zion-border bg-white text-zion-muted")}>
                         {whatsappStatus.operationalState === "pending_attention"
                           ? "Há mensagens pendentes"
                           : whatsappStatus.operationalState === "processing_error"
@@ -2644,7 +2705,7 @@ function OnboardingContent() {
                       </p>
                     </div>
                   ) : null}
-                  <div className="rounded-xl border border-white/80 bg-white/80 p-4">
+                  <div className="rounded-lg border border-zion-border bg-zion-canvas px-3 py-3 min-w-0">
                     <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Número comercial</p>
                     <p className="mt-1 text-base font-semibold text-gray-900">
                       {formatOfficialWhatsappDisplay(whatsappStatus?.displayPhoneNumber) || "Não disponível"}
@@ -2674,7 +2735,7 @@ function OnboardingContent() {
                         type="button"
                         onClick={() => startMetaEmbeddedSignup("connect", "standard")}
                         disabled={embeddedSignupLoading || embeddedSignupSubmitting || Boolean(embeddedSignupPendingOperation)}
-                        className="rounded-xl bg-black px-5 py-2.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-zion-primary bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zion-accent disabled:cursor-not-allowed disabled:border-zion-border disabled:bg-none disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
                       >
                         Conectar Cloud API convencional
                       </button>
@@ -2748,14 +2809,15 @@ function OnboardingContent() {
 
               </div>
 
-              <div className="rounded-2xl border border-gray-200 p-5">
+              <div className="rounded-xl border border-zion-border bg-white p-4 sm:p-5">
                 <div className="mb-4">
-                  <h2 className="text-base font-semibold text-gray-900">Resumo do cadastro inicial</h2>
+                  <h2 className="flex items-center gap-2 text-sm font-semibold text-zion-ink"><OnboardingIcon name="document" className="h-4 w-4 text-zion-primary" />Resumo do cadastro inicial</h2>
                   <p className="mt-1 text-sm text-gray-500">
                     Apenas os dados essenciais do onboarding. Os detalhes operacionais e comerciais serão configurados depois.
                   </p>
                 </div>
 
+                <div className="grid grid-cols-1 gap-x-6 md:grid-cols-2">
                 <SummaryRow label="Loja" value={step1Form.store_display_name} />
                 <SummaryRow
                   label="Base principal"
@@ -2798,14 +2860,16 @@ function OnboardingContent() {
                   label="WhatsApp comercial"
                   value={formatOfficialWhatsappDisplay(whatsappStatus?.displayPhoneNumber)}
                 />
+                </div>
               </div>
 
-              <div className="flex flex-col gap-3 border-t border-gray-200 pt-4 md:flex-row md:items-center md:justify-between">
+              <div className="-mx-4 -mb-4 flex flex-wrap items-center justify-between gap-3 border-t border-zion-border bg-zion-canvas/45 px-4 py-3 sm:-mx-6 sm:-mb-5 sm:px-6">
                 <button
                   type="button"
                   onClick={() => changeStep(3)}
-                  className="rounded-xl border border-gray-300 px-5 py-2.5 font-medium text-gray-700 transition hover:bg-gray-50"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-zion-border bg-white px-4 py-2.5 text-sm font-semibold text-zion-ink transition hover:bg-zion-selected/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zion-accent disabled:opacity-60"
                 >
+                  <OnboardingIcon name="back" className="h-4 w-4" />
                   Voltar
                 </button>
 
@@ -2814,8 +2878,9 @@ function OnboardingContent() {
                     type="button"
                     onClick={activateZion}
                     disabled={saving || !canActivate}
-                    className="rounded-xl bg-black px-6 py-2.5 font-medium text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-zion-primary bg-[linear-gradient(90deg,#061632_0%,#0B315D_50%,#174C85_100%)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zion-accent disabled:cursor-not-allowed disabled:border-zion-border disabled:bg-none disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
                   >
+                    <OnboardingIcon name="check" className="h-4 w-4" />
                     {saving ? "Ativando..." : "Ativar ZION"}
                   </button>
                   {!canActivate ? (
@@ -2827,6 +2892,7 @@ function OnboardingContent() {
               </div>
             </div>
           ) : null}
+          </div>
         </div>
       </div>
     </div>

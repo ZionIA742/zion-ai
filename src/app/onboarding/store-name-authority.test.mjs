@@ -14,7 +14,7 @@ const onboardingLoadStart = onboarding.indexOf(
 assert.equal(onboardingLoadStart > -1, true, "onboarding loadBaseData not found");
 
 const onboardingLoadEnd = onboarding.indexOf(
-  "  }, [organizationId, activeStore?.id, activeStore?.name]);",
+  "  }, [activeStore?.name, captureOnboardingScope, isCurrentOnboardingScope]);",
   onboardingLoadStart,
 );
 assert.equal(
@@ -30,7 +30,7 @@ const onboardingLoadBlock = onboarding.slice(
 
 assert.equal(
   onboardingLoadBlock.includes(
-    "current.store_display_name || cleanText(activeStore.name)",
+    "current.store_display_name || storeName",
   ),
   true,
   "onboarding must hydrate official store name from activeStore.name",
@@ -44,6 +44,16 @@ assert.equal(
   "onboarding must not prefer legacy store_display_name over stores.name",
 );
 
+assert.equal(
+  onboardingLoadBlock.includes("const storeName = cleanText(activeStore?.name);"),
+  true,
+  "storeName must be derived from the canonical active store",
+);
+assert.equal(
+  onboardingLoadBlock.includes("cleanText(nextAnswers.store_display_name) || storeName"),
+  false,
+  "legacy answers must not override the canonical store name",
+);
 const overviewEffectStart = config.indexOf(
   "const currentOperationInput = createStoreOperationSettingsInputFromSources({",
 );

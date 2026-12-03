@@ -421,7 +421,7 @@ function treeText(renderer: ReactTestRenderer) {
 }
 
 function buttonByText(renderer: ReactTestRenderer, text: string) {
-  return renderer.root.findAllByType("button").find((button) => nodeText(button) === text);
+  return renderer.root.findAllByType("button").find((button) => nodeText(button).trim() === text);
 }
 
 const page = renderPage(contextFor("org-a", "store-a"));
@@ -522,7 +522,7 @@ await act(async () => {
   await Promise.resolve();
 });
 const activateButton = activationPage.renderer.root.findAllByType("button")
-  .find((button) => nodeText(button) === "Ativar ZION");
+  .find((button) => nodeText(button).trim() === "Ativar ZION");
 assert.ok(activateButton);
 assert.equal(activateButton.props.disabled, false);
 await act(async () => {
