@@ -1,6 +1,7 @@
 "use client";
 
 import ZionAdminComparisonsSection from "./ZionAdminComparisonsSection";
+import ZionAdminIntelligenceSection from "./ZionAdminIntelligenceSection";
 
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -5182,7 +5183,7 @@ export default function ZionAdminDashboardClient({
     null,
   );
   const [activeGlobalSection, setActiveGlobalSection] = useState<
-    "overview" | "costs" | "alerts" | "stores" | "comparisons"
+    "overview" | "costs" | "alerts" | "stores" | "comparisons" | "intelligence"
   >("overview");
   const [activeSearch, setActiveSearch] = useState("");
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -5544,9 +5545,9 @@ export default function ZionAdminDashboardClient({
               ["overview", "Visão geral", "overview"],
               ["costs", "Custos", "costs"],
               ["alerts", "Alertas", "alerts"],
-              ["stores", "Lojas", "stores"],
+              ["intelligence", "Inteligência", "brain"],
               ["comparisons", "Comparações", "comparisons"],
-            ] as const).map(([section, label]) => (
+            ] as const).filter(([section]) => section !== "intelligence" || canManageAccounts).map(([section, label, icon]) => (
               <button
                 key={section}
                 type="button"
@@ -5562,7 +5563,7 @@ export default function ZionAdminDashboardClient({
                     : "border border-transparent text-[#a1aabb] hover:bg-white/[0.06] hover:text-white",
                 ].join(" ")}
               >
-                <AdminIcon name={section} className="h-4 w-4 shrink-0" />
+                <AdminIcon name={icon} className="h-4 w-4 shrink-0" />
                 {label}
               </button>
             ))}
@@ -5705,6 +5706,13 @@ export default function ZionAdminDashboardClient({
             />
           </div>
         ) : null}
+
+        {!selectedStore && canManageAccounts && activeGlobalSection === "intelligence" ? (
+          <div id="intelligence" className="scroll-mt-4 min-w-0">
+            <ZionAdminIntelligenceSection stores={stores} onClose={() => setActiveGlobalSection("overview")} />
+          </div>
+        ) : null}
+
 
         {!selectedStore && activeGlobalSection === "stores" ? (
           <div id="stores" className="min-w-0">

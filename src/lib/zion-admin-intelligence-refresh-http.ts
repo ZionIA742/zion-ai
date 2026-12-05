@@ -8,6 +8,8 @@ type Dependencies = Readonly<{
   authorize: (request: Request) => Promise<Response | null>;
   // Explicit server-side gate. No route or schedule is registered by this module.
   enabled: () => boolean;
+  // Evaluated only at the authorized status HTTP boundary, never from SQL or client input.
+  manualEnabled?: () => boolean;
   makeTransport?: () => InsightRefreshCoordinatorRpc;
 }>;
 const HEADERS = {"Cache-Control":"no-store, private, max-age=0", "X-Content-Type-Options":"nosniff"};
@@ -89,7 +91,8 @@ export function createInsightRefreshHttpHandler(mode: Mode, deps: Dependencies) 
       if(mode==="status") {
         const r=await rpc(INSIGHT_REFRESH_CONTROL_RPC.status,{});
         if (!r || r.error!==null) return unavailable();
-        return json(200,publicStatus(r.data));
+        const status=publicStatus(r.data);
+        return json(200,{...status,manualEnabled:deps.manualEnabled?.()===true});
       }
       const result=await coordinateTrustedInsightRefresh(mode,rpc);
       if(result.status==="busy") return json(409,{status:"busy"});

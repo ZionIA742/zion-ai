@@ -599,9 +599,14 @@ function evidenceRows(
 
   const rows:InsightPresentedEvidence[] = [];
 
-  for (const [key,value] of Object.entries(
-    decision.evidenceValues,
-  )) {
+  // The classifier emits each evidence family in the catalog order below.
+  // JSONB does not preserve object member order; keep the original v1
+  // presentation order without altering evidence values or history arrays.
+  const keyOrder = Object.keys(evidenceLabels);
+  const entries = Object.entries(decision.evidenceValues).sort(
+    ([a],[b])=>keyOrder.indexOf(a)-keyOrder.indexOf(b),
+  );
+  for (const [key,value] of entries) {
     if (
       typeof value!=="number" ||
       !Number.isFinite(value)

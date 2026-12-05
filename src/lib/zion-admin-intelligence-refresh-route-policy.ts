@@ -25,5 +25,5 @@ async function authorizeAdmin():Promise<Response|null> {
   return access.ok?null:createZionAdminApiDeniedResponse(access);
 }
 export function createConfiguredInsightRefreshRoute(mode:Mode) {
-  return createInsightRefreshHttpHandler(mode,{authorize:mode==="daily"?authorizeInsightRefreshCron:authorizeAdmin,enabled:()=>isInsightRefreshEnabled(mode)});
+  return createInsightRefreshHttpHandler(mode,{authorize:mode==="daily"?authorizeInsightRefreshCron:authorizeAdmin,enabled:()=>isInsightRefreshEnabled(mode),manualEnabled:()=>isInsightRefreshEnabled("manual")});
 }

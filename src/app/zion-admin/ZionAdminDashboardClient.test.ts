@@ -745,7 +745,8 @@ const tests: TestCase[] = [
         'activeGlobalSection === "alerts"',
         'activeGlobalSection === "stores"',
         'activeGlobalSection === "comparisons"',
-        'type="compare"',
+        'import ZionAdminComparisonsSection from "./ZionAdminComparisonsSection"',
+        '<ZionAdminComparisonsSection',
         "Nova conta",
         "WhatsappPinsSection",
         "StoreDetailsDrawer",
@@ -755,6 +756,8 @@ const tests: TestCase[] = [
         assert.equal(source.includes(token), true, `missing global dashboard token: ${token}`);
       }
 
+      assert.match(source, /\["comparisons", "Comparações", "comparisons"\]/);
+      assert.match(source, /!selectedStore && activeGlobalSection === "comparisons" \? \(\s*<div id="comparisons"[^>]*>\s*<ZionAdminComparisonsSection\s+stores=\{stores\}\s+onClose=\{\(\) => \{\s*setActiveGlobalSection\("overview"\);\s*\}\}\s*\/>/);
       assert.equal(source.includes('href="#overview"'), false);
       assert.equal(source.includes('href="#alerts"'), false);
       assert.equal(source.includes('href="#stores"'), false);
