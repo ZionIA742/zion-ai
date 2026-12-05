@@ -35,11 +35,28 @@ test("HTTP cooldown is local bounded display, not automatic retry", () => {
   assert.equal(nextLocalCooldown(until, { status: "unconfirmed" }, now), until);
   assert.match(manualMessage({ status: "unconfirmed" }), /pode ter ocorrido/);
 });
-test("dashboard replaces sidebar only, preserves store search, list and drawer", () => {
+test("dashboard preserves intelligence and real store search, pagination and drawer", () => {
   const s = read("ZionAdminDashboardClient.tsx");
   assert.match(s, /\["intelligence", "Inteligência", "brain"\]/);
   assert.doesNotMatch(s, /\["stores", "Lojas", "stores"\]/);
-  assert.match(s, /setActiveGlobalSection\("stores"\)/);
+  // The founder removed the duplicate header search; overview is now the entry point.
+  assert.doesNotMatch(s, /placeholder="Buscar loja por nome ou organização\.\.\."/);
+  const overviewStart = s.indexOf('!selectedStore && activeGlobalSection === "overview"');
+  const overviewEnd = s.indexOf('!selectedStore && activeGlobalSection === "costs"', overviewStart);
+  assert.ok(overviewStart >= 0 && overviewEnd > overviewStart);
+  const overview = s.slice(overviewStart, overviewEnd);
+  assert.match(overview, /<StoreListSection\s+title="Lojas"\s+stores=\{stores\}\s+search=\{activeSearch\}\s+onSearch=\{setActiveSearch\}\s+onSelectStore=\{setSelectedStore\}/);
+  const listStart = s.indexOf('function StoreListSection(');
+  const listEnd = s.indexOf('const WHATSAPP_PIN_RECOVERY_TARGET', listStart);
+  assert.ok(listStart >= 0 && listEnd > listStart);
+  const list = s.slice(listStart, listEnd);
+  assert.match(list, /aria-label="Buscar lojas" value=\{search\} onChange=\{\(event\) => \{ setPage\(0\); onSearch\(event.target.value\); \}\}/);
+  assert.match(list, /matchesSearch\(store, search\)/);
+  assert.match(list, /getAdminStorePage\(filteredStores, page, pageSize\)/);
+  assert.match(list, /visibleStores\.map\(/);
+  assert.match(list, /onSelectStore\(store\)/);
+  assert.match(list, /aria-label="Paginação das lojas"/);
+  assert.doesNotMatch(list, /filteredStores\.slice\(0, 6\)/);
   assert.match(s, /activeGlobalSection === "stores"/);
   assert.match(s, /<StoreDetailsDrawer/);
   assert.match(s, /<ZionAdminComparisonsSection/);

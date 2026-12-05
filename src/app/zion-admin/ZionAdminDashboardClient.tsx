@@ -1,11 +1,16 @@
 "use client";
 
+import ZionMark from "@/components/ZionMark";
+import { getAdminStorePage } from "./admin-store-pagination";
+import "./admin-overview-light.css";
+
 import ZionAdminComparisonsSection from "./ZionAdminComparisonsSection";
 import ZionAdminIntelligenceSection from "./ZionAdminIntelligenceSection";
 
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import ZionAdminCostsSection from "./ZionAdminCostsSection";
+import ZionAdminAgendaSection from "./ZionAdminAgendaSection";
 import ZionAdminPinRotationControls from "./ZionAdminPinRotationControls";
 import ZionAdminWhatsappNumberChange from "./ZionAdminWhatsappNumberChange";
 import ZionAdminDiagnosticIncidents from "./ZionAdminDiagnosticIncidents";
@@ -68,8 +73,7 @@ type StoreDetailTab =
   | "settings"
   | "account"
   | "usage"
-  | "pending"
-  | "identification";
+  | "pending";
 
 export type StoreIntegrityState = "healthy" | "warning" | "broken" | "unknown";
 export type StoreIntegrityIssueCode =
@@ -1526,10 +1530,11 @@ function matchesSearch(store: ZionAdminStore, term: string) {
 
 type AdminIconName =
   | "overview" | "costs" | "alerts" | "stores" | "comparisons" | "search" | "plus" | "arrow"
-  | "check" | "warning" | "settings" | "brain" | "whatsapp" | "shield" | "key" | "user" | "info";
+  | "check" | "warning" | "settings" | "brain" | "calendar" | "whatsapp" | "shield" | "key" | "user" | "info";
 
 function AdminIcon({ name, className = "h-4 w-4" }: { name: AdminIconName; className?: string }) {
   const paths: Record<AdminIconName, React.ReactNode> = {
+    calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v4M17 3v4M3 10h18" /></>,
     costs: <><rect x="4" y="6" width="16" height="14" rx="2" /><path d="M4 10h16" /><path d="M15 15h2" /></>,
     overview: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></>,
     alerts: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
@@ -1557,24 +1562,17 @@ function AdminIcon({ name, className = "h-4 w-4" }: { name: AdminIconName; class
 }
 
 function DashboardMetricCard({ label, value, helper, tone = "cyan", icon = "overview" }: { label: string; value: string; helper: string; tone?: "cyan" | "green" | "red" | "amber" | "blue"; icon?: AdminIconName }) {
-  const tones = {
-    cyan: ["text-[#78D7E2]", "bg-[#12313C]", "border-cyan-400/10"],
-    green: ["text-emerald-300", "bg-emerald-400/10", "border-emerald-400/10"],
-    red: ["text-red-300", "bg-red-400/10", "border-red-400/10"],
-    amber: ["text-amber-300", "bg-amber-400/10", "border-amber-400/10"],
-    blue: ["text-sky-300", "bg-sky-400/10", "border-sky-400/10"],
-  }[tone];
 
   return (
-    <div className={`min-w-0 rounded-xl border border-[#252b35] bg-[#10141b] px-3 py-2.5 ${tones[2]}`}>
+    <div className="zion-adm-kpi min-w-0 rounded-xl border border-[#DCE2EB] bg-white">
       <div className="flex items-center gap-2">
-        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${tones[0]} ${tones[1]}`}>
-          <AdminIcon name={icon} className="h-[19px] w-[19px]" />
+        <span className="zion-adm-kpi-icon" data-tone={tone}>
+          <AdminIcon name={icon} className="h-5 w-5" />
         </span>
-        <div className="min-w-0 text-[10px] font-medium leading-3 text-[#b7c4d2]">{label}</div>
+        <div className="min-w-0 text-[13px] font-semibold leading-[17px] text-[#0F172A]">{label}</div>
       </div>
-      <div className="mt-1 text-[22px] font-bold leading-6 tracking-tight text-[#f4f6fb]">{value}</div>
-      <div className="mt-1 truncate text-[10px] leading-3 text-[#8e98aa]" title={helper}>{helper}</div>
+      <div className="mt-1.5 text-[29px] font-bold leading-8 tracking-tight text-[#0C1730]">{value}</div>
+      <div className="mt-1 text-[12px] leading-4 text-[#475569]" title={helper}>{helper}</div>
     </div>
   );
 }
@@ -1637,17 +1635,67 @@ function getSettingsReadinessFamilyState(
     "unknown"
   );
 }
+// R5: dedicated store-detail glyphs; never shared with overview/navigation.
+const STORE_DETAIL_GLYPHS = {
+  user: <><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></>,
+  users: <><circle cx="9" cy="7" r="3.5"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M16 4a3.5 3.5 0 0 1 0 7M22 21v-2a7 7 0 0 0-4-6"/></>,
+  messages: <><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l2-4a8.5 8.5 0 1 1 15-4.5Z"/><path d="M9 10h7M9 14h5"/></>,
+  whatsapp: <><path d="M20.5 11.7a8.7 8.7 0 0 1-12.9 7.7L3 21l1.6-4.5a8.7 8.7 0 1 1 15.9-4.8Z"/><path d="M9 7.5c-.6-.5-2 .4-2 1.6 0 3.1 4 7.1 7.1 7.1 1.2 0 2.1-1.4 1.6-2l-2-1.3-1.2 1.1c-1.6-.8-2.7-1.9-3.5-3.5l1.1-1.2Z"/></>,
+  brain: <><path d="M12 5a3 3 0 0 0-5.8-1A4 4 0 0 0 4 11a4 4 0 0 0 2 7 3 3 0 0 0 6 1V5Zm0 0a3 3 0 0 1 5.8-1A4 4 0 0 1 20 11a4 4 0 0 1-2 7 3 3 0 0 1-6 1"/><path d="M6 9c0 2 1 3 3 3m-2 6c0-2 1-3 2-3m9-6c0 2-1 3-3 3m2 6c0-2-1-3-2-3"/></>,
+  bot: <><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 7V3m-2 0h4M1 12v4m22-4v4M9 16h6"/><circle cx="8.5" cy="12" r=".8"/><circle cx="15.5" cy="12" r=".8"/></>,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 4h2"/></>,
+  clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
+  zap: <><path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/></>,
+  check: <><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></>,
+  warning: <><path d="M10.3 4.5a2 2 0 0 1 3.4 0l7.5 13A2 2 0 0 1 19.5 21h-15a2 2 0 0 1-1.7-3.5Z"/><path d="M12 9v4m0 4h.01"/></>,
+  settings: <><path d="m10 3-.6 2.5-2 .9-2.3-1.3-2 2 1.3 2.3-.9 2L1 12l.6 2.5 2.5.6.9 2-1.3 2.3 2 2 2.3-1.3 2 .9.6 2.5h2.8l.6-2.5 2-.9 2.3 1.3 2-2-1.3-2.3.9-2 2.5-.6V12l-2.5-.6-.9-2 1.3-2.3-2-2-2.3 1.3-2-.9L13.4 3Z" transform="translate(1 0) scale(.92)"/><circle cx="12" cy="12" r="3"/></>,
+  payment: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></>,
+  discount: <><path d="M3 3h8l10 10-8 8L3 11Z"/><circle cx="7.5" cy="7.5" r="1"/></>,
+  channel: <><path d="M3 5h18v12H9l-5 4v-4H3Z"/><path d="M7 9h10m-10 4h6"/></>,
+  strategy: <><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></>,
+  store: <><path d="M3 9 5 4h14l2 5v3a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V9Zm0 0h18M5 15v6h14v-6m-10 6v-5h6v5"/></>,
+  chart: <><path d="M3 3v18h18M7 15l5-5 3 3 6-7m-5 0h5v5"/></>,
+  wallet: <><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18m0 4h-6v4h6"/><path d="M16 15h.01"/></>,
+  layers: <><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></>,
+  arrows: <><path d="M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4"/></>,
+  mail: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></>,
+  key: <><circle cx="8" cy="8" r="5"/><path d="m11.5 11.5 9 9m-3-3 3-3m-6 0 3-3"/></>,
+  shield: <><path d="m12 3 8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6Z"/><path d="m8 12 3 3 5-6"/></>,
+  list: <><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></>,
+  info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></>,
+};
+type StoreDetailIconName = keyof typeof STORE_DETAIL_GLYPHS;
+
+function StoreDetailIcon({ name }: { name: StoreDetailIconName }) {
+  return (
+    <span className="zion-adm-r5-icon" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+        {STORE_DETAIL_GLYPHS[name]}
+      </svg>
+    </span>
+  );
+}
+
+const STORE_SETTINGS_DETAIL_ICONS: Record<StoreSettingsReadinessFamily, StoreDetailIconName> = {
+  operation: "settings", payment: "payment", discount: "discount",
+  channel: "channel", commercial_ai: "bot", strategy: "strategy",
+};
+
 function DetailItem({
   label,
   value,
   help,
+  tone,
+  icon,
 }: {
   label: string;
   value: string;
   help?: string;
+  tone?: "success" | "danger" | "warning" | "neutral";
+  icon?: StoreDetailIconName;
 }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-zinc-950/35 p-2.5">
+    <div className="zion-adm-detail-item rounded-xl border border-white/10 bg-zinc-950/35 p-2.5" data-tone={tone} data-detail-icon={icon ? "true" : undefined}>
       <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
         {label}
       </div>
@@ -1657,6 +1705,7 @@ function DetailItem({
       {help ? (
         <div className="mt-0.5 text-[11px] leading-4 text-zinc-500">{help}</div>
       ) : null}
+      {icon ? <StoreDetailIcon name={icon} /> : null}
     </div>
   );
 }
@@ -2038,8 +2087,10 @@ function StoreDetailsDrawer({
     settingsReadiness?.overall ?? "unknown";
   const settingsReadinessIssues = settingsReadiness?.issues ?? [];
 
+  const storeTabIcons: Record<StoreDetailTab, AdminIconName> = { actions: "settings", health: "shield", settings: "settings", account: "user", usage: "brain", pending: "warning" };
+
   return (
-    <section className="min-w-0">
+    <section className="zion-admin-light-detail min-w-0">
       <div className="pb-2">
         <div className="mb-3 flex items-center gap-2 text-xs text-[#8e98aa]">
           <button type="button" onClick={onClose} className="transition hover:text-cyan-200">
@@ -2051,7 +2102,7 @@ function StoreDetailsDrawer({
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
             <div className="sr-only">Central da loja</div>
-            <h2 className="mt-1 flex items-center gap-2 break-words text-[21px] font-semibold leading-tight text-[#f4f6fb]"><AdminIcon name="stores" className="h-5 w-5 text-[#67D5E1]" />{store.name}<span className="text-[11px] font-normal text-[#8e98aa]">{store.organizationName}</span></h2>
+            <h2 className="mt-1 flex items-center gap-2 break-words text-2xl font-bold leading-tight text-[#f4f6fb]"><AdminIcon name="stores" className="h-5 w-5 text-[#67D5E1]" />{store.name}<span className="text-[11px] font-normal text-[#8e98aa]">{store.organizationName}</span></h2>
 
           </div>
           <div className="flex max-w-[260px] flex-col items-end gap-1">
@@ -2094,7 +2145,7 @@ function StoreDetailsDrawer({
 
       <nav
         aria-label="Seções da loja"
-        className="mb-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-7"
+        className="mb-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-6"
       >
         {([
           ["actions", "Ações"],
@@ -2103,7 +2154,6 @@ function StoreDetailsDrawer({
           ["account", "Conta"],
           ["usage", "Uso e IA"],
           ["pending", "Pendências"],
-          ["identification", "Identificação"],
         ] as const).map(([tab, label]) => (
           <button
             key={tab}
@@ -2111,13 +2161,13 @@ function StoreDetailsDrawer({
             aria-current={activeStoreTab === tab ? "page" : undefined}
             onClick={() => setActiveStoreTab(tab)}
             className={[
-              "rounded-lg border px-2 py-2 text-[11px] font-medium transition",
+              "zion-adm-detail-tab rounded-lg border px-2 py-2 text-[11px] font-medium transition",
               activeStoreTab === tab
                 ? "border-[#56C7D8]/45 bg-[#173843] text-[#a6eef3]"
                 : "border-[#29323a] bg-[#10151c] text-[#b3c0cc] hover:bg-[#1a2932] hover:text-zinc-100",
             ].join(" ")}
           >
-            {label}
+            <AdminIcon name={storeTabIcons[tab]} className="h-4 w-4" />{label}
           </button>
         ))}
       </nav>
@@ -2172,6 +2222,8 @@ function StoreDetailsDrawer({
                   <DetailItem
                     key={family}
                     label={STORE_SETTINGS_READINESS_FAMILY_LABELS[family]}
+                    tone={familyState === "ready" ? "success" : familyState === "blocked" ? "danger" : familyState === "attention" ? "warning" : "neutral"}
+                    icon={STORE_SETTINGS_DETAIL_ICONS[family]}
                     value={STORE_SETTINGS_READINESS_STATE_LABELS[familyState]}
                   />
                 );
@@ -2223,28 +2275,38 @@ function StoreDetailsDrawer({
             <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-5">
               <DetailItem
                 label="WhatsApp"
+                icon="whatsapp"
+                tone={operationalHealth?.whatsapp?.state === "healthy" ? "success" : operationalHealth?.whatsapp?.state === "broken" ? "danger" : operationalHealth?.whatsapp?.state === "warning" ? "warning" : "neutral"}
                 value={STORE_OPERATIONAL_HEALTH_STATE_LABELS[
                   operationalHealth?.whatsapp?.state ?? "unknown"
                 ]}
               />
               <DetailItem
                 label="IA"
+                icon="brain"
+                tone={operationalHealth?.ai?.state === "healthy" ? "success" : operationalHealth?.ai?.state === "broken" ? "danger" : operationalHealth?.ai?.state === "warning" ? "warning" : "neutral"}
                 value={getStoreAiOperationalHealthStateLabel(operationalHealth)}
               />
               <DetailItem
                 label="Assistente"
+                icon="bot"
+                tone={operationalHealth?.assistant?.state === "healthy" ? "success" : operationalHealth?.assistant?.state === "broken" ? "danger" : operationalHealth?.assistant?.state === "warning" ? "warning" : "neutral"}
                 value={STORE_OPERATIONAL_HEALTH_STATE_LABELS[
                   operationalHealth?.assistant?.state ?? "unknown"
                 ]}
               />
               <DetailItem
                 label="Operação"
+                icon="store"
+                tone={operationalHealth?.operations?.state === "healthy" ? "success" : operationalHealth?.operations?.state === "broken" ? "danger" : operationalHealth?.operations?.state === "warning" ? "warning" : "neutral"}
                 value={STORE_OPERATIONAL_HEALTH_STATE_LABELS[
                   operationalHealth?.operations?.state ?? "unknown"
                 ]}
               />
               <DetailItem
                 label="Ações comerciais"
+                icon="chart"
+                tone={operationalHealth?.commercial?.state === "healthy" ? "success" : operationalHealth?.commercial?.state === "broken" ? "danger" : operationalHealth?.commercial?.state === "warning" ? "warning" : "neutral"}
                 value={STORE_OPERATIONAL_HEALTH_STATE_LABELS[
                   operationalHealth?.commercial?.state ?? "unknown"
                 ]}
@@ -2318,16 +2380,16 @@ function StoreDetailsDrawer({
         {activeStoreTab === "actions" ? <section>
           <h3 className="text-[16px] font-semibold text-zinc-100">1. Ações</h3>
           <p className="mt-0.5 text-[11px] text-[#8e98aa]">Ações administrativas e operações importantes para esta loja.</p>
-          <div className="mt-3 grid grid-cols-1 items-stretch gap-3 md:grid-cols-2 xl:grid-cols-4">
-            <div className="flex min-w-0 flex-col rounded-xl border border-[#29313b] bg-[#10141b] p-3 text-sm text-zinc-300">
-              <div className="flex items-start gap-2.5">
+          <div className="zion-adm-actions-stack mt-3 grid grid-cols-1 gap-3">
+            <div className="zion-adm-action-card zion-adm-action-row zion-adm-action-operation min-w-0 rounded-xl border border-[#29313b] bg-[#10141b] p-3 text-sm text-zinc-300">
+              <div className="zion-adm-action-heading flex items-start gap-2.5">
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#143540] text-[#67D5E1]"><AdminIcon name="stores" className="h-5 w-5" /></span>
                 <div><h4 className="text-[12px] font-semibold text-zinc-100">Operação da loja</h4>
                 <p className="mt-1 text-xs leading-5 text-zinc-500">
                   Gerencie o funcionamento desta loja no ZION.
                 </p></div>
               </div>
-              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div className="zion-adm-action-metrics grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <DetailItem
                   label="Status"
                   value={getStoreStatusLabel(store.subscriptionStatus)}
@@ -2339,13 +2401,13 @@ function StoreDetailsDrawer({
               </div>
 
             {storeState.error ? (
-              <div className="mt-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-100">
+              <div className="zion-adm-action-notice mt-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-100">
                 {storeState.error}
               </div>
             ) : null}
 
             {storeState.success ? (
-              <div className="mt-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-100">
+              <div className="zion-adm-action-notice mt-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-100">
                 {storeState.success}
               </div>
             ) : null}
@@ -2365,7 +2427,8 @@ function StoreDetailsDrawer({
                     void onToggleStoreSubscription(store);
                   }
                 }}
-                className="mt-auto w-full rounded-lg border border-red-500/30 bg-red-600/75 px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-60"
+                data-action-tone={storeAction === "suspend" ? "danger" : "restore"}
+                className="mt-3 w-full rounded-lg border border-red-500/30 bg-red-600/75 px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {storeState.busyStoreId === store.id
                   ? storeAction === "suspend"
@@ -2376,87 +2439,23 @@ function StoreDetailsDrawer({
             ) : null}
             </div>
 
-            <div className="flex min-w-0 flex-col rounded-xl border border-[#29313b] bg-[#10141b] p-3 text-sm text-zinc-300">
-              <div className="flex items-start gap-2.5">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#18313c] text-[#7bd9e2]"><AdminIcon name="whatsapp" className="h-[19px] w-[19px]" /></span>
-                <div>
-                  <h4 className="text-sm font-semibold text-zinc-100">Regularização do WhatsApp</h4>
-                  <p className="mt-1 text-xs leading-5 text-zinc-500">Gerencie a conexão e o número comercial da loja.</p>
-                </div>
-              </div>
-              <div className="mt-3 space-y-3">
-                <ZionAdminWhatsappNumberChange
-                organizationId={store.organizationId}
-                storeId={store.id}
-                storeName={store.name}
-                emailMasked={accountAccess?.emailMasked || ""}
-                canAccess={canManageAccounts}
-                />
-                {!isWhatsappPinRecoveryTargetStore(store) ? <div className="rounded-xl border border-[#29313b] bg-[#0b1218] p-3 text-sm text-zinc-300">
-                  <div className="flex items-start gap-2">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-zinc-400/10 text-zinc-300"><AdminIcon name="whatsapp" className="h-4 w-4" /></span>
-                    <div>
-                      <h4 className="text-[12px] font-semibold text-zinc-100">Recuperar conexão existente</h4>
-                      <p className="mt-1 text-[10px] leading-4 text-zinc-500">Recuperação não disponível para esta loja no contrato autorizado.</p>
-                    </div>
-                  </div>
-                  <p className="mt-3 text-xs leading-5 text-zinc-500">O alvo de recuperação não está vinculado a esta loja; nenhuma operação será iniciada.</p>
-                </div> : null}
-                {isWhatsappPinRecoveryTargetStore(store) ? <div className="rounded-xl border border-[#29313b] bg-[#0b1218] p-3 text-sm text-zinc-300">
-                  <div className="flex items-start gap-2">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300"><AdminIcon name="whatsapp" className="h-4 w-4" /></span>
-                    <div>
-                      <h4 className="text-[12px] font-semibold text-zinc-100">Recuperar conexão existente</h4>
-                      <p className="mt-1 text-[10px] leading-4 text-zinc-500">Recuperação controlada para o telefone autorizado da loja.</p>
-                    </div>
-                  </div>
-                  <div className="mt-3 grid grid-cols-2 gap-1.5">
-                    <DetailItem label="WABA do contrato" value="Vinculada" />
-                    <DetailItem label="Phone ID do contrato" value="Vinculado" />
-                  </div>
-                  <details className="mt-2 rounded-lg border border-[#26343d] bg-[#0b1218] px-2 py-1.5">
-                    <summary className="cursor-pointer text-[10px] text-[#9bcbd3]">Ver detalhes do telefone autorizado</summary>
-                    <DetailItem label="WABA" value={WHATSAPP_PIN_RECOVERY_TARGET.wabaId} />
-                    <DetailItem label="Phone ID" value={maskWhatsappRecoveryPhoneNumberId(WHATSAPP_PIN_RECOVERY_TARGET.phoneNumberId)} />
-                  </details>
-                  <details className="mt-auto rounded-lg border border-[#325d68] bg-[#153440] px-2 py-1.5">
-                    <summary className="cursor-pointer text-xs font-semibold text-emerald-200">Preparar recuperação</summary>
-                    <WhatsappPinRecoverySection canAccess={canManageWhatsappPins} metaExecutionEnabled={whatsappPinRecoveryMetaEnabled} />
-                  </details>
-                </div> : null}
-              </div>
-            </div>
-
-            <div>
-              <WhatsappPinsSection
-                key={store.id}
-                canAccess={canManageWhatsappPins}
-                metaExecutionEnabled={whatsappPinRecoveryMetaEnabled}
-                rotationEnabled={whatsappPinRotationEnabled}
-                rotationExecutionEnabled={whatsappPinRotationExecutionEnabled}
-                organizationId={store.organizationId}
-                storeId={store.id}
-                compact
-              />
-            </div>
-
-            <div className="flex min-w-0 flex-col rounded-xl border border-[#29313b] bg-[#10141b] p-3 text-sm text-zinc-300">
-              <div className="flex items-start gap-2.5">
+            <div className="zion-adm-action-card zion-adm-action-row zion-adm-action-account min-w-0 rounded-xl border border-[#29313b] bg-[#10141b] p-3 text-sm text-zinc-300">
+              <div className="zion-adm-action-heading flex items-start gap-2.5">
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#18313c] text-[#7bd9e2]"><AdminIcon name="user" className="h-[19px] w-[19px]" /></span>
                 <div><h4 className="text-[12px] font-semibold text-zinc-100">Conta responsável</h4><p className="mt-0.5 text-[10px] leading-4 text-[#8e98aa]">Gerencie o acesso do responsável à loja.</p></div>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-1.5">
+              <div className="zion-adm-action-metrics grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <DetailItem label="Acesso" value={accountAccess?.accessState === "active" ? "Ativo" : accountAccess?.accessState === "blocked" ? "Bloqueado" : "Indisponível"} />
                 <DetailItem label="Responsável" value={accountAccess?.responsibleName || "Não informado"} />
               </div>
-              <details className="my-2 rounded-lg border border-[#26343d] bg-[#0b1218] px-2 py-1.5">
+              <details className="zion-adm-action-identity my-2 rounded-lg border border-[#26343d] bg-[#0b1218] px-2 py-1.5">
                 <summary className="cursor-pointer text-[10px] text-[#9bcbd3]">Detalhes da identidade e do acesso</summary>
               <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.025] p-3">
                 <div className="text-sm font-semibold text-zinc-200">Identidade da conta</div>
                 <p className="mt-1 text-xs leading-5 text-zinc-500">
                   Valida o vínculo entre a conta proprietária, o usuário de autenticação e o perfil.
                 </p>
-                <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
                   <DetailItem
                     label="Identidade"
                     value={getStoreAccountIdentityStateLabel(accountIdentity)}
@@ -2495,7 +2494,7 @@ function StoreDetailsDrawer({
                 ) : null}
               </div>
 
-              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
                 <DetailItem
                   label="Responsável"
                   value={accountAccess?.responsibleName || "Não informado"}
@@ -2573,7 +2572,8 @@ function StoreDetailsDrawer({
                     void onToggleAccountAccess(store);
                   }
                 }}
-                className="mt-auto w-full rounded-lg border border-red-500/30 bg-red-600/75 px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-60"
+                data-action-tone={accessAction === "block" ? "danger" : "restore"}
+                className="mt-3 w-full rounded-lg border border-red-500/30 bg-red-600/75 px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {accessState.busyMembershipId === accountAccess?.membershipId
                   ? accessAction === "block"
@@ -2584,6 +2584,72 @@ function StoreDetailsDrawer({
             ) : null}
 
             </div>
+
+            <div className="zion-adm-action-card zion-adm-action-row zion-adm-action-whatsapp min-w-0 rounded-xl border border-[#29313b] bg-[#10141b] p-3 text-sm text-zinc-300">
+              <div className="zion-adm-action-heading flex items-start gap-2.5">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#18313c] text-[#7bd9e2]"><AdminIcon name="whatsapp" className="h-[19px] w-[19px]" /></span>
+                <div>
+                  <h4 className="text-sm font-semibold text-zinc-100">Regularização do WhatsApp</h4>
+                  <p className="mt-1 text-xs leading-5 text-zinc-500">Gerencie a conexão e o número comercial da loja.</p>
+                </div>
+              </div>
+              <div className="zion-adm-whatsapp-content min-w-0 space-y-2">
+                <ZionAdminWhatsappNumberChange
+                organizationId={store.organizationId}
+                storeId={store.id}
+                storeName={store.name}
+                emailMasked={accountAccess?.emailMasked || ""}
+                canAccess={canManageAccounts}
+                />
+                {!isWhatsappPinRecoveryTargetStore(store) ? <div className="rounded-xl border border-[#29313b] bg-[#0b1218] p-3 text-sm text-zinc-300">
+                  <div className="flex items-start gap-2">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-zinc-400/10 text-zinc-300"><AdminIcon name="whatsapp" className="h-4 w-4" /></span>
+                    <div>
+                      <h4 className="text-[12px] font-semibold text-zinc-100">Recuperar conexão existente</h4>
+                      <p className="mt-1 text-[10px] leading-4 text-zinc-500">Recuperação não disponível para esta loja no contrato autorizado.</p>
+                    </div>
+                  </div>
+                  <p className="mt-3 text-xs leading-5 text-zinc-500">O alvo de recuperação não está vinculado a esta loja; nenhuma operação será iniciada.</p>
+                </div> : null}
+                {isWhatsappPinRecoveryTargetStore(store) ? <div className="rounded-xl border border-[#29313b] bg-[#0b1218] p-3 text-sm text-zinc-300">
+                  <div className="flex items-start gap-2">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-300"><AdminIcon name="whatsapp" className="h-4 w-4" /></span>
+                    <div>
+                      <h4 className="text-[12px] font-semibold text-zinc-100">Recuperar conexão existente</h4>
+                      <p className="mt-1 text-[10px] leading-4 text-zinc-500">Recuperação controlada para o telefone autorizado da loja.</p>
+                    </div>
+                  </div>
+                  <div className="mt-3 grid grid-cols-2 gap-1.5">
+                    <DetailItem label="WABA do contrato" value="Vinculada" />
+                    <DetailItem label="Phone ID do contrato" value="Vinculado" />
+                  </div>
+                  <details className="mt-2 rounded-lg border border-[#26343d] bg-[#0b1218] px-2 py-1.5">
+                    <summary className="cursor-pointer text-[10px] text-[#9bcbd3]">Ver detalhes do telefone autorizado</summary>
+                    <DetailItem label="WABA" value={WHATSAPP_PIN_RECOVERY_TARGET.wabaId} />
+                    <DetailItem label="Phone ID" value={maskWhatsappRecoveryPhoneNumberId(WHATSAPP_PIN_RECOVERY_TARGET.phoneNumberId)} />
+                  </details>
+                  <details className="mt-auto rounded-lg border border-[#325d68] bg-[#153440] px-2 py-1.5">
+                    <summary className="cursor-pointer text-xs font-semibold text-emerald-200">Preparar recuperação</summary>
+                    <WhatsappPinRecoverySection canAccess={canManageWhatsappPins} metaExecutionEnabled={whatsappPinRecoveryMetaEnabled} />
+                  </details>
+                </div> : null}
+              </div>
+            </div>
+
+            <div className="zion-adm-action-pin-wrap min-w-0">
+              <WhatsappPinsSection
+                key={store.id}
+                canAccess={canManageWhatsappPins}
+                metaExecutionEnabled={whatsappPinRecoveryMetaEnabled}
+                rotationEnabled={whatsappPinRotationEnabled}
+                rotationExecutionEnabled={whatsappPinRotationExecutionEnabled}
+                organizationId={store.organizationId}
+                storeId={store.id}
+                compact
+              />
+            </div>
+
+
           </div>
           <div className="mt-3 flex items-start gap-2 rounded-2xl border border-sky-400/20 bg-sky-500/[0.08] p-3 text-xs leading-5 text-sky-100">
             <AdminIcon name="info" className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />
@@ -2593,25 +2659,25 @@ function StoreDetailsDrawer({
 
         {activeStoreTab === "usage" ? <section>
           <h3 className="text-sm font-semibold text-zinc-200">Uso da loja</h3>
-          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <DetailItem label="Leads" value={formatOverviewMetric(store.totalLeads, getStoreCountAvailability(store, "leads"))} />
+          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+            <DetailItem label="Leads" icon="users" value={formatOverviewMetric(store.totalLeads, getStoreCountAvailability(store, "leads"))} />
             <DetailItem
-              label="Mensagens"
+              label="Mensagens" icon="messages"
               value={formatOverviewMetric(store.totalMessages, getStoreCountAvailability(store, "messages"))}
               help="Total de registros ativos em messages"
             />
             <DetailItem
-              label="Mensagens da IA registradas"
+              label="Mensagens da IA registradas" icon="brain"
               value={formatOverviewMetric(store.totalSalesAiMessages, getStoreCountAvailability(store, "messages"))}
               help="Mensagens da IA registradas localmente"
             />
             <DetailItem
-              label="Mensagens IA assistente"
+              label="Mensagens IA assistente" icon="bot"
               value={formatOverviewMetric(store.totalAssistantMessages, getStoreCountAvailability(store, "assistantMessages"))}
               help="Mensagens do chat operacional interno"
             />
             <DetailItem
-              label="Compromissos"
+              label="Compromissos" icon="calendar"
               value={formatOverviewMetric(store.totalAppointments, getStoreCountAvailability(store, "appointments"))}
             />
           </div>
@@ -2621,16 +2687,16 @@ function StoreDetailsDrawer({
           <h3 className="text-sm font-semibold text-zinc-200">
             Trabalho da IA
           </h3>
-          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
             <DetailItem
-              label="Execuções"
+              label="Execuções" icon="zap"
               value={formatOverviewMetric(aiRuns, getStoreAiAvailability(store, "runs"))}
               help={formatOverviewCompletionLabel(successfulRuns, aiRuns, getStoreAiAvailability(store, "runs"))}
             />
-            <DetailItem label="Execuções concluídas" value={formatOverviewMetric(successfulRuns, getStoreAiAvailability(store, "runs"))} />
-            <DetailItem label="Erros" value={formatOverviewMetric(failedRuns, getStoreAiAvailability(store, "runs"))} />
+            <DetailItem label="Execuções concluídas" icon="check" value={formatOverviewMetric(successfulRuns, getStoreAiAvailability(store, "runs"))} />
+            <DetailItem label="Erros" icon="warning" value={formatOverviewMetric(failedRuns, getStoreAiAvailability(store, "runs"))} />
             <DetailItem
-              label="Última IA"
+              label="Última IA" icon="clock"
               value={formatDateTime(store.lastAiRunAt)}
             />
           </div>
@@ -2642,25 +2708,25 @@ function StoreDetailsDrawer({
           </h3>
           <div className="mt-3 grid grid-cols-1 gap-3">
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              <DetailItem label="Hoje" value={formatAiCost(store.costUsdToday, getStoreAiAvailability(store, "runs"), store.costCompletenessToday)} />
+              <DetailItem label="Hoje" icon="wallet" value={formatAiCost(store.costUsdToday, getStoreAiAvailability(store, "runs"), store.costCompletenessToday)} />
               <DetailItem
-                label="Últimos 7 dias"
+                label="Últimos 7 dias" icon="calendar"
                 value={formatAiCost(store.costUsdLast7Days, getStoreAiAvailability(store, "runs"), store.costCompletenessLast7Days)}
               />
-              <DetailItem label="Mês" value={formatAiCost(store.costUsdMonth, getStoreAiAvailability(store, "runs"), store.costCompletenessMonth)} />
+              <DetailItem label="Mês" icon="calendar" value={formatAiCost(store.costUsdMonth, getStoreAiAvailability(store, "runs"), store.costCompletenessMonth)} />
             </div>
             <DetailItem
-              label="Custo total registrado"
+              label="Custo total registrado" icon="wallet"
               value={formatAiCost(store.totalCostUsd, getStoreAiAvailability(store, "runs"), store.costCompletenessTotal)}
               help="Custo real em dólar salvo em ai_runs para execuções monitoradas."
             />
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
               <DetailItem
-                label="Tokens totais"
+                label="Tokens totais" icon="layers"
                 value={formatAiTokens(store.totalTokens, getStoreAiAvailability(store, "runs"), store.tokenCompletenessTotal)}
               />
               <DetailItem
-                label="Entrada / saída"
+                label="Entrada / saída" icon="arrows"
                 value={`${formatAiTokens(store.totalTokensPrompt, getStoreAiAvailability(store, "runs"), store.tokenCompletenessTotal)} / ${formatAiTokens(store.totalTokensCompletion, getStoreAiAvailability(store, "runs"), store.tokenCompletenessTotal)}`}
               />
             </div>
@@ -2672,7 +2738,7 @@ function StoreDetailsDrawer({
             Pendências da loja
           </h3>
           <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
-            <div className="text-2xl font-semibold">{operational.label}</div>
+            <div className="zion-adm-r5-inline text-2xl font-semibold"><StoreDetailIcon name="layers" />{operational.label}</div>
             <p className="mt-2 text-xs leading-5 text-zinc-400">
               {operational.details}
             </p>
@@ -2682,9 +2748,10 @@ function StoreDetailsDrawer({
                 {operationalDetails.map((item) => (
                   <div
                     key={item}
-                    className="rounded-2xl border border-white/10 bg-zinc-950/40 p-3 text-sm text-zinc-300"
+                    className="zion-adm-r5-inline rounded-2xl border border-white/10 bg-zinc-950/40 p-3 text-sm text-zinc-300"
                   >
-                    {item}
+                    <StoreDetailIcon name="info" />
+                    <span className="min-w-0">{item}</span>
                   </div>
                 ))}
               </div>
@@ -2692,45 +2759,22 @@ function StoreDetailsDrawer({
 
             <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
               <DetailItem
-                label="IA pendente"
+                label="IA pendente" icon="bot"
                 value={formatOverviewMetric(store.pendingAiRuns, getStoreAiAvailability(store, "queue"))}
               />
               <DetailItem
-                label="Erro fila IA"
+                label="Erro fila IA" icon="list"
                 value={formatOverviewMetric(store.aiRunQueueErrors, getStoreAiAvailability(store, "queue"))}
               />
               <DetailItem
-                label="Ações pendentes"
+                label="Ações pendentes" icon="layers"
                 value={formatOverviewMetric(store.pendingSalesActions, getStoreCommercialAvailability(store, "queue"))}
               />
               <DetailItem
-                label="Erro WhatsApp"
+                label="Erro WhatsApp" icon="whatsapp"
                 value={formatOverviewMetric(store.whatsappErrors, getStoreWhatsappAvailability(store))}
               />
             </div>
-          </div>
-        </section> : null}
-
-        {activeStoreTab === "identification" ? <section>
-          <h3 className="text-sm font-semibold text-zinc-200">Identificação</h3>
-          <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-sm leading-6 text-zinc-400">
-            <div>
-              <span className="text-zinc-500">Store ID:</span> {store.id}
-            </div>
-            <div>
-              <span className="text-zinc-500">Organization ID:</span>{" "}
-              {store.organizationId}
-            </div>
-            <div>
-              <span className="text-zinc-500">Criada em:</span>{" "}
-              {formatDateTime(store.createdAt)}
-            </div>
-            {!isStoreActive(store) ? (
-              <div className="mt-3 rounded-2xl border border-white/10 bg-zinc-950/40 p-3">
-                <span className="text-zinc-500">Motivo:</span>{" "}
-                {getInactiveReason(store)}
-              </div>
-            ) : null}
           </div>
         </section> : null}
 
@@ -2738,11 +2782,11 @@ function StoreDetailsDrawer({
           <section>
             <h3 className="text-sm font-semibold text-zinc-200">Conta responsável</h3>
             <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3">
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <DetailItem label="Responsável" value={accountAccess?.responsibleName || "Não informado"} />
-                <DetailItem label="E-mail" value={accountAccess?.emailMasked || "E-mail indisponível"} />
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+                <DetailItem label="Responsável" icon="user" value={accountAccess?.responsibleName || "Não informado"} />
+                <DetailItem label="E-mail" icon="mail" value={accountAccess?.emailMasked || "E-mail indisponível"} />
                 <DetailItem
-                  label="Acesso"
+                  label="Acesso" icon="key"
                   value={
                     accountAccess?.accessState === "blocked"
                       ? "Acesso bloqueado"
@@ -2751,9 +2795,9 @@ function StoreDetailsDrawer({
                         : accountAccess?.accessStateLabel || "Acesso indisponível"
                   }
                 />
-                <DetailItem label="Status" value={accountAccess?.statusLabel || "Conta indisponível"} />
+                <DetailItem label="Status" icon="shield" value={accountAccess?.statusLabel || "Conta indisponível"} />
                 <DetailItem
-                  label="Primeiro acesso"
+                  label="Primeiro acesso" icon="clock"
                   value={formatAccountAccessDateTime(accountAccess?.firstAccessCompletedAt, accountAccess?.firstAccessHistoryStatus)}
                 />
               </div>
@@ -2761,6 +2805,32 @@ function StoreDetailsDrawer({
                 As ações de bloqueio e reativação permanecem na aba Ações.
               </p>
             </div>
+            <section className="zion-adm-identification mt-4" aria-label="Identificação da loja">
+          <h3 className="text-sm font-semibold text-zinc-200">Identificação</h3>
+          <div className="mt-3 grid min-w-0 gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm leading-6 text-zinc-400 md:grid-cols-2 xl:grid-cols-[1fr_1fr_auto]">
+            <div className="zion-adm-r5-ident-field min-w-0 break-all">
+              <span className="text-zinc-500">Store ID:</span> {store.id}
+              <StoreDetailIcon name="store" />
+            </div>
+            <div className="zion-adm-r5-ident-field min-w-0 break-all">
+              <span className="text-zinc-500">Organization ID:</span>{" "}
+              {store.organizationId}
+              <StoreDetailIcon name="layers" />
+            </div>
+            <div className="zion-adm-r5-ident-field min-w-0 break-all">
+              <span className="text-zinc-500">Criada em:</span>{" "}
+              {formatDateTime(store.createdAt)}
+              <StoreDetailIcon name="calendar" />
+            </div>
+            {!isStoreActive(store) ? (
+              <div className="zion-adm-r5-ident-field rounded-2xl border border-white/10 bg-zinc-950/40 p-3 md:col-span-2 xl:col-span-3">
+                <span className="text-zinc-500">Motivo:</span>{" "}
+                {getInactiveReason(store)}
+                <StoreDetailIcon name="info" />
+              </div>
+            ) : null}
+          </div>
+            </section>
           </section>
         ) : null}
       </div>
@@ -4098,7 +4168,6 @@ function StoreListSection({
   search,
   onSearch,
   onSelectStore,
-  preview = false,
 }: {
   title: string;
   stores: ZionAdminStore[];
@@ -4107,11 +4176,12 @@ function StoreListSection({
   selectedStoreId?: string;
   onSelectStore: (store: ZionAdminStore) => void;
   inactive?: boolean;
-  preview?: boolean;
 }) {
   const [filter, setFilter] = useState<StoreListFilter>("all");
   const [organizationId, setOrganizationId] = useState("");
   const [subscriptionStatus, setSubscriptionStatus] = useState("");
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(5);
   const hasProblem = (store: ZionAdminStore) => store.operationalHealth?.state === "broken" || store.integrity?.state === "broken";
   const isBlocked = (store: ZionAdminStore) => store.settingsReadiness?.overall === "blocked";
   const availableOrganizations = Array.from(new Map(stores.map((store) => [store.organizationId, store.organizationName])).entries());
@@ -4133,23 +4203,23 @@ function StoreListSection({
       (filter === "blocked" && isBlocked(store)) ||
       (filter === "inactive" && !isStoreActive(store)))
   );
-  const visibleStores = preview ? filteredStores.slice(0, 6) : filteredStores;
+  const { rows: visibleStores, currentPage, pageCount, first, last, pages } = getAdminStorePage(filteredStores, page, pageSize);
   const filters: Array<[StoreListFilter, string]> = [
     ["all", "Todas"], ["active", "Ativas"], ["problem", "Com problema"],
     ["blocked", "Bloqueadas"], ["inactive", "Inativas"],
   ];
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-[13px] border border-[#252b35] bg-[#0e1218]">
+    <section className="zion-admin-light-list min-w-0 overflow-hidden rounded-[13px] border border-[#DCE2EB] bg-white shadow-[0_2px_6px_#0C17300D]">
       <div className="flex flex-wrap items-center gap-3 px-4 pt-3">
-        <h2 className="text-[16px] font-semibold text-[#f4f6fb]">{title}</h2>
-        <span className="rounded-full border border-[#303943] bg-[#151a22] px-2 py-0.5 text-[10px] text-[#b7c4d2]">{formatNumber(stores.length)} lojas</span>
+        <h2 className="flex items-center gap-2 text-[21px] font-bold text-[#f4f6fb]"><AdminIcon name="stores" className="zion-adm-title-icon h-6 w-6" />{title}</h2>
+        <span className="rounded-full border border-[#303943] bg-[#151a22] px-2 py-0.5 text-[11px] text-[#b7c4d2]">{formatNumber(stores.length)} lojas</span>
       </div>
-      <div className="flex flex-col gap-3 px-4 pb-3 pt-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 px-4 pb-3 pt-3 xl:flex-row xl:items-center xl:justify-between">
         <div role="group" aria-label="Filtrar lojas" className="flex flex-wrap gap-1.5">
           {filters.map(([id, label]) => (
-            <button type="button" key={id} aria-pressed={filter === id} onClick={() => setFilter(id)}
-              className={`rounded-lg border px-2.5 py-[7px] text-[10px] font-medium transition ${filter === id
+            <button type="button" key={id} aria-pressed={filter === id} onClick={() => { setFilter(id); setPage(0); }}
+              className={`zion-adm-filter rounded-lg border px-2.5 py-[7px] text-[11px] font-medium transition ${filter === id
                 ? "border-[#56C7D8]/50 bg-[#173843] text-[#a6eef3]"
                 : "border-[#29313a] bg-[#12171e] text-[#b2bbc8] hover:border-[#56C7D8]/35 hover:text-white"}`}>
               {label} ({counts[id]})
@@ -4159,15 +4229,15 @@ function StoreListSection({
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <label className="flex min-w-[155px] flex-1 items-center gap-1.5 rounded-lg border border-[#29313a] bg-[#0b1016] px-2.5 py-1.5 lg:w-[190px] lg:flex-none">
             <AdminIcon name="search" className="h-3.5 w-3.5 shrink-0 text-[#8e98aa]" />
-            <input aria-label="Buscar lojas" value={search} onChange={(event) => onSearch(event.target.value)}
+            <input aria-label="Buscar lojas" value={search} onChange={(event) => { setPage(0); onSearch(event.target.value); }}
               placeholder="Buscar lojas..." className="w-full min-w-0 bg-transparent text-[11px] text-[#f4f6fb] outline-none placeholder:text-[#7e8b9e]" />
           </label>
-          <select aria-label="Filtrar organização" value={organizationId} onChange={(event) => setOrganizationId(event.target.value)}
+          <select aria-label="Filtrar organização" value={organizationId} onChange={(event) => { setOrganizationId(event.target.value); setPage(0); }}
             className="max-w-[145px] rounded-lg border border-[#29313a] bg-[#12171e] px-2 py-[7px] text-[11px] text-[#bac6d3]">
             <option value="">Organização</option>
             {availableOrganizations.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
           </select>
-          <select aria-label="Filtrar status" value={subscriptionStatus} onChange={(event) => setSubscriptionStatus(event.target.value)}
+          <select aria-label="Filtrar status" value={subscriptionStatus} onChange={(event) => { setSubscriptionStatus(event.target.value); setPage(0); }}
             className="max-w-[120px] rounded-lg border border-[#29313a] bg-[#12171e] px-2 py-[7px] text-[11px] text-[#bac6d3]">
             <option value="">Status</option>
             {availableStatuses.map((status) => <option key={status} value={status}>{getStoreStatusLabel(status)}</option>)}
@@ -4175,10 +4245,10 @@ function StoreListSection({
         </div>
       </div>
       <div className="w-full overflow-x-auto">
-        <table className="w-full min-w-[950px] border-collapse text-left text-[11px]">
-          <thead className="bg-[#151920] text-[9px] uppercase tracking-[0.08em] text-[#8e98aa]">
+        <table className="w-full min-w-[900px] border-collapse text-left text-[12px] leading-4">
+          <thead className="bg-[#151920] text-[11px] uppercase tracking-[0.04em] text-[#8e98aa]">
             <tr>{["Loja", "Organização", "Status", "Saúde", "Configuração", "IA", "Uso", "Pendências", "Última IA", "Ações"].map((heading) =>
-              <th key={heading} className="border-y border-[#252b35] px-2.5 py-2 font-medium">{heading}</th>)}</tr>
+              <th key={heading} className="border-y border-[#252b35] px-2 py-2 font-medium">{heading}</th>)}</tr>
           </thead>
           <tbody>
             {visibleStores.map((store) => {
@@ -4195,19 +4265,19 @@ function StoreListSection({
                     }
                   }}
                   className="group cursor-pointer border-b border-[#222a33] transition last:border-0 hover:bg-[#12303a]/65 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#56C7D8]">
-                  <td className="px-2.5 py-2 font-semibold text-[#f4f6fb]">
-                    <span className="flex min-w-0 items-center gap-2"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-[#12313c] text-[#6bd1de]"><AdminIcon name="stores" className="h-3.5 w-3.5" /></span><span className="max-w-[138px] truncate" title={store.name}>{store.name}</span></span>
+                  <td className="px-2 py-2 font-semibold text-[#f4f6fb]">
+                    <span className="flex min-w-0 items-center gap-2"><span className="zion-adm-store-icon grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#12313c] text-[#6bd1de]"><AdminIcon name="stores" className="h-[18px] w-[18px]" /></span><span className="max-w-[138px] truncate" title={store.name}>{store.name}</span></span>
                   </td>
-                  <td className="max-w-[120px] truncate px-2.5 py-2 text-[#b0bccb]" title={store.organizationName}>{store.organizationName}</td>
-                  <td className="px-2.5 py-2"><span className={`whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[10px] ${isStoreActive(store) ? "border-emerald-500/25 bg-emerald-500/[0.08] text-emerald-200" : "border-[#424b56] bg-[#252b33] text-[#bac4d0]"}`}>{getStoreStatusLabel(store.subscriptionStatus)}</span></td>
-                  <td className="px-2.5 py-2"><span className={`inline-block max-w-[120px] rounded-md border px-1.5 py-0.5 text-[10px] leading-4 ${getOperationalHealthStateClassName(healthState)}`}>{getStoreOperationalHealthStateLabel(store.operationalHealth)}</span></td>
-                  <td className="px-2.5 py-2"><span className={`whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[10px] ${getSettingsReadinessStateClassName(readinessState)}`}>{STORE_SETTINGS_READINESS_STATE_LABELS[readinessState]}</span></td>
-                  <td className="whitespace-nowrap px-2.5 py-2 text-[#d8e0e9]">{formatOverviewMetric(store.totalAiRuns, getStoreAiAvailability(store, "runs"))}</td>
-                  <td className="whitespace-nowrap px-2.5 py-2 text-[#d8e0e9]">{formatOverviewMetric(store.totalMessages, getStoreCountAvailability(store, "messages"))} msg</td>
-                  <td className="max-w-[130px] px-2.5 py-2 text-[#b7c4d2]"><span className="line-clamp-2" title={operational.label}>{operational.label}</span></td>
-                  <td className="max-w-[114px] px-2.5 py-2 text-[10px] text-[#a7b6c8]">{formatDateTime(store.lastAiRunAt)}</td>
-                  <td className="px-2.5 py-2"><button type="button" onClick={(event) => { event.stopPropagation(); onSelectStore(store); }}
-                    className="whitespace-nowrap rounded-md border border-[#397788] bg-[#132d37] px-2.5 py-1.5 text-[10px] font-semibold text-[#a6eef3] transition group-hover:bg-[#1c4350] hover:border-[#56C7D8]">Abrir loja <AdminIcon name="arrow" className="ml-1 inline h-3 w-3" /></button></td>
+                  <td className="max-w-[120px] truncate px-2 py-2 text-[#b0bccb]" title={store.organizationName}>{store.organizationName}</td>
+                  <td className="px-2 py-2"><span className={`zion-adm-status whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[11px] ${isStoreActive(store) ? "border-emerald-500/25 bg-emerald-500/[0.08] text-emerald-200" : "border-[#424b56] bg-[#252b33] text-[#bac4d0]"}`}>{isStoreActive(store) ? <AdminIcon name="check" className="mr-1 inline h-3 w-3" /> : null}{getStoreStatusLabel(store.subscriptionStatus)}</span></td>
+                  <td className="px-2 py-2"><span className={`zion-adm-status inline-block max-w-[120px] rounded-lg border px-1.5 py-0.5 text-[11px] leading-4 ${getOperationalHealthStateClassName(healthState)}`}><AdminIcon name={healthState === "broken" || healthState === "warning" ? "warning" : healthState === "healthy" ? "check" : "info"} className="mr-1 inline h-3 w-3" />{getStoreOperationalHealthStateLabel(store.operationalHealth)}</span></td>
+                  <td className="px-2 py-2"><span className={`zion-adm-status whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[11px] ${getSettingsReadinessStateClassName(readinessState)}`}><AdminIcon name={readinessState === "ready" ? "check" : readinessState === "unknown" ? "info" : "warning"} className="mr-1 inline h-3 w-3" />{STORE_SETTINGS_READINESS_STATE_LABELS[readinessState]}</span></td>
+                  <td className="whitespace-nowrap px-2 py-2 text-[#d8e0e9]">{formatOverviewMetric(store.totalAiRuns, getStoreAiAvailability(store, "runs"))}</td>
+                  <td className="whitespace-nowrap px-2 py-2 text-[#d8e0e9]">{formatOverviewMetric(store.totalMessages, getStoreCountAvailability(store, "messages"))} msg</td>
+                  <td className="max-w-[130px] px-2 py-2 text-[#b7c4d2]"><span className="line-clamp-2" title={operational.label}>{operational.label}</span></td>
+                  <td className="max-w-[114px] px-2 py-2 text-[11px] text-[#a7b6c8]">{formatDateTime(store.lastAiRunAt)}</td>
+                  <td className="px-2 py-2"><button type="button" onClick={(event) => { event.stopPropagation(); onSelectStore(store); }}
+                    className="zion-adm-primary whitespace-nowrap rounded-lg bg-[#073B66] px-2.5 py-2 text-[12px] font-semibold text-white transition hover:bg-[#052D50]">Abrir loja <AdminIcon name="arrow" className="ml-1 inline h-3 w-3" /></button></td>
                 </tr>
               );
             })}
@@ -4215,7 +4285,21 @@ function StoreListSection({
           </tbody>
         </table>
       </div>
-      {preview && filteredStores.length > visibleStores.length ? <div className="px-4 py-2 text-right text-[10px] text-[#8e98aa]">Exibindo {visibleStores.length} de {filteredStores.length}. Acesse Lojas para ver todas.</div> : null}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE2EB] bg-[#F8FAFD] px-4 py-3 text-xs text-[#475569]">
+        <span aria-live="polite">Exibindo {first} a {last} de {formatNumber(filteredStores.length)} lojas</span>
+        <nav aria-label="Paginação das lojas" className="flex flex-wrap items-center gap-1.5">
+          <button type="button" aria-label="Página anterior" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)} className="zion-adm-page-button">‹</button>
+          {pages.map(item => typeof item === "number" ? (
+            <button key={item} type="button" aria-label={`Página ${item + 1}`} aria-current={currentPage === item ? "page" : undefined} onClick={() => setPage(item)} className="zion-adm-page-button">{item + 1}</button>
+          ) : <span key={item} aria-hidden="true" className="px-1">…</span>)}
+          <button type="button" aria-label="Próxima página" disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)} className="zion-adm-page-button">›</button>
+        </nav>
+        <label className="flex items-center gap-2">Itens por página:
+          <select value={pageSize} onChange={event => { setPageSize(Number(event.target.value)); setPage(0); }} className="rounded-lg border border-[#DCE2EB] bg-white px-2 py-2 text-[#0C1730]">
+            {[5, 10, 20, 50].map(size => <option key={size} value={size}>{size}</option>)}
+          </select>
+        </label>
+      </div>
     </section>
   );
 }
@@ -4967,8 +5051,8 @@ function WhatsappPinsSection({
     // Mantem o espaco do card sem consultar, revelar ou modificar segredos.
     // A API continua exigindo manage_whatsapp_pins, independentemente da UI.
     return compact ? (
-      <section className="flex min-w-0 flex-col rounded-xl border border-[#29313b] bg-[#10141b] p-3 text-zinc-300">
-        <div className="flex items-start gap-2.5">
+      <section className="zion-adm-action-card zion-adm-action-row zion-adm-action-pin min-w-0 rounded-xl border border-[#29313b] bg-[#10141b] p-3 text-zinc-300">
+        <div className="zion-adm-action-heading flex items-start gap-2.5">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-amber-400/10 text-amber-300">
             <AdminIcon name="key" className="h-5 w-5" />
           </span>
@@ -4977,14 +5061,14 @@ function WhatsappPinsSection({
             <p className="mt-0.5 text-[10px] leading-4 text-[#8e98aa]">Gerencie o PIN para verificação na Meta.</p>
           </div>
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-1.5">
+        <div className="zion-adm-action-metrics grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <DetailItem label="Status" value="Acesso restrito" />
           <DetailItem label="Telefone" value="Indisponível" />
         </div>
-        <p className="mt-2 text-[10px] leading-4 text-[#8e98aa]">
+        <p className="zion-adm-action-notice mt-2 text-[10px] leading-4 text-[#8e98aa]">
           A consulta e a revelação exigem autorização administrativa para PINs.
         </p>
-        <div className="mt-auto flex gap-1.5 pt-3">
+        <div className="zion-adm-pin-buttons flex gap-1.5">
           <button type="button" disabled className="min-w-0 flex-1 rounded-lg bg-[#56C7D8] px-2 py-2 text-[10px] font-semibold text-[#09212a] opacity-50">
             Revelar PIN
           </button>
@@ -5009,18 +5093,19 @@ function WhatsappPinsSection({
   if (compact) {
     const revealed = currentPin ? revealedPins[currentPin.secret_id] : null;
     return (
-      <section className="flex min-w-0 flex-col rounded-xl border border-[#29313b] bg-[#10141b] p-3 text-zinc-300">
-        <div className="flex items-start gap-2.5">
+      <section className="zion-adm-action-card zion-adm-action-row zion-adm-action-pin min-w-0 rounded-xl border border-[#29313b] bg-[#10141b] p-3 text-zinc-300">
+        <div className="zion-adm-action-heading flex items-start gap-2.5">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-amber-400/10 text-amber-300"><AdminIcon name="key" className="h-5 w-5" /></span>
           <div className="min-w-0"><h4 className="text-[12px] font-semibold text-zinc-100">PIN do WhatsApp</h4><p className="mt-0.5 text-[10px] leading-4 text-[#8e98aa]">Gerencie o PIN para verificação na Meta.</p></div>
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-1.5">
+        <div className="zion-adm-action-metrics grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <DetailItem label="Status" value={loading ? "Carregando" : currentPin ? currentPin.secret_status : "Sem PIN"} />
           <DetailItem label="Telefone" value={currentPin?.phone_number_id_masked || "Indisponível"} />
         </div>
-        {error ? <p role="alert" className="mt-2 text-[10px] text-red-200">{error}</p> : null}
-        {revealed ? <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/[0.07] px-2 py-1.5"><span className="text-[10px] text-amber-200">PIN revelado por 15 segundos</span><code className="text-sm tracking-widest text-white">{revealed}</code></div> : null}
-        <div className="mt-auto flex gap-1.5 pt-3">
+        {error ? <p role="alert" className="zion-adm-action-notice mt-2 text-[10px] text-red-200">{error}</p> : null}
+        {revealed ? <div className="zion-adm-action-notice mt-2 flex items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/[0.07] px-2 py-1.5"><span className="text-[10px] text-amber-200">PIN revelado por 15 segundos</span><code className="text-sm tracking-widest text-white">{revealed}</code></div> : null}
+        <div className="zion-adm-pin-controls min-w-0">
+        <div className="zion-adm-pin-buttons flex gap-1.5">
           <button type="button" disabled={!currentPin || currentPin.secret_status === "pending" || !currentPin.can_reveal || revealBusyId !== null}
             onClick={() => currentPin && (revealed ? setRevealedPins((current) => { const next = { ...current }; delete next[currentPin.secret_id]; return next; }) : void revealPin(currentPin))}
             className="min-w-0 flex-1 rounded-lg bg-[#56C7D8] px-2 py-2 text-[10px] font-semibold text-[#09212a] hover:bg-[#84E0E8] disabled:cursor-not-allowed disabled:opacity-50">
@@ -5048,6 +5133,7 @@ function WhatsappPinsSection({
           activeSecretId={currentPin?.secret_status === "active" ? currentPin.secret_id : null}
           onCompleted={() => { setRevealedPins({}); setLoaded(false); }}
         />
+        </div>
       </section>
     );
   }
@@ -5183,7 +5269,7 @@ export default function ZionAdminDashboardClient({
     null,
   );
   const [activeGlobalSection, setActiveGlobalSection] = useState<
-    "overview" | "costs" | "alerts" | "stores" | "comparisons" | "intelligence"
+    "overview" | "costs" | "alerts" | "stores" | "comparisons" | "intelligence" | "agenda"
   >("overview");
   const [activeSearch, setActiveSearch] = useState("");
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -5272,8 +5358,6 @@ export default function ZionAdminDashboardClient({
   const stores = data?.stores ?? [];
   const activeStores = stores.filter(isStoreActive);
   const integrityOrphanStores = data?.integrity?.orphanStores ?? [];
-  const orphanStoresCount = data?.integrity?.orphanStoresCount ?? 0;
-  const integritySummary = getStoreIntegritySummary(stores, integrityOrphanStores);
 
   const countErrors = data?.countErrors ?? {};
   const hasCountErrors = Object.values(countErrors).some(Boolean);
@@ -5529,25 +5613,26 @@ export default function ZionAdminDashboardClient({
   }
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[#080b10] text-[#f4f6fb]">
-      <div className="mx-auto grid min-h-screen max-w-none gap-0 lg:grid-cols-[190px_minmax(0,1fr)]">
-        <aside className="border-b border-[#252b35] bg-[#090c11] p-4 lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r lg:px-2 lg:py-4">
+    <main className={`min-h-screen overflow-x-clip ${selectedStore || activeGlobalSection === "overview" || activeGlobalSection === "stores" || activeGlobalSection === "agenda" ? "bg-[#F4F6FA] text-[#0F172A]" : "bg-[#080b10] text-[#f4f6fb]"}`}>
+      <div className="mx-auto grid min-h-screen max-w-none gap-0 lg:grid-cols-[218px_minmax(0,1fr)]">
+        <aside className="zion-adm-sidebar border-b border-[#DCE2EB] bg-white p-4 text-[#0C1730] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:self-start lg:border-b-0 lg:border-r lg:px-3 lg:py-5">
           <div className="flex items-center gap-2.5 px-2 py-1">
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#123240] text-[#67D5E1] ring-1 ring-cyan-300/20"><AdminIcon name="stores" className="h-5 w-5" /></span>
+            <span className="h-10 w-10 shrink-0"><ZionMark /></span>
             <div className="min-w-0">
-              <div className="text-[13px] font-bold tracking-[0.04em] text-[#f4f6fb]">ZION ADM</div>
-              <div className="mt-0.5 text-[9px] text-[#8e98aa]">Administrador</div>
+              <div className="text-[16px] font-bold tracking-[0.02em] text-[#0C1730]">ZION ADM</div>
+              <div className="mt-0.5 text-xs text-[#475569]">Administrador</div>
             </div>
           </div>
-          <div className="mt-5 px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#616b7c]">Navegação</div>
-          <nav aria-label="Seções administrativas" className="mt-2 grid grid-cols-2 gap-1 lg:grid-cols-1">
+          <div className="mt-5 px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">Navegação</div>
+          <nav aria-label="Seções administrativas" className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-1">
             {([
               ["overview", "Visão geral", "overview"],
               ["costs", "Custos", "costs"],
               ["alerts", "Alertas", "alerts"],
               ["intelligence", "Inteligência", "brain"],
               ["comparisons", "Comparações", "comparisons"],
-            ] as const).filter(([section]) => section !== "intelligence" || canManageAccounts).map(([section, label, icon]) => (
+              ["agenda", "Agenda", "calendar"],
+            ] as const).filter(([section]) => (section !== "intelligence" || canManageAccounts) && (section !== "agenda" || canManageAccounts)).map(([section, label, icon]) => (
               <button
                 key={section}
                 type="button"
@@ -5557,45 +5642,32 @@ export default function ZionAdminDashboardClient({
                   setSelectedStore(null);
                 }}
                 className={[
-                  "flex items-center gap-2 rounded-lg px-3 py-2 text-left text-[12px] transition",
+                  "zion-adm-nav-button flex min-h-12 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0563E8]",
                   activeGlobalSection === section
-                    ? "border border-cyan-400/30 bg-cyan-500/15 font-semibold text-cyan-100 shadow-[0_0_20px_rgba(86,199,216,0.09)]"
-                    : "border border-transparent text-[#a1aabb] hover:bg-white/[0.06] hover:text-white",
+                    ? "border border-[#CFDCF0] bg-[#DCE9FB] font-semibold text-[#073B66] shadow-sm"
+                    : "border border-transparent text-[#334155] hover:bg-[#E8EFF9] hover:text-[#0C1730]",
                 ].join(" ")}
               >
-                <AdminIcon name={icon} className="h-4 w-4 shrink-0" />
+                <span className="zion-adm-nav-icon"><AdminIcon name={icon} className="h-[19px] w-[19px] shrink-0" /></span>
                 {label}
               </button>
             ))}
           </nav>
-          <div className="mt-5 hidden border-t border-[#252b35] px-3 pt-3 text-[11px] leading-5 text-[#616b7c] lg:block">
-            <div className="font-semibold tracking-[0.08em] text-[#8e98aa]">ZION Administrador</div>
+          <div className="mt-5 hidden border-t border-[#DCE2EB] px-3 pt-3 text-xs leading-5 text-[#475569] lg:block">
+            <div className="font-semibold text-[#0C1730]">ZION Administrador</div>
             <div className="mt-1">Painel administrativo</div>
           </div>
         </aside>
 
-        <div className="flex min-w-0 flex-col gap-3 px-4 py-4 sm:px-5 lg:px-[22px] lg:py-[18px]">
-        {!selectedStore ? <header className="flex flex-col gap-3 pb-2 md:flex-row md:items-center md:justify-between">
+        <div className="flex min-w-0 flex-col gap-3 px-4 py-4 sm:px-5 lg:px-5 lg:py-5">
+        {!selectedStore ? <header className="zion-adm-header flex flex-col gap-3 rounded-xl bg-[#F4F6FA] pb-2 text-[#0C1730] md:flex-row md:items-center md:justify-between">
           <div>
-            <div className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#8e98aa]">ZION ADMINISTRADOR</div>
-            <h1 className="mt-1 text-[21px] font-semibold leading-tight tracking-tight text-[#f4f6fb]">Dashboard de lojas</h1>
-            <p className="mt-1 text-[11px] text-[#8e98aa]">Visão geral da operação de todas as lojas do ZION</p>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">ZION ADMINISTRADOR</div>
+            <h1 className="mt-1 text-[26px] font-bold leading-tight tracking-tight text-[#0C1730]">Dashboard de lojas</h1>
+            <p className="mt-1 text-xs text-[#475569]">Visão geral da operação de todas as lojas do ZION</p>
           </div>
 
           <div className="flex items-center gap-2 self-start md:self-auto">
-            <label className="hidden items-center gap-2 rounded-xl border border-[#252b35] bg-[#10141b] px-3 py-2 text-xs text-[#8e98aa] lg:flex">
-              <AdminIcon name="search" className="h-4 w-4" />
-              <span className="sr-only">Buscar loja</span>
-              <input
-                value={activeSearch}
-                onChange={(event) => {
-                  setActiveSearch(event.target.value);
-                  setActiveGlobalSection("stores");
-                }}
-                placeholder="Buscar loja por nome ou organização..."
-                className="w-[220px] bg-transparent text-[#f4f6fb] outline-none placeholder:text-[#616b7c]"
-              />
-            </label>
             {canManageAccounts ? (
               <button
                 type="button"
@@ -5604,21 +5676,21 @@ export default function ZionAdminDashboardClient({
                   setCreateAccountSuccess(null);
                   setIsCreateAccountOpen(true);
                 }}
-                className="flex items-center gap-1.5 rounded-xl bg-[#56C7D8] px-3 py-2 text-xs font-semibold text-[#090c11] transition hover:bg-cyan-300"
+                className="zion-adm-primary flex min-h-10 items-center gap-1.5 rounded-xl bg-[#073B66] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#052D50]"
               >
                 <AdminIcon name="plus" className="h-4 w-4" />
                 Nova conta
               </button>
             ) : null}
-            <div className="hidden rounded-xl border border-[#252b35] bg-[#10141b] px-3 py-2 text-xs text-[#a1aabb] sm:block">
+            <div className="hidden rounded-xl border border-[#DCE2EB] bg-white px-3 py-2.5 text-xs text-[#475569] sm:block">
               Acesso:{" "}
-              <span className="font-semibold text-zinc-50">{adminRole}</span>
+              <span className="font-semibold text-[#0C1730]">{adminRole}</span>
             </div>
             <button
               type="button"
               onClick={() => void handleSignOut()}
               disabled={isSigningOut}
-              className="rounded-xl border border-[#252b35] bg-[#10141b] px-3 py-2 text-xs font-semibold text-[#a1aabb] transition hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-60"
+              className="min-h-10 rounded-xl border border-[#DCE2EB] bg-white px-3 py-2 text-xs font-semibold text-[#0C1730] transition hover:bg-[#E8EFF9] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSigningOut ? "Saindo..." : "Sair"}
             </button>
@@ -5626,20 +5698,20 @@ export default function ZionAdminDashboardClient({
         </header> : null}
 
         {!selectedStore && overviewError ? (
-          <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-100">
+          <div className="rounded-2xl border border-red-500/30 bg-[#FDECEC] p-4 text-sm text-[#991B1B]">
             {overviewError}
           </div>
         ) : null}
 
         {!selectedStore && hasCountErrors ? (
-          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100">
+          <div className="rounded-2xl border border-amber-500/30 bg-[#FFF3DB] p-4 text-sm text-[#92400E]">
             Alguns indicadores não puderam ser carregados. A tela mostrou
             somente dados com origem confiável.
           </div>
         ) : null}
 
         {!selectedStore && activeGlobalSection === "overview" ? (
-        <div id="overview" className="space-y-5">
+        <div id="overview" className="zion-admin-light-overview space-y-5">
                 <section>
 
 
@@ -5652,24 +5724,6 @@ export default function ZionAdminDashboardClient({
             <DashboardMetricCard label="Incidentes WhatsApp" value={formatNumber(data?.totals.whatsappErrors)} helper="Erros locais observados" icon="whatsapp" tone="green" />
           </div>
 
-          <div className="mt-3 grid gap-2.5 xl:grid-cols-[1.35fr_0.65fr]">
-            <section className="flex min-h-[59px] items-center justify-between gap-3 rounded-xl border border-red-400/25 bg-red-500/[0.07] px-3 py-2">
-              <div className="flex min-w-0 items-start gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-400/10 text-amber-300"><AdminIcon name="warning" className="h-5 w-5" /></span>
-                <div>
-                  <div className="text-[12px] font-semibold text-red-200">{storesWithProblems} loja(s) com problema observado</div>
-                  <div className="mt-0.5 text-[10px] text-[#aebcca]">{orphanStoresCount > 0 ? `${orphanStoresCount} estrutura(s) fora da lista operacional; detalhes em Alertas.` : "Veja as evidências e a situação das lojas."}</div>
-                </div>
-              </div>
-              <button type="button" onClick={() => { setSelectedStore(null); setActiveGlobalSection("alerts"); }} className="shrink-0 rounded-lg border border-red-400/35 px-3 py-1.5 text-[10px] font-semibold text-red-200 hover:bg-red-500/10">Ver alertas</button>
-            </section>
-            <section className="flex min-h-[59px] flex-col justify-center rounded-xl border border-[#29343a] bg-[#111920] px-3 py-2">
-              <div className="flex items-center gap-2"><AdminIcon name="shield" className="h-4 w-4 text-sky-300" /><h3 className="text-sm font-semibold text-zinc-100">Integridade estrutural</h3></div>
-              <div className="mt-1 flex items-center gap-2"><span className="rounded-full border border-sky-300/20 bg-sky-400/10 px-2 py-1 text-[10px] text-sky-100">{integritySummary.broken > 0 ? "Atenção" : integritySummary.unknown > 0 ? "Não verificada" : "Observada"}</span><span className="text-xs text-zinc-400">{integritySummary.broken} problema(s) · {integritySummary.unknown} não verificada(s)</span></div>
-
-            </section>
-          </div>
-
           <div className="mt-3">
             <StoreListSection
               title="Lojas"
@@ -5677,7 +5731,6 @@ export default function ZionAdminDashboardClient({
               search={activeSearch}
               onSearch={setActiveSearch}
               onSelectStore={setSelectedStore}
-              preview
             />
           </div>
 
@@ -5713,6 +5766,8 @@ export default function ZionAdminDashboardClient({
           </div>
         ) : null}
 
+
+        {!selectedStore && canManageAccounts && activeGlobalSection === "agenda" ? <ZionAdminAgendaSection /> : null}
 
         {!selectedStore && activeGlobalSection === "stores" ? (
           <div id="stores" className="min-w-0">
@@ -5759,13 +5814,13 @@ export default function ZionAdminDashboardClient({
 
 
       {isCreateAccountOpen ? (
-        <AdminCreateAccountModal
+        <div className="zion-admin-light-detail"><AdminCreateAccountModal
           onClose={() => setIsCreateAccountOpen(false)}
           onSubmit={handleCreateAccount}
           busy={isCreatingAccount}
           error={createAccountError}
           success={createAccountSuccess}
-        />
+        /></div>
       ) : null}
     </main>
   );

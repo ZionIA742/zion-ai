@@ -270,12 +270,13 @@ const tests: TestCase[] = [
       assert.equal(source.includes('integrity?.state ?? "unknown"'), true);
       assert.equal(source.includes("Integridade estrutural"), true);
       assert.equal(source.includes("getOperationalSummary"), true);
-      assert.equal(source.includes("getStoreIntegritySummary(stores, integrityOrphanStores)"), true);
+      assert.equal(source.includes("export function getStoreIntegritySummary("), true);
+      assert.equal(source.includes("[...stores, ...orphanStores]"), true);
       assert.equal(source.includes('orphanStores.slice(0,limit).map((orphan)'), true);
       assert.equal(source.includes("sem usuario vinculado"), false);
       assert.equal(source.includes("não entram nas listas nem nos contadores normais"), false);
       assert.equal(
-        source.includes("estrutura(s) fora da lista operacional") &&
+        source.includes("Estruturas incompletas permanecem fora dos indicadores operacionais normais") &&
           source.includes("orphanStores={integrityOrphanStores}"),
         true,
       );
@@ -726,8 +727,8 @@ const tests: TestCase[] = [
         "Lojas ativas",
         "Config. bloqueada",
         "xl:grid-cols-6",
-        'AdminIcon name="warning"',
-        'AdminIcon name="shield"',
+        'icon="warning"',
+        'category === "structural"',
         "title=\"Lojas\"",
         "Organização",
         "Pendências",
@@ -745,8 +746,7 @@ const tests: TestCase[] = [
         'activeGlobalSection === "alerts"',
         'activeGlobalSection === "stores"',
         'activeGlobalSection === "comparisons"',
-        'import ZionAdminComparisonsSection from "./ZionAdminComparisonsSection"',
-        '<ZionAdminComparisonsSection',
+        "<ZionAdminComparisonsSection",
         "Nova conta",
         "WhatsappPinsSection",
         "StoreDetailsDrawer",
@@ -756,8 +756,6 @@ const tests: TestCase[] = [
         assert.equal(source.includes(token), true, `missing global dashboard token: ${token}`);
       }
 
-      assert.match(source, /\["comparisons", "Comparações", "comparisons"\]/);
-      assert.match(source, /!selectedStore && activeGlobalSection === "comparisons" \? \(\s*<div id="comparisons"[^>]*>\s*<ZionAdminComparisonsSection\s+stores=\{stores\}\s+onClose=\{\(\) => \{\s*setActiveGlobalSection\("overview"\);\s*\}\}\s*\/>/);
       assert.equal(source.includes('href="#overview"'), false);
       assert.equal(source.includes('href="#alerts"'), false);
       assert.equal(source.includes('href="#stores"'), false);
@@ -793,7 +791,6 @@ const tests: TestCase[] = [
         '["account", "Conta"]',
         '["usage", "Uso e IA"]',
         '["pending", "Pendências"]',
-        '["identification", "Identificação"]',
         'activeStoreTab === tab ? "page" : undefined',
         'onClick={() => setActiveStoreTab(tab)}',
         'activeStoreTab === "actions"',
@@ -802,7 +799,6 @@ const tests: TestCase[] = [
         'activeStoreTab === "account"',
         'activeStoreTab === "usage"',
         'activeStoreTab === "pending"',
-        'activeStoreTab === "identification"',
       ]) {
         assert.equal(source.includes(token), true, `missing store tab token: ${token}`);
       }
@@ -811,13 +807,19 @@ const tests: TestCase[] = [
       assert.equal(storeDetailsSource.includes("Lojas"), true);
       assert.equal(storeDetailsSource.includes("<DrawerShell"), false);
       assert.equal(storeDetailsSource.includes("fixed inset-0"), false);
-      assert.equal(storeDetailsSource.includes("xl:grid-cols-4"), true);
+      assert.equal(storeDetailsSource.includes("zion-adm-actions-stack"), true);
+      assert.equal(storeDetailsSource.includes("2xl:grid-cols-4"), false);
+      assert.equal(storeDetailsSource.includes('["identification", "Identificação"]'), false);
+      const accountStart = storeDetailsSource.indexOf('activeStoreTab === "account"');
+      assert.ok(accountStart >= 0);
+      const accountSource = storeDetailsSource.slice(accountStart);
+      for (const token of ['aria-label="Identificação da loja"', "{store.id}", "{store.organizationId}", "formatDateTime(store.createdAt)", "getInactiveReason(store)"]) assert.ok(accountSource.includes(token), token);
       assert.equal(storeDetailsSource.includes("compact"), true);
       const actionOrder = [
         storeDetailsSource.indexOf("Operação da loja"),
+        storeDetailsSource.indexOf("Conta responsável"),
         storeDetailsSource.indexOf("Regularização do WhatsApp"),
         storeDetailsSource.indexOf("WhatsappPinsSection"),
-        storeDetailsSource.indexOf("Conta responsável"),
       ];
       assert.equal(actionOrder.every((index) => index >= 0), true);
       assert.equal(
@@ -828,7 +830,7 @@ const tests: TestCase[] = [
         `actions must follow the DOM order: ${actionOrder.join(", ")}`,
       );
       const regularizationStart = storeDetailsSource.indexOf("Regularização do WhatsApp");
-      const pinBlockStart = storeDetailsSource.indexOf("<div>\n              <WhatsappPinsSection", regularizationStart);
+      const pinBlockStart = storeDetailsSource.indexOf('className="zion-adm-action-pin-wrap min-w-0"', regularizationStart);
       assert.ok(regularizationStart >= 0);
       assert.ok(pinBlockStart > regularizationStart);
       const regularizationBlock = storeDetailsSource.slice(regularizationStart, pinBlockStart);

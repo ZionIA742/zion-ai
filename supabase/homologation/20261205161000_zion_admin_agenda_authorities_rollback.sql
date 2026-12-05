@@ -1,0 +1,68 @@
+-- ONLY in disposable authorized database with foundation and authorities installed.
+-- Requires at least one pre-provisioned active internal administrator fixture.
+-- No real production data; do not execute on shared/live database.
+BEGIN;
+SELECT set_config('request.jwt.claim.role','service_role',true), set_config('request.jwt.claims','{"role":"service_role"}',true);
+DO $test$
+DECLARE actor uuid; unknown_actor uuid:=gen_random_uuid(); a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); v jsonb; p jsonb; h jsonb;
+  fields jsonb:='{"title":"Fixture","category":"internal_meeting","starts_at":"2026-12-06T12:00:00Z","ends_at":"2026-12-06T13:00:00Z","all_day":false}';
+BEGIN
+  IF EXISTS(SELECT 1 FROM public.zion_admin_appointments) OR EXISTS(SELECT 1 FROM public.zion_admin_appointment_events) THEN RAISE EXCEPTION 'TEST_REQUIRES_EMPTY_DISPOSABLE_AGENDA'; END IF;
+  SELECT user_id INTO actor FROM public.zion_internal_admins WHERE is_active IS TRUE AND lower(btrim(role)) IN ('owner','admin','super_admin') ORDER BY user_id LIMIT 1;
+  IF actor IS NULL THEN RAISE EXCEPTION 'TEST_REQUIRES_ACTIVE_ADMIN_FIXTURE'; END IF;
+  v:=public.create_zion_admin_appointment_by_system(actor,a,fields);
+  IF v->>'id' IS DISTINCT FROM a::text OR v->>'revision' IS DISTINCT FROM '1' OR v->>'created_by_user_id' IS DISTINCT FROM actor::text THEN RAISE EXCEPTION 'TEST_CREATE'; END IF;
+  RAISE NOTICE 'PASS|CREATE_AUTHOR_REVISION';
+  BEGIN PERFORM public.create_zion_admin_appointment_by_system(actor,a,fields); RAISE EXCEPTION 'TEST_DUPLICATE_ACCEPTED'; EXCEPTION WHEN unique_violation THEN NULL; END;
+  RAISE NOTICE 'PASS|DUPLICATE_ID_REJECTED';
+  BEGIN PERFORM public.create_zion_admin_appointment_by_system(unknown_actor,b,fields); RAISE EXCEPTION 'TEST_UNKNOWN_ACTOR_ACCEPTED'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  RAISE NOTICE 'PASS|UNKNOWN_ACTOR_DENIED';
+  BEGIN PERFORM public.create_zion_admin_appointment_by_system(actor,b,fields||jsonb_build_object('responsible_user_id',unknown_actor)); RAISE EXCEPTION 'TEST_UNKNOWN_RESPONSIBLE_ACCEPTED'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  RAISE NOTICE 'PASS|UNKNOWN_RESPONSIBLE_DENIED';
+  BEGIN PERFORM public.create_zion_admin_appointment_by_system(actor,b,fields||'{"status":"completed"}'); RAISE EXCEPTION 'TEST_STATUS_INJECTION_ACCEPTED'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
+  RAISE NOTICE 'PASS|STATUS_INJECTION_DENIED';
+  BEGIN PERFORM public.create_zion_admin_appointment_by_system(actor,b,fields||'{"starts_at":"2026-12-06T12:00:00"}'); RAISE EXCEPTION 'TEST_NO_TZ_ACCEPTED'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
+  RAISE NOTICE 'PASS|EXPLICIT_OFFSET_REQUIRED';
+  BEGIN PERFORM public.create_zion_admin_appointment_by_system(actor,b,fields||'{"all_day":"false"}'); RAISE EXCEPTION 'TEST_BAD_BOOL_ACCEPTED'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
+  RAISE NOTICE 'PASS|STRICT_JSON_TYPE';
+  v:=public.change_zion_admin_appointment_by_system(actor,a,1,'edit','{"title":"Edited","notes":"Notes"}');
+  IF v->>'title' IS DISTINCT FROM 'Edited' OR v->>'revision' IS DISTINCT FROM '2' THEN RAISE EXCEPTION 'TEST_EDIT'; END IF;
+  RAISE NOTICE 'PASS|EDIT';
+  BEGIN PERFORM public.change_zion_admin_appointment_by_system(actor,a,1,'edit','{"title":"Stale"}'); RAISE EXCEPTION 'TEST_STALE_ACCEPTED'; EXCEPTION WHEN serialization_failure THEN NULL; END;
+  RAISE NOTICE 'PASS|STALE_REVISION_DENIED';
+  BEGIN PERFORM public.change_zion_admin_appointment_by_system(actor,a,2,'edit','{"starts_at":"2026-12-06T15:00:00Z"}'); RAISE EXCEPTION 'TEST_EDIT_DATE_ACCEPTED'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
+  RAISE NOTICE 'PASS|EDIT_CANNOT_RESCHEDULE';
+  BEGIN PERFORM public.change_zion_admin_appointment_by_system(actor,a,2,'edit','{"title":"Edited"}'); RAISE EXCEPTION 'TEST_NOOP_ACCEPTED'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
+  RAISE NOTICE 'PASS|NOOP_DENIED';
+  v:=public.change_zion_admin_appointment_by_system(actor,a,2,'reschedule','{"starts_at":"2026-12-07T12:00:00Z","ends_at":"2026-12-07T13:00:00Z","all_day":false}');
+  IF v->>'status' IS DISTINCT FROM 'scheduled' OR v->>'revision' IS DISTINCT FROM '3' OR v->>'id' IS DISTINCT FROM a::text THEN RAISE EXCEPTION 'TEST_RESCHEDULE'; END IF;
+  RAISE NOTICE 'PASS|RESCHEDULE_SAME_ID';
+  PERFORM public.create_zion_admin_appointment_by_system(actor,b,fields);
+  p:=public.read_zion_admin_appointments_by_system(actor,'2026-12-06 12:30+00','2026-12-08 00:00+00',1,NULL,NULL);
+  IF jsonb_array_length(p->'items')<>1 OR p->'items'->0->>'id' IS DISTINCT FROM b::text OR p->'next_cursor'->>'id' IS DISTINCT FROM b::text THEN RAISE EXCEPTION 'TEST_OVERLAP_PAGE1'; END IF;
+  p:=public.read_zion_admin_appointments_by_system(actor,'2026-12-06 12:30+00','2026-12-08 00:00+00',1,(p->'next_cursor'->>'starts_at')::timestamptz,(p->'next_cursor'->>'id')::uuid);
+  IF jsonb_array_length(p->'items')<>1 OR p->'items'->0->>'id' IS DISTINCT FROM a::text OR p->'next_cursor' IS DISTINCT FROM 'null'::jsonb THEN RAISE EXCEPTION 'TEST_PAGE2'; END IF;
+  RAISE NOTICE 'PASS|OVERLAP_KEYSET_PAGINATION';
+  BEGIN PERFORM public.read_zion_admin_appointments_by_system(actor,'2026-01-01','2026-12-31',1,NULL,NULL); RAISE EXCEPTION 'TEST_RANGE_ACCEPTED'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
+  RAISE NOTICE 'PASS|BOUNDED_READ';
+  v:=public.change_zion_admin_appointment_by_system(actor,a,3,'complete','{}');
+  IF v->>'status' IS DISTINCT FROM 'completed' OR v->>'revision' IS DISTINCT FROM '4' THEN RAISE EXCEPTION 'TEST_COMPLETE'; END IF;
+  RAISE NOTICE 'PASS|COMPLETE';
+  v:=public.change_zion_admin_appointment_by_system(actor,b,1,'cancel','{}');
+  IF v->>'status' IS DISTINCT FROM 'canceled' OR v->>'revision' IS DISTINCT FROM '2' THEN RAISE EXCEPTION 'TEST_CANCEL'; END IF;
+  RAISE NOTICE 'PASS|CANCEL';
+  BEGIN PERFORM public.change_zion_admin_appointment_by_system(actor,a,4,'edit','{"title":"Reopen"}'); RAISE EXCEPTION 'TEST_TERMINAL_ACCEPTED'; EXCEPTION WHEN object_not_in_prerequisite_state THEN NULL; END;
+  RAISE NOTICE 'PASS|TERMINAL_IMMUTABLE';
+  h:=public.read_zion_admin_appointment_history_by_system(actor,a,0,2);
+  IF jsonb_array_length(h->'items')<>2 OR h->>'next_revision' IS DISTINCT FROM '2' OR h->'items'->0->>'event_type' IS DISTINCT FROM 'created' OR h->'items'->1->>'event_type' IS DISTINCT FROM 'edited' THEN RAISE EXCEPTION 'TEST_HISTORY_PAGE1'; END IF;
+  h:=public.read_zion_admin_appointment_history_by_system(actor,a,2,2);
+  IF jsonb_array_length(h->'items')<>2 OR h->'next_revision' IS DISTINCT FROM 'null'::jsonb OR h->'items'->0->>'event_type' IS DISTINCT FROM 'rescheduled' OR h->'items'->1->>'event_type' IS DISTINCT FROM 'completed' THEN RAISE EXCEPTION 'TEST_HISTORY_PAGE2'; END IF;
+  RAISE NOTICE 'PASS|HISTORY_PAGINATION';
+  IF (SELECT count(*) FROM public.zion_admin_appointments)<>2 OR (SELECT count(*) FROM public.zion_admin_appointment_events)<>6 OR EXISTS(SELECT 1 FROM public.zion_admin_appointment_events e JOIN public.zion_admin_appointments x ON x.id=e.appointment_id WHERE e.revision=x.revision AND e.after_state IS DISTINCT FROM to_jsonb(x)) THEN RAISE EXCEPTION 'TEST_ATOMIC_HISTORY'; END IF;
+  RAISE NOTICE 'PASS|FINAL_HISTORY_PARITY';
+  PERFORM set_config('request.jwt.claim.role','authenticated',true); PERFORM set_config('request.jwt.claims','{"role":"authenticated"}',true);
+  BEGIN PERFORM public.read_zion_admin_appointment_history_by_system(actor,a,0,1); RAISE EXCEPTION 'TEST_AUTH_CLAIM_ACCEPTED'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  RAISE NOTICE 'PASS|NON_SERVICE_CLAIM_DENIED';
+END;
+$test$;
+ROLLBACK;

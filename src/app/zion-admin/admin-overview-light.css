@@ -1,0 +1,214 @@
+/* ZION-ADM — approved light overview and store details only. Legacy administrative sections remain isolated. */
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#10141b]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#10151c]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#12171e]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#151a22]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#111920]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#0e1218]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-zinc-950"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-white/[0.025]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-white/[0.035]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-white/[0.04]"] { background-color: #FFFFFF; }
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#0b1218]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#0b1016]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-zinc-950/30"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-zinc-950/35"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-zinc-950/40"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-zinc-950/50"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-zinc-900"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#252b33]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#151920]"] { background-color: #F4F6FA; }
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#12313C]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#12313c]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#143540]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#153440]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#18313c]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#132d37]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-cyan-500/15"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-cyan-500/[0.06]"] { background-color: #E7EFFB; }
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#173843]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#56C7D8]"] { background-color: #073B66; }
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="border-[#252b35]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="border-[#29343a]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="border-[#29313b]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="border-[#29313a]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="border-[#29323a]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="border-[#303943]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="border-[#222a33]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="border-[#26343d]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="border-[#325d68]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="border-[#397788]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="border-[#424b56]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="border-white/10"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="border-[#56C7D8]/45"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="border-[#56C7D8]/50"] { border-color: #DCE2EB; }
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#f4f6fb]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#d8e0e9]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-zinc-50"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-zinc-100"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-zinc-200"] { color: #0C1730; }
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#8e98aa]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#aebcca]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#b7c4d2]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#b2bbc8]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#b0bccb]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#bac6d3]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#bac4d0]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#a7b6c8]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#b3c0cc]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#c7d6dd]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-zinc-300"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-zinc-400"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-zinc-500"] { color: #475569; }
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#67D5E1]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#78D7E2]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#6bd1de]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#7bd9e2]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#9bcbd3]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#a6eef3]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-cyan-100"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-cyan-200"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-cyan-200/70"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-sky-100"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-sky-100/80"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-sky-300"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-blue-100"] { color: #073B66; }
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-red-100"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-red-200"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-red-300"] { color: #B91C1C; }
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-emerald-100"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-emerald-200"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-emerald-300"] { color: #166534; }
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-amber-100"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-amber-200"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-amber-200/70"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-amber-300"] { color: #92400E; }
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#090c11]"],
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="text-[#09212a]"] { color: #FFFFFF; }
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="hover:bg-[#1a2932]"]:hover,
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="hover:bg-[#1c4350]"]:hover,
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="hover:bg-white/10"]:hover,
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="hover:bg-white/[0.06]"]:hover,
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="hover:bg-white/[0.08]"]:hover,
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="hover:bg-cyan-500/25"]:hover,
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="hover:bg-[#12303a]/65"]:hover { background-color: #E8EFF9; }
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="hover:bg-cyan-300"]:hover,
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="hover:bg-[#84E0E8]"]:hover { background-color: #052D50; }
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="hover:text-white"]:hover,
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="hover:text-zinc-100"]:hover,
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) [class~="hover:text-cyan-200"]:hover { color: #073B66; }
+/* Specific combinations preserve contrast for dark primary and red destructive actions. */
+:is(.zion-admin-light-list,.zion-admin-light-detail) [class~="bg-[#173843]"],
+.zion-admin-light-detail [class~="bg-[#56C7D8]"] { color: #FFFFFF; border-color: #073B66; }
+.zion-admin-light-detail [class~="bg-[#56C7D8]"]:not(:disabled):hover { background-color: #052D50; color: white; }
+.zion-admin-light-detail [class~="bg-red-600/75"] { background-color: #B91C1C; color: white; }
+.zion-admin-light-detail [class~="bg-red-600/75"]:not(:disabled):hover { background-color: #991B1B; }
+.zion-admin-light-detail code[class~="text-white"] { color: #0C1730; }
+.zion-admin-light-detail [class~="bg-zinc-950/35"] { min-width: 0; overflow-wrap: anywhere; }
+.zion-admin-light-detail [class~="tracking-[0.16em]"] { letter-spacing: .07em; overflow-wrap: anywhere; }
+.zion-admin-light-detail [class~="break-words"] { overflow-wrap: anywhere; }
+.zion-admin-light-detail button[type="submit"] { background: #073B66; color: white; }
+.zion-admin-light-detail button[type="submit"]:not(:disabled):hover { background: #052D50; }
+.zion-admin-light-overview section[class~="bg-[#111920]"] { background: #EEF4FC; border-color: #D4E1F2; }
+.zion-admin-light-list th { color: #475569; }
+.zion-admin-light-list .zion-adm-page-button { min-width: 36px; height: 36px; border-radius: 8px; border: 1px solid #DCE2EB; background: white; color: #0C1730; font-weight: 600; }
+.zion-admin-light-list .zion-adm-page-button[aria-current="page"] { background: linear-gradient(90deg,#061632,#174C85); color: white; border-color: #073B66; }
+.zion-admin-light-list .zion-adm-page-button:not(:disabled):not([aria-current]):hover { background: #E8EFF9; }
+.zion-admin-light-list .zion-adm-page-button:disabled { opacity: .4; cursor: not-allowed; }
+:is(.zion-admin-light-overview,.zion-admin-light-list,.zion-admin-light-detail) :is(button,input,select,summary):focus-visible { outline: 2px solid #0563E8; outline-offset: 2px; }
+
+/* R3: premium commercial identity, scoped to ADM shell, overview and store detail. */
+.zion-adm-sidebar { background: #fff; }
+.zion-adm-sidebar .zion-adm-nav-button { min-height: 49px; font-weight: 600; }
+.zion-adm-sidebar .zion-adm-nav-icon { display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:9px; }
+.zion-adm-sidebar .zion-adm-nav-button[aria-current="page"] .zion-adm-nav-icon { background:#fff; color:#0563E8; box-shadow:0 1px 4px #0C173012; }
+.zion-adm-header { background:#F4F6FA; }
+.zion-adm-header button, .zion-adm-header [class~="bg-white"] { box-shadow:0 2px 4px #0C17300C; }
+.zion-adm-header .zion-adm-primary, .zion-admin-light-list .zion-adm-primary, .zion-admin-light-list .zion-adm-filter[aria-pressed="true"], .zion-admin-light-detail .zion-adm-detail-tab[aria-current="page"] { background:linear-gradient(100deg,#061632,#0B315D 55%,#174C85); color:white; border-color:#073B66; box-shadow:0 2px 5px #0C17301A; }
+.zion-adm-header .zion-adm-primary:hover, .zion-admin-light-list .zion-adm-primary:hover { background:linear-gradient(100deg,#0B2548,#174C85); color:white; }
+.zion-admin-light-overview .zion-adm-kpi { background:white; padding:11px 12px; box-shadow:0 2px 5px #0C173012,0 5px 14px #0C173008; }
+.zion-admin-light-overview .zion-adm-kpi-icon { display:grid; place-items:center; width:36px; height:36px; flex:none; border-radius:10px; color:#0563E8; background:#E1EDFF; }
+.zion-admin-light-overview .zion-adm-kpi-icon[data-tone="green"] { background:#DCFCE7; color:#15803D; }
+.zion-admin-light-overview .zion-adm-kpi-icon[data-tone="red"] { background:#FEE2E2; color:#B91C1C; }
+.zion-admin-light-overview .zion-adm-kpi-icon[data-tone="amber"] { background:#FFF0D5; color:#B45309; }
+.zion-admin-light-overview .zion-adm-kpi-icon[data-tone="cyan"] { background:#EDE9FE; color:#6D28D9; }
+.zion-admin-light-list { box-shadow:0 3px 9px #0C173012; }
+:is(.zion-admin-light-list,.zion-admin-light-detail) .zion-adm-title-icon, .zion-admin-light-list .zion-adm-store-icon { color:#0563E8; }
+.zion-admin-light-list .zion-adm-store-icon { background:#E1EDFF; }
+.zion-admin-light-list .zion-adm-filter { min-height:34px; box-shadow:0 1px 3px #0C17300A; font-size:12px; }
+.zion-admin-light-list input, .zion-admin-light-list select { font-size:12px; }
+.zion-admin-light-list .zion-adm-status { display:inline-flex; align-items:center; font-weight:600; gap:2px; }
+.zion-admin-light-list .zion-adm-status svg { flex:none; margin-right:0; }
+.zion-admin-light-list .zion-adm-status[class~="text-emerald-200"], .zion-admin-light-list .zion-adm-status[class~="text-emerald-100"] { background:#DCFCE7; color:#166534; border-color:#BBF7D0; }
+.zion-admin-light-list .zion-adm-status[class~="text-red-200"], .zion-admin-light-list .zion-adm-status[class~="text-red-100"] { background:#FEE2E2; color:#B91C1C; border-color:#FECACA; }
+.zion-admin-light-list .zion-adm-status[class~="text-amber-200"], .zion-admin-light-list .zion-adm-status[class~="text-amber-100"] { background:#FFF0D5; color:#92400E; border-color:#FDE68A; }
+.zion-admin-light-list .zion-adm-status[class~="text-zinc-400"] { background:#E7EFFB; color:#334155; }
+.zion-admin-light-list .zion-adm-status[class~="bg-zinc-950/60"] { background:#E7EFFB; }
+.zion-admin-light-list th { font-weight:600; }
+.zion-admin-light-list td { font-size:12px; }
+.zion-admin-light-list .zion-adm-page-button { box-shadow:0 1px 3px #0C17300C; }
+.zion-admin-light-detail .zion-adm-detail-tab { display:flex; align-items:center; justify-content:center; gap:7px; min-height:40px; font-size:12px; font-weight:600; border-radius:10px; box-shadow:0 1px 3px #0C17300C; }
+.zion-admin-light-detail .zion-adm-detail-tab:not([aria-current="page"]) svg { color:#0563E8; }
+.zion-admin-light-detail .zion-adm-action-card, .zion-admin-light-detail .zion-adm-detail-item, .zion-admin-light-detail [class~="bg-white/[0.035]"], .zion-admin-light-detail [class~="bg-white/[0.04]"] { background:#fff; border-color:#DCE2EB; box-shadow:0 2px 5px #0C173010; }
+.zion-admin-light-detail .zion-adm-detail-item { padding:12px; min-width:0; }
+.zion-admin-light-detail .zion-adm-detail-item > div:first-child { font-size:11px; letter-spacing:.035em; line-height:1.4; color:#475569; }
+.zion-admin-light-detail .zion-adm-detail-item > div:nth-child(2) { font-size:18px; line-height:1.35; }
+.zion-admin-light-detail .zion-adm-detail-item[data-tone="success"] > div:nth-child(2) { color:#15803D; }
+.zion-admin-light-detail .zion-adm-detail-item[data-tone="danger"] > div:nth-child(2) { color:#B91C1C; }
+.zion-admin-light-detail .zion-adm-detail-item[data-tone="warning"] > div:nth-child(2) { color:#92400E; }
+.zion-admin-light-detail .zion-adm-detail-item[data-tone="neutral"] > div:nth-child(2) { color:#334155; }
+.zion-admin-light-detail .zion-adm-action-card { padding:14px; }
+.zion-admin-light-detail .zion-adm-action-card h4 { font-size:14px; }
+.zion-admin-light-detail .zion-adm-action-card > div:first-child > span:first-child { width:38px; height:38px; color:#0563E8; background:#E1EDFF; }
+.zion-admin-light-detail button[data-action-tone="restore"] { background:#15803D; border-color:#15803D; color:#fff; }
+.zion-admin-light-detail button[data-action-tone="restore"]:not(:disabled):hover { background:#166534; }
+.zion-admin-light-detail button[data-action-tone="danger"] { background:#B91C1C; color:#fff; }
+.zion-admin-light-detail button[data-action-tone="danger"]:not(:disabled):hover { background:#991B1B; }
+.zion-admin-light-detail button[data-action-tone] { min-height:38px; font-size:12px; border-radius:10px; }
+.zion-admin-light-detail .zion-adm-identification [class~="break-all"] { background:#F4F6FA; border:1px solid #DCE2EB; border-radius:10px; padding:10px; overflow-wrap:anywhere; word-break:normal; }
+.zion-admin-light-detail .zion-adm-identification [class~="break-all"] > span:first-child { display:block; font-size:11px; font-weight:600; }
+
+/* R4 — four full-width action rows, in semantic DOM/tab order. */
+.zion-admin-light-detail .zion-adm-actions-stack { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+.zion-admin-light-detail .zion-adm-action-row { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:12px; padding:14px 16px; }
+.zion-admin-light-detail .zion-adm-action-heading { align-items:center; min-width:0; }
+.zion-admin-light-detail .zion-adm-action-heading > div { min-width:0; }
+.zion-admin-light-detail .zion-adm-action-row .zion-adm-action-heading h4 { font-size:16px; line-height:1.35; }
+.zion-admin-light-detail .zion-adm-action-row .zion-adm-action-heading p { font-size:12px; line-height:1.5; }
+.zion-admin-light-detail .zion-adm-action-row .zion-adm-action-heading > span:first-child { width:44px; height:44px; border-radius:11px; }
+.zion-admin-light-detail .zion-adm-action-metrics { min-width:0; }
+.zion-admin-light-detail .zion-adm-action-metrics .zion-adm-detail-item { padding:9px 11px; }
+.zion-admin-light-detail .zion-adm-action-metrics .zion-adm-detail-item > div:nth-child(2) { font-size:16px; overflow-wrap:anywhere; }
+.zion-admin-light-detail .zion-adm-action-row > button[data-action-tone] { margin-top:0; min-height:38px; }
+.zion-admin-light-detail .zion-adm-action-identity { margin:0; min-width:0; }
+.zion-admin-light-detail .zion-adm-action-identity > summary { font-size:12px; line-height:1.4; }
+.zion-admin-light-detail .zion-adm-action-row .zion-adm-action-notice { margin-top:0; overflow-wrap:anywhere; }
+.zion-admin-light-detail .zion-adm-whatsapp-content > div:first-child { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:8px; }
+.zion-admin-light-detail .zion-adm-whatsapp-content > div:first-child > :is(div,button,p) { margin-top:0; min-width:0; overflow-wrap:anywhere; }
+.zion-admin-light-detail .zion-adm-whatsapp-content > div:first-child > button { min-height:36px; font-size:12px; }
+.zion-admin-light-detail .zion-adm-pin-buttons > button, .zion-admin-light-detail .zion-adm-pin-controls button { min-height:34px; font-size:11px; }
+.zion-admin-light-detail .zion-adm-action-pin .zion-adm-pin-buttons > button:first-child:not(:disabled) { background:linear-gradient(100deg,#061632,#0B315D 55%,#174C85); color:white; }
+@media (min-width:1200px) {
+  .zion-admin-light-detail .zion-adm-action-row { grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,.9fr); column-gap:18px; }
+  .zion-admin-light-detail .zion-adm-action-heading { grid-column:1; grid-row:1; padding-right:12px; border-right:1px solid #DCE2EB; align-self:stretch; }
+  .zion-admin-light-detail .zion-adm-action-metrics { grid-column:2; grid-row:1; }
+  .zion-admin-light-detail .zion-adm-action-row > button[data-action-tone] { grid-column:3; grid-row:1; }
+  .zion-admin-light-detail .zion-adm-action-row > .zion-adm-action-notice { grid-column:1 / -1; }
+  .zion-admin-light-detail .zion-adm-action-identity { grid-column:2 / -1; grid-row:2; }
+  .zion-admin-light-detail .zion-adm-action-identity:not([open]) { grid-column:2; }
+  .zion-admin-light-detail .zion-adm-action-identity[open] { grid-column:1 / -1; }
+  .zion-admin-light-detail .zion-adm-whatsapp-content { grid-column:2 / -1; grid-row:1; }
+  .zion-admin-light-detail .zion-adm-whatsapp-content > div:first-child { grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); }
+  .zion-admin-light-detail .zion-adm-whatsapp-content > div:first-child > div:nth-child(1) { grid-column:1; grid-row:1; }
+  .zion-admin-light-detail .zion-adm-whatsapp-content > div:first-child > div:nth-child(2) { grid-column:1; grid-row:2; }
+  .zion-admin-light-detail .zion-adm-whatsapp-content > div:first-child > button { grid-column:2; grid-row:1 / span 2; }
+  .zion-admin-light-detail .zion-adm-whatsapp-content > div:first-child > p { grid-column:1 / -1; }
+  .zion-admin-light-detail .zion-adm-action-pin > :is(.zion-adm-pin-buttons,.zion-adm-pin-controls) { grid-column:3; grid-row:1; }
+}
+
+/* R5: only store-detail block pictograms, preserving the card grid and values. */
+.zion-admin-light-detail .zion-adm-r5-icon { display:inline-flex; align-items:center; justify-content:center; flex:0 0 34px; width:34px; height:34px; border-radius:9px; color:#0563E8; background:#E1EDFF; }
+.zion-admin-light-detail .zion-adm-r5-icon svg { display:block; flex:none; width:22px; height:22px; }
+.zion-admin-light-detail .zion-adm-detail-item[data-detail-icon="true"], .zion-admin-light-detail .zion-adm-identification .zion-adm-r5-ident-field { position:relative; padding-left:56px; min-height:60px; }
+.zion-admin-light-detail .zion-adm-detail-item[data-detail-icon="true"] > .zion-adm-r5-icon, .zion-admin-light-detail .zion-adm-r5-ident-field > .zion-adm-r5-icon { position:absolute; top:12px; left:12px; }
+.zion-admin-light-detail .zion-adm-r5-inline { display:flex; align-items:center; gap:10px; }
