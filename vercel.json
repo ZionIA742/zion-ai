@@ -1,5 +1,6 @@
 {
   "crons": [
+    {"path":"/api/cron/zion-admin-insight-refresh","schedule":"30 8 * * *"},
     {
       "path": "/api/cron/assistant-operational-tasks",
       "schedule": "0 9 * * *"
