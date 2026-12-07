@@ -900,7 +900,8 @@ export default function AssistantPage() {
     () => buildAssistantStoreScopeKey(organizationId, activeStoreId),
     [organizationId, activeStoreId]
   );
-  const assistantScopeKeyRef = useRef<string | null>(assistantScopeKey);
+  const assistantScopeKeyRef = useRef<string | null>(null);
+  const assistantScopeGenerationRef = useRef(0);
   const assistantLoadRequestSeqRef = useRef(0);
   const assistantLoadInFlightRef = useRef<{
     scopeKey: string;
@@ -1030,7 +1031,11 @@ export default function AssistantPage() {
   }, [messages]);
 
   useEffect(() => {
+    // React may replay mount effects. Only a real scope transition invalidates reads.
+    if (assistantScopeKeyRef.current === assistantScopeKey) return;
     assistantScopeKeyRef.current = assistantScopeKey;
+    assistantScopeGenerationRef.current += 1;
+    assistantLoadInFlightRef.current = null;
     assistantLoadRequestSeqRef.current += 1;
     assistantPriorityRequestSeqRef.current += 1;
     assistantOlderMessagesRequestSeqRef.current += 1;
@@ -1041,7 +1046,7 @@ export default function AssistantPage() {
     setPriorityByOpportunity({});
     setErrorText(null);
     setStatusText(null);
-    setLoading(false);
+    setLoading(!!assistantScopeKey);
     setRefreshing(false);
     setLoadingOlderMessages(false);
     setSending(false);
@@ -1087,15 +1092,16 @@ export default function AssistantPage() {
     async (options?: { silent?: boolean; reset?: boolean; waitForInFlight?: boolean }) => {
       if (!canLoad || !organizationId || !activeStoreId) return;
 
-      const scopeKey = assistantScopeKeyRef.current;
-      if (!scopeKey) return;
+      const scopeKey = assistantScopeKey;
+      if (!scopeKey || !isCurrentAssistantScope(scopeKey)) return;
+      const scopeGeneration = assistantScopeGenerationRef.current;
 
       if (options?.waitForInFlight) {
         while (true) {
           const activeLoad = assistantLoadInFlightRef.current;
           if (!activeLoad || activeLoad.scopeKey !== scopeKey) break;
           await activeLoad.completion;
-          if (!isCurrentAssistantScope(scopeKey)) return;
+          if (!isCurrentAssistantScope(scopeKey) || assistantScopeGenerationRef.current !== scopeGeneration) return;
         }
       } else if (assistantLoadInFlightRef.current?.scopeKey === scopeKey) {
         return;
@@ -1115,14 +1121,15 @@ export default function AssistantPage() {
         completion,
       };
 
+      const requestSeq = assistantLoadRequestSeqRef.current + 1;
+      assistantLoadRequestSeqRef.current = requestSeq;
+      const isCurrentRequest = () =>
+        isCurrentAssistantScope(scopeKey) &&
+        assistantScopeGenerationRef.current === scopeGeneration &&
+        assistantLoadRequestSeqRef.current === requestSeq;
+      const silent = options?.silent ?? false;
+      const reset = options?.reset ?? false;
       try {
-        const requestSeq = assistantLoadRequestSeqRef.current + 1;
-        assistantLoadRequestSeqRef.current = requestSeq;
-        const isCurrentRequest = () =>
-          isCurrentAssistantScope(scopeKey) &&
-          assistantLoadRequestSeqRef.current === requestSeq;
-        const silent = options?.silent ?? false;
-        const reset = options?.reset ?? false;
         if (silent) setRefreshing(true);
         else setLoading(true);
 
@@ -1181,6 +1188,11 @@ export default function AssistantPage() {
 
         if (!isCurrentRequest()) return;
 
+        // A positive summary and an empty initial page are not a confirmed empty chat.
+        if (!lastLoadedMessage && totalMessages > 0 && nextMessages.length === 0) {
+          setErrorText("Não foi possível confirmar as mensagens da assistente. Tente atualizar novamente.");
+          return;
+        }
         setSummary(summaryRow);
 
         if (lastLoadedMessage) {
@@ -1195,6 +1207,10 @@ export default function AssistantPage() {
 
         if (silent) setRefreshing(false);
         else setLoading(false);
+      } catch (error: unknown) {
+        if (isCurrentRequest()) {
+          setErrorText(error instanceof Error ? error.message : "Não foi possível carregar a conversa da assistente.");
+        }
       } finally {
         if (assistantLoadInFlightRef.current?.token === requestToken) {
           assistantLoadInFlightRef.current = null;
@@ -1206,7 +1222,7 @@ export default function AssistantPage() {
         resolveCompletion();
       }
     },
-    [canLoad, organizationId, activeStoreId, isCurrentAssistantScope]
+    [canLoad, organizationId, activeStoreId, assistantScopeKey, isCurrentAssistantScope]
   );
 
   const loadCommercialPriority = useCallback(async () => {
@@ -1276,14 +1292,9 @@ export default function AssistantPage() {
 
   useEffect(() => {
     if (!canLoad) return;
-    initialMessagesLoadedRef.current = false;
-    reachedConversationStartRef.current = false;
-    prependScrollRestoreRef.current = null;
-    firstLoadDoneRef.current = false;
-    lastMessageCountRef.current = 0;
-    shouldStickToBottomRef.current = true;
-    forceScrollToBottomRef.current = false;
-    void loadAssistant({ reset: true });
+    // Reset belongs to the scope transition, not to a replay of this effect.
+    if (!initialMessagesLoadedRef.current) void loadAssistant({ reset: true });
+    else void loadAssistant({ silent: true });
     void loadCommercialPriority();
   }, [canLoad, loadAssistant, loadCommercialPriority]);
 
@@ -2110,7 +2121,7 @@ export default function AssistantPage() {
     }
   }
 
-  if (loading || storeLoading || !organizationId || !activeStoreId) {
+  if (loading || storeLoading || !organizationId || !activeStoreId || assistantScopeKeyRef.current !== assistantScopeKey) {
     return <div className="p-4 text-sm text-zion-muted">Carregando assistente...</div>;
   }
 
@@ -2157,7 +2168,7 @@ export default function AssistantPage() {
               <div className="min-w-0">
                 <div className="truncate text-base font-bold text-zion-brand">Assistente da loja</div>
                 <div className="mt-0.5 truncate text-[12px] text-zion-muted">
-                  {`${summary?.total_messages ?? messages.length} mensagens • ${
+                  {!initialMessagesLoadedRef.current ? "Conversa ainda não confirmada" : `${summary?.total_messages ?? messages.length} mensagens • ${
                         activePendingActionsCount > 0
                           ? `${activePendingActionsCount} pendências`
                           : "Nada pendente"
@@ -2298,7 +2309,9 @@ export default function AssistantPage() {
 
               {groupedMessages.length === 0 ? (
                 <div className="mx-auto mt-8 max-w-sm rounded-2xl bg-zion-surface px-4 py-5 text-center text-xs text-zion-muted ring-1 ring-zion-border">
-                  Nenhuma mensagem ainda. Envie a primeira mensagem para a assistente.
+                  {!initialMessagesLoadedRef.current
+                    ? "Não foi possível confirmar o conteúdo da conversa. Aguarde a atualização ou use Recarregar assistente."
+                    : "Nenhuma mensagem ainda. Envie a primeira mensagem para a assistente."}
                 </div>
               ) : (
                 groupedMessages.map((group) => (
