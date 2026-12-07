@@ -130,6 +130,7 @@ function buildRedirectResponse(
     buildRedirectUrl(requestUrl, requestPathname, decision, requestSearch),
   );
   applySessionCookies(baseResponse, redirectResponse);
+  redirectResponse.headers.set("Cache-Control", "private, no-store");
   return redirectResponse;
 }
 
@@ -145,12 +146,18 @@ export async function middleware(req: NextRequest) {
   }
 
   if (shouldBypassAuthLookup(path)) {
-    return NextResponse.redirect(
-      buildRedirectUrl(req.url, req.nextUrl.pathname, initialDecision, req.nextUrl.search),
+    // A cookie is only a navigation hint. /dashboard still validates the user
+    // and all store access rules before rendering anything private.
+    const response = NextResponse.redirect(
+      hasSupabaseSessionCookie(req)
+        ? new URL("/dashboard", req.url)
+        : buildRedirectUrl(req.url, req.nextUrl.pathname, initialDecision, req.nextUrl.search),
     );
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
   }
 
-  const res = NextResponse.next();
+  let res = NextResponse.next();
 
   const result = await evaluateMiddlewarePathname(path, {
     hasSessionCookie: hasSupabaseSessionCookie(req),
@@ -160,14 +167,21 @@ export async function middleware(req: NextRequest) {
         process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
         {
           cookies: {
-            get(name: string) {
-              return req.cookies.get(name)?.value;
+            getAll() {
+              return req.cookies.getAll();
             },
-            set(name: string, value: string, options: any) {
-              res.cookies.set({ name, value, ...options });
-            },
-            remove(name: string, options: any) {
-              res.cookies.set({ name, value: "", ...options });
+            setAll(cookiesToSet) {
+              // Refresh the downstream request as well as the browser. Otherwise
+              // the page can read the old refresh token during the same request.
+              for (const { name, value } of cookiesToSet) {
+                req.cookies.set(name, value);
+              }
+              const next = NextResponse.next({ request: { headers: req.headers } });
+              applySessionCookies(res, next);
+              for (const { name, value, options } of cookiesToSet) {
+                next.cookies.set(name, value, options);
+              }
+              res = next;
             },
           },
         }
@@ -183,6 +197,7 @@ export async function middleware(req: NextRequest) {
     return buildRedirectResponse(req.url, req.nextUrl.pathname, req.nextUrl.search, res, result.decision);
   }
 
+  res.headers.set("Cache-Control", "private, no-store");
   return res;
 }
 

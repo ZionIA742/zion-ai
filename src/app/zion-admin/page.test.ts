@@ -10,7 +10,7 @@ type TestCase = {
 const pagePath = join(process.cwd(), "src/app/zion-admin/page.tsx");
 
 function readPageSource() {
-  return readFileSync(pagePath, "utf8");
+  return readFileSync(pagePath, "utf8").replace(/\r\n/g, "\n");
 }
 
 function getBlock(source: string, startPattern: string) {

@@ -14,14 +14,12 @@ async function getSupabaseServerClient() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        get(name: string) {
-          return cookieStore.get(name)?.value;
+        getAll() {
+          return cookieStore.getAll();
         },
-        set() {
-          // Server Component: não altera cookies aqui.
-        },
-        remove() {
-          // Server Component: não altera cookies aqui.
+        setAll() {
+          // Server Component: middleware persists refreshed cookies.
+          // Do not attempt cookie writes during rendering.
         },
       },
     }
