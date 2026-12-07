@@ -85,7 +85,7 @@ export default function QuoteEditorModal({
   return (
   <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-0 sm:px-3 sm:py-3 lg:px-6 lg:py-5">
     <div className="flex h-dvh max-h-dvh w-full min-w-0 max-w-6xl flex-col overflow-hidden rounded-none bg-zion-surface shadow-2xl ring-1 ring-zion-border sm:h-auto sm:max-h-[92vh] sm:rounded-3xl">
-      <div className="flex min-w-0 justify-between gap-2 border-b border-zion-border bg-zion-primary px-3 text-white sm:gap-4 sm:px-5 shrink-0 items-center py-2.5">
+      <div className="flex min-w-0 justify-between gap-2 border-b border-zion-border bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-3 text-white sm:gap-4 sm:px-5 shrink-0 items-center py-2.5">
         <div>
           <div className="sr-only">
             {isEditingQuote ? "Edicao de orcamento" : "Orçamento manual"}

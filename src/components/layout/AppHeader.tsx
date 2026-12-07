@@ -112,7 +112,7 @@ export default function AppHeader({
   }
 
   return (
-    <header className="relative z-20 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-zion-border bg-zion-surface px-3 shadow-[0_1px_8px_rgba(15,23,42,0.025)] sm:px-4 md:h-[76px] md:gap-5 md:px-6">
+    <header className={`relative z-20 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-zion-border bg-zion-surface px-3 shadow-[0_1px_8px_rgba(15,23,42,0.025)] sm:px-4 ${pathname === "/crm" ? "md:h-16" : "md:h-[76px]"} md:gap-5 md:px-6`}>
       <div className="flex min-w-0 items-center gap-2 md:gap-3">
         <button
           type="button"

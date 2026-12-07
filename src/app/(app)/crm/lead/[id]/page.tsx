@@ -7157,7 +7157,7 @@ export default function LeadPage() {
           </div>
         ) : null}
 
-        <div className="flex min-h-min min-w-0 flex-1 flex-col bg-white">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-white">
           <div className="min-w-0 shrink-0 border-b border-gray-100 px-3 py-2 sm:px-4 lg:px-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
@@ -7278,7 +7278,7 @@ export default function LeadPage() {
                       : void takeOverConversation()
                   }
                   disabled={isHumanActive ? !canReleaseToAI : !canTakeOver}
-                  className="min-h-11 flex-1 rounded-xl bg-zion-primary px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none lg:min-h-[34px] lg:rounded-lg lg:px-3 lg:py-1.5"
+                  className="min-h-11 flex-1 rounded-xl bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none lg:min-h-[34px] lg:rounded-lg lg:px-3 lg:py-1.5"
                 >
                   {isHumanActive ? "Devolver para IA" : "Assumir conversa"}
                 </button>
@@ -7475,7 +7475,7 @@ export default function LeadPage() {
                     onClick={() => setActiveDetailsTab(tab.id)}
                     className={`min-h-10 shrink-0 rounded-xl px-4 py-2 text-xs font-semibold transition lg:min-h-8 lg:rounded-lg lg:px-3 lg:py-1 ${
                       isActive
-                        ? "bg-zion-primary text-white"
+                        ? "bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] text-white"
                         : "bg-zion-canvas text-zion-ink hover:bg-zion-selected"
                     }`}
                   >
@@ -7491,7 +7491,7 @@ export default function LeadPage() {
               <div className={`flex h-dvh max-h-dvh w-full min-w-0 flex-col overflow-hidden rounded-none bg-zion-surface shadow-2xl ring-1 ring-zion-border sm:h-auto sm:max-h-[96vh] sm:rounded-3xl ${
                 activeDetailsTab === "pdfs" ? "!max-h-dvh h-dvh max-w-[1480px] !rounded-none sm:!max-h-[90dvh] sm:h-[90dvh] sm:!rounded-2xl" : "max-w-6xl"
               }`}>
-                <div className="flex shrink-0 min-w-0 items-center justify-between gap-3 border-b border-zion-border bg-zion-primary px-3 py-2.5 text-white sm:px-5">
+                <div className="flex shrink-0 min-w-0 items-center justify-between gap-3 border-b border-zion-border bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-3 py-2.5 text-white sm:px-5">
                   <div className="flex min-w-0 flex-1 items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20" aria-hidden="true">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
 <path d={activeDetailsTab === "appointments"
@@ -7837,7 +7837,7 @@ aria-pressed={activeInformationSection === "financial"}
                                                             onClick={() => applySelectedOpportunity(opportunity.id)}
                                                             className={`rounded-xl px-3 py-2 text-xs font-semibold ${
                                                               isSelected
-                                                                ? "bg-zion-primary text-white"
+                                                                ? "bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] text-white"
                                                                 : "bg-zion-canvas text-zion-ink hover:bg-zion-selected"
                                                             }`}
                                                           >
@@ -8048,7 +8048,7 @@ aria-pressed={activeInformationSection === "financial"}
                               paymentSubmitting ||
                               !selectedOpportunity
                             }
-                            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-zion-primary px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-zion-primary-hover focus-visible:outline-2 focus-visible:outline-zion-accent disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-9"
+                            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-zion-accent disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-9"
                           >
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-4 w-4 shrink-0"><path d="M3 5h17v14H3z M3 9h17 M15 12h6v4h-6z" /></svg>
 <span>Abrir pagamento</span>
@@ -8445,7 +8445,7 @@ aria-pressed={activeInformationSection === "financial"}
                                               )
                                             }
                                             disabled={isActionLoading}
-                                            className="rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-200 disabled:text-blue-700"
+                                            className="rounded-xl bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:brightness-110 disabled:cursor-not-allowed disabled:bg-none disabled:bg-blue-200 disabled:text-blue-700"
                                           >
                                             {isActionLoading && quoteActionLoadingType === "send"
                                               ? "Enviando..."
@@ -8488,7 +8488,7 @@ aria-pressed={activeInformationSection === "financial"}
                                           type="button"
                                           onClick={() => void openGeneratedQuotePdf(quote.id)}
                                           disabled={!hasPdf || isOpening}
-                                          className="rounded-xl bg-zion-primary px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 disabled:opacity-100"
+                                          className="rounded-xl bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:bg-none disabled:bg-gray-200 disabled:text-gray-500 disabled:opacity-100"
                                         >
                                           {isOpening ? "Abrindo..." : "Abrir PDF"}
                                         </button>
@@ -8684,7 +8684,7 @@ aria-pressed={activeInformationSection === "financial"}
                                       contractDraftState.changed === true ||
                                       contractDraftState.conflict === true
                                     }
-                                    className="mt-3 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-200 disabled:text-blue-700"
+                                    className="mt-3 rounded-xl bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:brightness-110 disabled:cursor-not-allowed disabled:bg-none disabled:bg-blue-200 disabled:text-blue-700"
                                   >
                                     {contractActionLoadingType === "create"
                                       ? "Criando..."
@@ -8835,7 +8835,7 @@ aria-pressed={activeInformationSection === "financial"}
                                               void sendGeneratedContractToCustomer(contract.id, contract.status)
                                             }
                                             disabled={isActionLoading}
-                                            className="rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-200 disabled:text-blue-700"
+                                            className="rounded-xl bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:brightness-110 disabled:cursor-not-allowed disabled:bg-none disabled:bg-blue-200 disabled:text-blue-700"
                                           >
                                             {isActionLoading && contractActionLoadingType === "send"
                                               ? "Enviando..."
@@ -8859,7 +8859,7 @@ aria-pressed={activeInformationSection === "financial"}
                                             type="button"
                                             onClick={() => void handleContractSend(contract)}
                                             disabled={isActionLoading || contractDraftState?.changed === true}
-                                            className="rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-200 disabled:text-blue-700"
+                                            className="rounded-xl bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:brightness-110 disabled:cursor-not-allowed disabled:bg-none disabled:bg-blue-200 disabled:text-blue-700"
                                           >
                                             {isActionLoading && contractActionLoadingType === "prepare_send"
                                               ? "Preparando..."
@@ -8912,7 +8912,7 @@ aria-pressed={activeInformationSection === "financial"}
                                             )
                                           }
                                           disabled={!hasCurrentVersion || isOpening}
-                                          className="rounded-xl bg-zion-primary px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 disabled:opacity-100"
+                                          className="rounded-xl bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:bg-none disabled:bg-gray-200 disabled:text-gray-500 disabled:opacity-100"
                                         >
                                           {isOpening ? "Abrindo..." : "Abrir"}
                                         </button>
@@ -8979,7 +8979,7 @@ aria-pressed={activeInformationSection === "financial"}
                                         ? "Abrir rota no Google Maps"
                                         : "Cadastre o endereco da loja e o endereco do cliente para abrir a rota"
                                     }
-                                    className="rounded-lg bg-zion-primary px-3 py-1.5 text-[11px] font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 disabled:opacity-100"
+                                    className="rounded-lg bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:bg-none disabled:bg-gray-200 disabled:text-gray-500 disabled:opacity-100"
                                   >
                                     Rota
                                   </button>
@@ -9012,7 +9012,7 @@ aria-pressed={activeInformationSection === "financial"}
           {isPaymentModalOpen ? (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-0 sm:px-3 sm:py-3 lg:px-6 lg:py-5">
               <div className="flex h-dvh max-h-dvh w-full min-w-0 max-w-5xl flex-col overflow-hidden rounded-none bg-zion-surface shadow-2xl ring-1 ring-zion-border sm:h-auto sm:max-h-[92vh] sm:rounded-3xl">
-                <div className="flex shrink-0 min-w-0 items-center justify-between gap-3 border-b border-zion-border bg-zion-primary px-3 py-2.5 text-white sm:px-5">
+                <div className="flex shrink-0 min-w-0 items-center justify-between gap-3 border-b border-zion-border bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-3 py-2.5 text-white sm:px-5">
                   <div className="flex min-w-0 flex-1 items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-6 w-6"><path d="M3 5h17v14H3z M3 9h17 M15 12h6v4h-6z" /></svg></span><div>
                     <div className="sr-only">
                       Oportunidade comercial
@@ -9146,7 +9146,7 @@ aria-pressed={activeInformationSection === "financial"}
                           paymentLoading ||
                           !selectedOpportunity
                         }
-                        className="rounded-xl bg-zion-primary px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2"
+                                    className="rounded-xl bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2"
                       >
                         {paymentSubmitting
                           ? "Salvando..."
@@ -9335,7 +9335,7 @@ aria-pressed={activeInformationSection === "financial"}
             />
           ) : null}
 
-          <div className="flex min-h-min min-w-0 flex-1 flex-col">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <div
               ref={messagesContainerRef}
               className="min-h-16 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-zion-canvas px-3 py-3 [contain:size] sm:px-4 sm:py-4 lg:px-5"
@@ -9785,7 +9785,7 @@ aria-pressed={activeInformationSection === "financial"}
                   </label>
                   <div className="mt-4 flex justify-end gap-2">
                     <button type="button" onClick={closeHumanResponseCommitmentModal} className="rounded-xl px-3 py-2 text-sm font-semibold text-zion-muted ring-1 ring-zion-border">Cancelar</button>
-                    <button type="button" onClick={() => void saveHumanResponseCommitment()} disabled={commitmentWorking || !commitmentDueAt || !commitmentConfirmation || (!commitmentEditingId && !commitmentSourceMessageId)} className="rounded-xl bg-zion-primary px-3 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                    <button type="button" onClick={() => void saveHumanResponseCommitment()} disabled={commitmentWorking || !commitmentDueAt || !commitmentConfirmation || (!commitmentEditingId && !commitmentSourceMessageId)} className="rounded-xl bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-3 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
                       {commitmentWorking ? "Salvando..." : commitmentEditingId ? "Salvar alteração" : "Registrar compromisso"}
                     </button>
                   </div>
@@ -9961,7 +9961,7 @@ aria-pressed={activeInformationSection === "financial"}
                       type="button"
                       onClick={() => void sendMessage(true)}
                       disabled={!canSendMessage}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-zion-primary px-4 py-3 text-sm font-semibold text-white transition hover:bg-zion-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-4 py-3 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {working ? (
                         "Enviando..."
@@ -10268,7 +10268,7 @@ aria-pressed={activeInformationSection === "financial"}
               type="button"
               onClick={() => void submitSimulatedCustomerComposer()}
               disabled={!canSimulateCustomerMessage}
-              className="rounded-xl bg-zion-primary px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {simulatingCustomer || uploadingCustomerAttachment ? "Enviando..." : "Simular cliente"}
             </button>
@@ -10291,7 +10291,7 @@ aria-pressed={activeInformationSection === "financial"}
 
               {editingFactKey === "interested_product_reference" ? (
                 <div className="mt-4">
-                  <button type="button" onClick={() => setCatalogPickerOpen((current) => !current)} disabled={editingFactWorking} className="rounded-xl bg-zion-primary px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">
+                  <button type="button" onClick={() => setCatalogPickerOpen((current) => !current)} disabled={editingFactWorking} className="rounded-xl bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">
                     Selecionar produto do catálogo
                   </button>
                 </div>
@@ -10328,7 +10328,7 @@ aria-pressed={activeInformationSection === "financial"}
               {editingFactError ? <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">{editingFactError}</div> : null}
               <div className="mt-5 flex justify-end gap-2">
                 <button type="button" onClick={closeEditingFact} disabled={editingFactWorking} className="rounded-xl px-3 py-2 text-xs font-semibold text-zion-muted ring-1 ring-zion-border disabled:opacity-50">Cancelar</button>
-                <button type="button" onClick={() => void saveEditingFact()} disabled={editingFactWorking} className="rounded-xl bg-zion-primary px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{editingFactWorking ? "Salvando..." : "Salvar informação"}</button>
+                <button type="button" onClick={() => void saveEditingFact()} disabled={editingFactWorking} className="rounded-xl bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{editingFactWorking ? "Salvando..." : "Salvar informação"}</button>
               </div>
             </div>
           </div>

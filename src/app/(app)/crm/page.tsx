@@ -767,7 +767,7 @@ export default function CrmPage() {
                     type="button"
                     onClick={openManualLeadModal}
                     disabled={!canOpenManualLeadModal}
-                    className="min-h-11 rounded-xl border border-zion-primary bg-zion-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-zion-primary-hover focus-visible:outline-2 focus-visible:outline-zion-accent disabled:cursor-not-allowed disabled:opacity-50"
+                  className="min-h-11 rounded-xl border border-zion-primary bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-zion-accent disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     + Novo lead
                   </button>
@@ -912,7 +912,7 @@ export default function CrmPage() {
                         className={cx(
                           "group flex h-full min-h-[86px] min-w-0 items-start gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-2 focus-visible:outline-zion-accent",
                           selected
-                            ? "border-zion-primary bg-zion-primary text-white shadow-md"
+                            ? "border-zion-primary bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] text-white shadow-md"
                             : "border-zion-border bg-zion-surface text-zion-ink shadow-sm hover:border-zion-accent hover:shadow-md",
                         )}
                       >
@@ -1179,7 +1179,7 @@ export default function CrmPage() {
                       opportunityId: selectedCard.commercialOpportunityId,
                     })!
                   }
-                  className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-zion-primary px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-zion-primary-hover focus-visible:outline-2 focus-visible:outline-zion-accent"
+                  className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-zion-accent"
                 >
                   Abrir oportunidade
                   <svg data-crm-drawer-decoration="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
@@ -1283,7 +1283,7 @@ export default function CrmPage() {
                 <button
                   type="submit"
                   disabled={isCreatingManualLead}
-                  className="rounded-lg bg-zion-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isCreatingManualLead ? "Criando lead..." : "Criar lead"}
                 </button>

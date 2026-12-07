@@ -1488,7 +1488,7 @@ function SalesPeriodExplorer({
                 title={isSalesExpanded ? "Sair do modo expandido" : "Expandir histórico de vendas"}
                 className={`min-h-11 rounded-xl px-3 py-2 text-xs font-semibold transition ${
                   isSalesExpanded
-                    ? "bg-zion-primary text-white hover:bg-zion-primary-hover"
+                    ? "bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] text-white hover:brightness-110"
                     : "border border-zion-border bg-zion-surface text-zion-primary hover:bg-zion-selected"
                 }`}
               >
@@ -1535,7 +1535,7 @@ function SalesPeriodExplorer({
                     onClick={() => onViewChange(item.id)}
                     className={`min-h-11 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
                       isActive
-                        ? "bg-zion-primary text-white"
+                        ? "bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] text-white"
                         : "text-zion-ink hover:bg-zion-selected"
                     }`}
                   >
@@ -1599,7 +1599,7 @@ function SalesPeriodExplorer({
                   aria-pressed={yearBreakdown === "months"}
                   className={`rounded-md px-3 py-2 text-xs font-semibold ${
                     yearBreakdown === "months"
-                      ? "bg-zion-primary text-white"
+                      ? "bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] text-white"
                       : "text-zion-muted hover:bg-zion-selected"
                   }`}
                 >
@@ -1611,7 +1611,7 @@ function SalesPeriodExplorer({
                   aria-pressed={yearBreakdown === "weeks"}
                   className={`rounded-md px-3 py-2 text-xs font-semibold ${
                     yearBreakdown === "weeks"
-                      ? "bg-zion-primary text-white"
+                      ? "bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] text-white"
                       : "text-zion-muted hover:bg-zion-selected"
                   }`}
                 >
@@ -1785,7 +1785,7 @@ function SalesPeriodExplorer({
                 <button
                   type="button"
                   onClick={() => onViewChange("day")}
-                  className="shrink-0 rounded-xl border border-zion-border bg-zion-primary px-3 py-2 text-xs font-semibold text-white transition hover:bg-zion-primary-hover"
+                  className="shrink-0 rounded-xl border border-zion-border bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-3 py-2 text-xs font-semibold text-white transition hover:brightness-110"
                 >
                   Abrir dia
                 </button>
@@ -2167,7 +2167,7 @@ function MapsRouteButton({
         compact ? "px-2 py-0.5 text-[10px]" : "px-3 py-1.5 text-xs",
         disabled
           ? "cursor-not-allowed border-zion-border bg-zion-canvas text-zinc-400"
-          : "border-zion-primary bg-zion-primary text-white hover:bg-zion-primary-hover",
+          : "border-zion-primary bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] text-white hover:brightness-110",
       ].join(" ")}
     >
       {compact ? "Rota" : "Abrir rota"}
@@ -2353,6 +2353,8 @@ export default function DashboardPage() {
   });
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isDashboardRefreshing, setIsDashboardRefreshing] = useState(false);
+  const dashboardManualRefreshInFlight = useRef(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [leadDetailDrawer, setLeadDetailDrawer] = useState<LeadDetailDrawer | null>(null);
   const [salesDetailDrawer, setSalesDetailDrawer] = useState<SalesDetailDrawer | null>(null);
@@ -2381,16 +2383,16 @@ export default function DashboardPage() {
   const [isNextAppointmentsDrawerOpen, setIsNextAppointmentsDrawerOpen] =
     useState(false);
 
-  const loadDashboardMetrics = useCallback(async () => {
+  const loadDashboardMetrics = useCallback(async (mode: "full" | "refresh" = "full") => {
     if (!organizationId || !activeStoreId) {
       setMetrics(null);
       setErrorMessage("Loja ativa não encontrada.");
-      setIsLoading(false);
+      if (mode === "full") setIsLoading(false);
       return;
     }
 
     try {
-      setIsLoading(true);
+      if (mode === "full") setIsLoading(true);
       setErrorMessage(null);
 
       const response = await fetch("/api/dashboard/metrics", {
@@ -2438,9 +2440,28 @@ export default function DashboardPage() {
           : "Não foi possível carregar o dashboard agora."
       );
     } finally {
-      setIsLoading(false);
+      if (mode === "full") setIsLoading(false);
     }
   }, [organizationId, activeStoreId]);
+
+  async function refreshDashboardManually() {
+    if (
+      dashboardManualRefreshInFlight.current ||
+      isLoading ||
+      !organizationId ||
+      !activeStoreId
+    ) return;
+
+    dashboardManualRefreshInFlight.current = true;
+    setIsDashboardRefreshing(true);
+
+    try {
+      await loadDashboardMetrics("refresh");
+    } finally {
+      dashboardManualRefreshInFlight.current = false;
+      setIsDashboardRefreshing(false);
+    }
+  }
 
   useEffect(() => {
     loadDashboardMetrics();
@@ -2568,8 +2589,8 @@ export default function DashboardPage() {
           <p className="mt-2 text-sm text-zion-muted">{errorMessage}</p>
           <button
             type="button"
-            onClick={loadDashboardMetrics}
-            className="mt-4 rounded-xl border border-zion-primary bg-zion-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-zion-primary-hover"
+            onClick={() => void loadDashboardMetrics()}
+            className="mt-4 rounded-xl border border-zion-primary bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] px-4 py-2 text-sm font-medium text-white transition hover:brightness-110"
           >
             Tentar novamente
           </button>
@@ -2783,7 +2804,7 @@ export default function DashboardPage() {
                     onClick={() => setActiveTab(tab.id)}
                     className={`flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-3 py-2 text-sm font-medium transition sm:px-4 ${
                       isActive
-                        ? "border-zion-primary bg-zion-primary text-white"
+                        ? "border-zion-primary bg-[linear-gradient(90deg,_#061632_0%,_#0B315D_50%,_#174C85_100%)] text-white"
                         : "border-zion-border bg-zion-surface text-zion-muted hover:border-zion-accent"
                     }`}
                   >
@@ -2800,12 +2821,14 @@ export default function DashboardPage() {
 
             <button
               type="button"
-              onClick={loadDashboardMetrics}
+              onClick={() => void refreshDashboardManually()}
+              disabled={isLoading || isDashboardRefreshing || !organizationId || !activeStoreId}
+              aria-busy={isDashboardRefreshing}
               aria-label="Atualizar dados"
               title="Atualizar dados"
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-zion-border bg-zion-surface px-3 text-zion-accent shadow-sm transition hover:border-zion-accent hover:bg-zion-selected focus-visible:outline-2 focus-visible:outline-zion-accent sm:w-11"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-zion-border bg-zion-surface px-3 text-zion-accent shadow-sm transition hover:border-zion-accent hover:bg-zion-selected focus-visible:outline-2 focus-visible:outline-zion-accent sm:w-11 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <DashboardIcon path={dashboardRefreshIcon} className="h-6 w-6" />
+              <DashboardIcon path={dashboardRefreshIcon} className={`h-6 w-6 ${isDashboardRefreshing ? "motion-safe:animate-spin" : ""}`} />
             </button>
           </div>
         </div>
