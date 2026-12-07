@@ -57,44 +57,23 @@ export default function ZionAdminLoginPage() {
   }
 
   return (
-    <main
-      className="zion-sacred-page zion-sacred-page--admin relative isolate flex min-h-dvh w-full flex-col overflow-x-hidden bg-[#020e15] text-slate-50"
-      style={{ colorScheme: "dark" }}
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat sm:hidden"
-        style={{
-          backgroundImage: 'url("/branding/zion-sacred-circuit-mobile.webp")',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="zion-sacred-background-desktop pointer-events-none absolute inset-0 hidden bg-cover bg-center bg-no-repeat sm:block"
-        style={{
-          backgroundImage: 'url("/branding/zion-sacred-circuit-desktop.webp")',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(1,10,16,0.08),rgba(1,10,16,0.03)_45%,rgba(1,10,16,0.28))]"
-      />
-      <div className="zion-sacred-stage relative z-10 flex w-full min-w-0 flex-1 items-center justify-center">
+    <main className="zion-sacred-page zion-sacred-page--admin zion-topographic relative isolate flex min-h-dvh w-full flex-col overflow-x-hidden">
+      <div className="zion-topographic-terrain" aria-hidden="true" />
+      <div className="zion-sacred-stage zion-topographic-stage relative z-10 flex w-full min-w-0 flex-1 items-center justify-center">
+        <header className="zion-topographic-brand">
+          <div className="zion-topographic-wordmark">ZION <span>ADM</span></div>
+          <p>Painel administrativo</p>
+          <div className="zion-topographic-brand-line" aria-hidden="true" />
+        </header>
         <SacredCircuitFrame variant="admin">
-          <div className="zion-sacred-shield">
-            <ShieldLockIcon />
+          <div className="zion-sacred-shield"><ShieldLockIcon /></div>
+          <div className="zion-topographic-intro">
+            <h1 className="zion-sacred-title">Acesso administrativo</h1>
+            <p>Área restrita de gestão e controle do ZION.</p>
           </div>
-          <div className="zion-sacred-admin-brand">
-            <span className="text-white">ZION</span>{" "}
-            <span className="text-cyan-400">ADM</span>
-          </div>
-          <p className="zion-sacred-subtitle">Painel administrativo</p>
-          <p className="zion-sacred-admin-caption">Controle · Configuração · Segurança</p>
-          <h1 className="zion-sacred-title">Entrar no painel interno</h1>
-
 
         {err && (
-          <div className="mt-4 rounded-2xl border border-red-600/40 bg-red-600/10 px-4 py-3 text-sm text-red-100">
+          <div className="zion-topographic-error">
             {err}
           </div>
         )}
@@ -106,7 +85,7 @@ export default function ZionAdminLoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full min-w-0 border border-slate-300/40 bg-[#0b2530]/90 px-10 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/20"
-              placeholder="admin@zion.com"
+              placeholder="Seu e-mail"
               autoComplete="email"
               type="email"
             /></div>
@@ -119,7 +98,7 @@ export default function ZionAdminLoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               type={showPassword ? "text" : "password"}
               className="w-full min-w-0 border border-slate-300/40 bg-[#0b2530]/90 px-10 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/20"
-              placeholder="••••••••"
+              placeholder="Sua senha"
               autoComplete="current-password"
             />
               <button
@@ -143,6 +122,15 @@ export default function ZionAdminLoginPage() {
         </form>
         </SacredCircuitFrame>
       </div>
+      <footer className="zion-sacred-footer relative z-10">
+        <div className="zion-sacred-footer-links">
+          <a href="/privacy-policy">Política de Privacidade</a>
+          <span aria-hidden="true">|</span>
+          <a href="/terms-of-service">Termos de Serviço</a>
+          <span aria-hidden="true">|</span>
+          <a href="/data-deletion">Exclusão de Dados</a>
+        </div>
+      </footer>
     </main>
   );
 }

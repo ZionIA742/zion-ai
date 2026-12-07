@@ -366,52 +366,30 @@ export default function LoginPage() {
   }
 
   return (
-    <main data-login-mode={mode} className="zion-sacred-page zion-sacred-page--commercial relative flex min-h-dvh w-full max-w-full flex-col overflow-x-hidden bg-[#020e15] text-slate-50">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat sm:hidden"
-        style={{
-          backgroundImage: 'url("/branding/zion-sacred-circuit-mobile.webp")',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="zion-sacred-background-desktop pointer-events-none absolute inset-0 hidden bg-cover bg-center bg-no-repeat sm:block"
-        style={{
-          backgroundImage: 'url("/branding/zion-sacred-circuit-desktop.webp")',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "linear-gradient(180deg, rgba(1,10,16,0.03), rgba(1,10,16,0.01) 45%, rgba(1,10,16,0.18))",
-        }}
-      />
-      <div className="zion-sacred-stage relative z-10 flex w-full min-w-0 flex-1 items-center justify-center">
+    <main data-login-mode={mode} className="zion-sacred-page zion-sacred-page--commercial zion-topographic relative isolate flex min-h-dvh w-full max-w-full flex-col overflow-x-hidden">
+      <div className="zion-topographic-terrain" aria-hidden="true" />
+      <div className="zion-sacred-stage zion-topographic-stage relative z-10 flex w-full min-w-0 flex-1 items-center justify-center">
+        <header className="zion-topographic-brand">
+          <h1 aria-label="ZION">ZION</h1>
+          <div className="zion-topographic-brand-line" aria-hidden="true" />
+          <p>Inteligência comercial</p>
+        </header>
         <SacredCircuitFrame variant="commercial">
-        <div className="zion-sacred-brand">
-          <h1
-            className="font-serif text-[52px] font-normal leading-none tracking-[-0.045em] text-white drop-shadow-sm sm:text-[56px]"
-            aria-label="ZION"
-          >
-            Zion
-          </h1>
-          <div aria-hidden="true" className="zion-sacred-brand-line" />
-
-        </div>
-
-        {mode !== "password" ? <h2 className="zion-sacred-title">{title}</h2> : null}
+          {mode === "password" ? (
+            <div className="zion-topographic-intro">
+              <h2 className="zion-sacred-title">Acesse sua conta</h2>
+              <p>Entre no ZION e gerencie sua loja.</p>
+            </div>
+          ) : <h2 className="zion-sacred-title">{title}</h2>}
 
         {message ? (
-          <div className="mb-4 rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.08] px-4 py-3 text-sm leading-6 text-emerald-100">
+          <div className="zion-topographic-success">
             {message}
           </div>
         ) : null}
 
         {error ? (
-          <div className="mb-4 rounded-2xl border border-red-400/25 bg-red-500/[0.08] px-4 py-3 text-sm leading-6 text-red-100">
+          <div className="zion-topographic-error">
             {error}
           </div>
         ) : null}
@@ -426,7 +404,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 className="w-full border border-slate-300/40 bg-[#0b2530]/90 px-10 py-2.5 text-base text-zinc-100 outline-none transition placeholder:text-slate-400 focus:border-cyan-300/90 focus:ring-2 focus:ring-cyan-300/20 sm:text-sm"
-                placeholder="seu@email.com"
+                placeholder="Seu e-mail"
                 type="email"
                 autoComplete="email"
               /></div>
@@ -440,7 +418,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   className="w-full border border-slate-300/40 bg-[#0b2530]/90 px-10 py-2.5 pr-12 text-base text-zinc-100 outline-none transition placeholder:text-slate-400 focus:border-cyan-300/90 focus:ring-2 focus:ring-cyan-300/20 sm:text-sm"
-                  placeholder="••••••••"
+                  placeholder="Sua senha"
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
                 />
@@ -517,7 +495,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 className="mt-1.5 w-full rounded-[14px] border border-slate-300/35 bg-[#0b2530]/85 px-4 py-3 text-base sm:text-sm text-zinc-100 outline-none transition placeholder:text-slate-400 focus:border-cyan-300/80 focus:ring-2 focus:ring-cyan-300/15"
-                placeholder="seu@email.com"
+                placeholder="Seu e-mail"
                 type="email"
                 autoComplete="email"
               />
@@ -544,7 +522,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 className="mt-1.5 w-full rounded-[14px] border border-slate-300/35 bg-[#0b2530]/85 px-4 py-3 text-base sm:text-sm text-zinc-100 outline-none transition placeholder:text-slate-400 focus:border-cyan-300/80 focus:ring-2 focus:ring-cyan-300/15"
-                placeholder="seu@email.com"
+                placeholder="Seu e-mail"
                 type="email"
                 autoComplete="email"
               />
@@ -592,7 +570,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 className="mt-1.5 w-full rounded-[14px] border border-slate-300/35 bg-[#0b2530]/85 px-4 py-3 text-base sm:text-sm text-zinc-100 outline-none transition placeholder:text-slate-400 focus:border-cyan-300/80 focus:ring-2 focus:ring-cyan-300/15"
-                placeholder="seu@email.com"
+                placeholder="Seu e-mail"
                 type="email"
                 autoComplete="email"
               />
