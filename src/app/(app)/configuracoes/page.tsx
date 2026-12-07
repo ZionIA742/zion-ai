@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useStoreContext } from "@/components/StoreProvider";
 import {
@@ -136,14 +136,6 @@ type PoolCatalogSuggestionRow = {
   is_active?: boolean | null;
   price_status?: string | null;
   stock_status?: string | null;
-};
-
-type CatalogQualityState = {
-  total: number;
-  withoutPrice: number;
-  unknownStock: number;
-  withoutPhotos: number;
-  inactive: number;
 };
 
 type CatalogSuggestionItem = {
@@ -4223,6 +4215,9 @@ function settingsVisualStatusClass(
   return configurationCardStatusClass(tone);
 }
 
+type SettingsReadState = "loading" | "ready" | "unavailable";
+const SettingsReadContext = createContext<SettingsReadState>("loading");
+
 function SectionBlock({
   title,
   description,
@@ -4230,6 +4225,8 @@ function SectionBlock({
   status,
   tone = "blue",
   className = "",
+  readState,
+  browseWhileReading = false,
   children,
 }: {
   title: string;
@@ -4238,8 +4235,14 @@ function SectionBlock({
   status?: string;
   tone?: ConfigurationCardTone;
   className?: string;
+  readState?: SettingsReadState;
+  browseWhileReading?: boolean;
   children: React.ReactNode;
 }) {
+  const coreReadState = useContext(SettingsReadContext);
+  const effectiveReadState = coreReadState === "ready" ? (readState ?? "ready") : coreReadState;
+  const ready = effectiveReadState === "ready";
+  const pendingText = effectiveReadState === "loading" ? "Carregando..." : "Não foi possível verificar";
   return (
     <section className={`self-start min-w-0 overflow-hidden rounded-2xl border border-zion-border bg-white shadow-[0_3px_12px_rgba(15,35,65,0.07)] ${className}`}>
 
@@ -4249,20 +4252,22 @@ function SectionBlock({
             <h2 className="flex min-w-0 items-center gap-2.5 text-sm font-semibold leading-snug text-white sm:text-base"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 ring-1 ring-white/15"><SettingsVisualIcon name={title} /></span><span className="min-w-0 break-words">{title}</span></h2>
 
           </div>
-          {status || actions ? (
+          {!ready || status || actions ? (
             <div className="flex max-w-full flex-wrap items-center gap-2 [&_button]:ring-1 [&_button]:ring-white/20">
-              {status ? (
+              {!ready ? (
+                <span role="status" className="rounded-full border border-white/20 bg-white/15 px-2.5 py-1 text-xs font-semibold text-white">{pendingText}</span>
+              ) : status ? (
                 <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${settingsVisualStatusClass(tone, status)}`}>
                   {settingsVisualStatusLabel(tone, status)}
                 </span>
               ) : null}
-              {actions}
+              {ready ? actions : null}
             </div>
           ) : null}
         </div>
         <div className="min-w-0 flex-1 p-4 sm:p-5">
           {description ? <p className="mb-4 max-w-4xl text-sm leading-5 text-zion-muted">{description}</p> : null}
-          {children}
+          {ready || browseWhileReading ? children : <p className="text-sm text-zion-muted">{pendingText}</p>}
         </div>
       </div>
     </section>
@@ -4680,9 +4685,32 @@ function RequiredOperationDetailField({
 }
 
 export default function ConfiguracoesPage() {
+  const { organizationId, activeStoreId, loading: storeLoading } = useStoreContext();
+  if (!organizationId || !activeStoreId) {
+    return <div role="status" className="px-5 py-6 text-sm text-zion-muted">{storeLoading ? "Identificando a loja..." : "Nenhuma loja ativa foi encontrada."}</div>;
+  }
+  return <ConfiguracoesScopedPage key={`${organizationId}:${activeStoreId}`} />;
+}
+
+function ConfiguracoesScopedPage() {
   const { organizationId, activeStoreId, activeStore, refreshStores } = useStoreContext();
 
   const [loading, setLoading] = useState(true);
+  const [hasLoadedPageData, setHasLoadedPageData] = useState(false);
+  const [brandingReadState, setBrandingReadState] = useState<SettingsReadState>("loading");
+  const [whatsappReadState, setWhatsappReadState] = useState<SettingsReadState>("loading");
+  const [contractsReadState, setContractsReadState] = useState<SettingsReadState>("loading");
+  const mountedSettingsRef = useRef(true);
+  const pageLoadGenerationRef = useRef(0);
+  const contractLoadGenerationRef = useRef(0);
+  useEffect(() => {
+    mountedSettingsRef.current = true;
+    return () => {
+      mountedSettingsRef.current = false;
+      pageLoadGenerationRef.current += 1;
+      contractLoadGenerationRef.current += 1;
+    };
+  }, []);
   const [errorText, setErrorText] = useState<string | null>(null);
   const [successText, setSuccessText] = useState<string | null>(null);
   const [deletingCatalog, setDeletingCatalog] = useState(false);
@@ -4694,13 +4722,6 @@ export default function ConfiguracoesPage() {
   });
   const [poolCatalogSuggestionRows, setPoolCatalogSuggestionRows] = useState<PoolCatalogSuggestionRow[]>([]);
   const [catalogSuggestionRows, setCatalogSuggestionRows] = useState<CatalogItemRow[]>([]);
-  const [catalogQuality, setCatalogQuality] = useState<CatalogQualityState>({
-    total: 0,
-    withoutPrice: 0,
-    unknownStock: 0,
-    withoutPhotos: 0,
-    inactive: 0,
-  });
   const [isCatalogImportedFilesOpen, setIsCatalogImportedFilesOpen] = useState(false);
   const [onboarding, setOnboarding] = useState<OnboardingRow | null>(null);
   const [answers, setAnswers] = useState<AnswersMap>({});
@@ -4940,6 +4961,21 @@ export default function ConfiguracoesPage() {
   const userSelectedSettingsTabRef = useRef(false);
   const hasInitializedLocalDraftRef = useRef(false);
   const lastConfigDraftStorageKeyRef = useRef<string | null>(null);
+  const settingsNavigationKey = configDraftStorageKey ? `${configDraftStorageKey}:navigation` : null;
+  const selectSettingsTab = useCallback((tab: SettingsTabId) => {
+    userSelectedSettingsTabRef.current = true;
+    setActiveTab(tab);
+    if (settingsNavigationKey) persistToLocalStorageSafe(settingsNavigationKey, tab);
+  }, [settingsNavigationKey]);
+  // Restore only navigation here, before paint and before the slower config reads finish.
+  useLayoutEffect(() => {
+    if (!settingsNavigationKey || userSelectedSettingsTabRef.current) return;
+    const savedTab = readFromLocalStorageSafe(settingsNavigationKey);
+    if (savedTab) {
+      userSelectedSettingsTabRef.current = true;
+      setActiveTab(normalizeSettingsTabId(savedTab));
+    }
+  }, [settingsNavigationKey]);
 
   const tabs = useMemo(
     () => [
@@ -4955,7 +4991,7 @@ export default function ConfiguracoesPage() {
   );
 
 
-  async function fetchStoreBrandingFromApi(storeIdOverride?: string | null) {
+  async function fetchStoreBrandingFromApi(storeIdOverride: string | null, isCurrent: () => boolean) {
     const resolvedStoreId = cleanText(storeIdOverride) || cleanText(activeStoreId);
 
     if (!resolvedStoreId) {
@@ -4972,6 +5008,7 @@ export default function ConfiguracoesPage() {
       }
     );
     const result = (await response.json()) as StoreBrandingApiResponse;
+    if (!isCurrent()) return;
 
     if (!response.ok || !result?.ok) {
       throw new Error(result?.message || "Nao foi possivel carregar a logo da loja.");
@@ -4981,7 +5018,7 @@ export default function ConfiguracoesPage() {
     setStoreLogoPreviewUrl(result.signedUrl || null);
   }
 
-  async function fetchStoreWhatsappStatusFromApi(storeIdOverride?: string | null) {
+  async function fetchStoreWhatsappStatusFromApi(storeIdOverride: string | null, isCurrent: () => boolean) {
     const resolvedStoreId = cleanText(storeIdOverride) || cleanText(activeStoreId);
 
     if (!resolvedStoreId) {
@@ -5003,6 +5040,7 @@ export default function ConfiguracoesPage() {
         }
       );
       const result = (await response.json().catch(() => null)) as StoreWhatsappStatusApiResponse | null;
+      if (!isCurrent()) return;
 
       if (!response.ok || !result?.ok) {
         throw new Error(result?.message || "Nao foi possivel carregar o status do WhatsApp da loja.");
@@ -5010,13 +5048,16 @@ export default function ConfiguracoesPage() {
 
       setStoreWhatsappStatus(result);
       setStoreWhatsappStatusErrorText(null);
+      setWhatsappReadState("ready");
     } catch (error: any) {
+      if (!isCurrent()) return;
+      setWhatsappReadState("unavailable");
       setStoreWhatsappStatus(null);
       setStoreWhatsappStatusErrorText(
         error?.message || "Nao foi possivel carregar o status do WhatsApp da loja."
       );
     } finally {
-      setStoreWhatsappStatusLoading(false);
+      if (isCurrent()) setStoreWhatsappStatusLoading(false);
     }
   }
 
@@ -5050,6 +5091,10 @@ export default function ConfiguracoesPage() {
   );
 
   const fetchStoreContractTemplates = useCallback(async () => {
+    if (!mountedSettingsRef.current) return;
+    const generation = ++contractLoadGenerationRef.current;
+    const isCurrent = () => mountedSettingsRef.current && contractLoadGenerationRef.current === generation;
+    setContractsReadState("loading");
     if (!activeStoreId) {
       setStoreContractTemplate(null);
       setStoreContractActiveVersion(null);
@@ -5060,6 +5105,7 @@ export default function ConfiguracoesPage() {
       setContractRuleEditDrafts({});
       setContractRuleEditingIds({});
       setContractsLoading(false);
+      setContractsReadState("unavailable");
       return;
     }
 
@@ -5077,6 +5123,7 @@ export default function ConfiguracoesPage() {
 
       const result = (await response.json().catch(() => null)) as StoreContractTemplateApiResponse | null;
 
+      if (!isCurrent()) return;
       if (!response.ok || !result?.ok) {
         throw new Error(
           result?.message || "Nao foi possivel carregar os contratos base da loja."
@@ -5085,12 +5132,15 @@ export default function ConfiguracoesPage() {
 
       applyStoreContractTemplateResponse(result);
       setContractsErrorText(null);
+      setContractsReadState("ready");
     } catch (error: any) {
+      if (!isCurrent()) return;
+      setContractsReadState("unavailable");
       setContractsErrorText(
         error?.message || "Erro ao carregar os contratos base da loja."
       );
     } finally {
-      setContractsLoading(false);
+      if (isCurrent()) setContractsLoading(false);
     }
   }, [activeStoreId, applyStoreContractTemplateResponse]);
 
@@ -5508,11 +5558,16 @@ export default function ConfiguracoesPage() {
   }
 
   const fetchPageData = useCallback(async () => {
+    if (!mountedSettingsRef.current) return;
+    const generation = ++pageLoadGenerationRef.current;
+    const isCurrent = () => mountedSettingsRef.current && pageLoadGenerationRef.current === generation;
+    setBrandingReadState("loading");
+    setWhatsappReadState("loading");
     if (!organizationId || !activeStoreId) {
+      setHasLoadedPageData(false);
       setCounts({ pools: 0, quimicos: 0, acessorios: 0, outros: 0 });
       setPoolCatalogSuggestionRows([]);
       setCatalogSuggestionRows([]);
-      setCatalogQuality({ total: 0, withoutPrice: 0, unknownStock: 0, withoutPhotos: 0, inactive: 0 });
       setOnboarding(null);
       setAnswers({});
       setScheduleSettings(null);
@@ -5547,8 +5602,6 @@ export default function ConfiguracoesPage() {
 
     setLoading(true);
     setErrorText(null);
-    setCanonicalPrimaryResponsible(null);
-    setHasLoadedCanonicalPrimaryResponsible(false);
 
     try {
       const [
@@ -5570,6 +5623,7 @@ export default function ConfiguracoesPage() {
         settingsExperiencePoliciesResult,
         primaryResponsibleResponse,
         monthlySalesGoalResponse,
+        importDestinationsResult,
       ] = await Promise.all([
         supabase
           .from("pools")
@@ -5683,7 +5737,14 @@ export default function ConfiguracoesPage() {
           cache: "no-store",
           credentials: "include",
         }),
+        supabase
+          .from("store_import_file_items")
+          .select("import_file_id, destination_type")
+          .eq("organization_id", organizationId)
+          .eq("store_id", activeStoreId)
+          .in("destination_type", ["pool", "catalog_item"]),
       ]);
+      if (!isCurrent()) return;
 
       if (poolsResult.error) throw poolsResult.error;
       if (catalogResult.error) throw catalogResult.error;
@@ -5731,6 +5792,7 @@ export default function ConfiguracoesPage() {
         );
       }
 
+      if (!isCurrent()) return;
       const nextMonthlySalesGoal = normalizeMonthlySalesGoalApiValue(
         monthlySalesGoalResult.goal,
       );
@@ -5747,12 +5809,7 @@ export default function ConfiguracoesPage() {
         nextCounts[category] += 1;
       }
 
-      const { data: importDestinationsData, error: importDestinationsError } = await supabase
-        .from("store_import_file_items")
-        .select("import_file_id, destination_type")
-        .eq("organization_id", organizationId)
-        .eq("store_id", activeStoreId)
-        .in("destination_type", ["pool", "catalog_item"]);
+      const { data: importDestinationsData, error: importDestinationsError } = importDestinationsResult;
 
       if (importDestinationsError) throw importDestinationsError;
 
@@ -5770,6 +5827,7 @@ export default function ConfiguracoesPage() {
       const allImportIds = Array.from(new Set([...poolImportIds, ...catalogImportIds]));
       let importFilesMap = new Map<string, StoreImportFileRow>();
 
+      if (!isCurrent()) return;
       if (allImportIds.length > 0) {
         const { data: importFilesData, error: importFilesError } = await supabase
           .from("store_import_files")
@@ -5809,61 +5867,7 @@ export default function ConfiguracoesPage() {
 
       const poolRowsForQuality = (poolsResult.data ?? []) as PoolCatalogSuggestionRow[];
       const catalogRowsForQuality = (catalogResult.data ?? []) as CatalogItemRow[];
-      const poolIdsForQuality = poolRowsForQuality.map((item) => item.id).filter(Boolean);
-      const catalogIdsForQuality = catalogRowsForQuality.map((item) => item.id).filter(Boolean);
-      const poolIdsWithPhotos = new Set<string>();
-      const catalogIdsWithPhotos = new Set<string>();
-
-      for (const ids of chunkArray(poolIdsForQuality, 100)) {
-        if (ids.length === 0) continue;
-        const { data: photoRows, error: photoError } = await supabase
-          .from("pool_photos")
-          .select("pool_id")
-          .in("pool_id", ids);
-        if (photoError) throw photoError;
-        for (const row of (photoRows ?? []) as Array<{ pool_id: string }>) {
-          if (row.pool_id) poolIdsWithPhotos.add(row.pool_id);
-        }
-      }
-
-      for (const ids of chunkArray(catalogIdsForQuality, 100)) {
-        if (ids.length === 0) continue;
-        const { data: photoRows, error: photoError } = await supabase
-          .from("store_catalog_item_photos")
-          .select("catalog_item_id")
-          .in("catalog_item_id", ids);
-        if (photoError) throw photoError;
-        for (const row of (photoRows ?? []) as Array<{ catalog_item_id: string }>) {
-          if (row.catalog_item_id) catalogIdsWithPhotos.add(row.catalog_item_id);
-        }
-      }
-
-      const allQualityRows = [
-        ...poolRowsForQuality.map((item) => ({
-          id: item.id,
-          isActive: item.is_active !== false,
-          priceStatus: cleanText(item.price_status),
-          stockStatus: cleanText(item.stock_status),
-          hasPhoto: poolIdsWithPhotos.has(item.id),
-        })),
-        ...catalogRowsForQuality.map((item) => ({
-          id: item.id,
-          isActive: item.is_active !== false,
-          priceStatus: cleanText(item.price_status),
-          stockStatus: cleanText(item.stock_status),
-          hasPhoto: catalogIdsWithPhotos.has(item.id),
-        })),
-      ];
-
-      const activeQualityRows = allQualityRows.filter((item) => item.isActive);
-      const nextCatalogQuality: CatalogQualityState = {
-        total: allQualityRows.length,
-        withoutPrice: activeQualityRows.filter((item) => normalizeLoose(item.priceStatus) !== "valid").length,
-        unknownStock: activeQualityRows.filter((item) => ["", "unknown"].includes(normalizeLoose(item.stockStatus))).length,
-        withoutPhotos: activeQualityRows.filter((item) => !item.hasPhoto).length,
-        inactive: allQualityRows.filter((item) => !item.isActive).length,
-      };
-
+      if (!isCurrent()) return;
       const nextAnswers = (answersResult.data ?? {}) as AnswersMap;
       const nextStrategySettings =
         (strategySettingsResult.data ?? null) as StoreStrategySettingsRow | null;
@@ -5875,7 +5879,6 @@ export default function ConfiguracoesPage() {
       setCounts(nextCounts);
       setPoolCatalogSuggestionRows(poolRowsForQuality);
       setCatalogSuggestionRows(catalogRowsForQuality);
-      setCatalogQuality(nextCatalogQuality);
       setOnboarding((onboardingResult.data ?? null) as OnboardingRow | null);
       setAnswers({
         ...nextAnswers,
@@ -5987,12 +5990,25 @@ export default function ConfiguracoesPage() {
       setHasLoadedCanonicalPrimaryResponsible(true);
       setPoolImportFiles(nextPoolImportFiles);
       setCatalogImportFiles(nextCatalogImportFiles);
-      await fetchStoreBrandingFromApi(activeStoreId);
-      await fetchStoreWhatsappStatusFromApi(activeStoreId);
+      // Main cards no longer wait for logo and WhatsApp reads.
+      setHasLoadedPageData(true);
+      setLoading(false);
+      await Promise.all([
+        fetchStoreBrandingFromApi(activeStoreId, isCurrent).then(() => {
+          if (isCurrent()) setBrandingReadState("ready");
+        }).catch(() => {
+          if (isCurrent()) setBrandingReadState("unavailable");
+        }),
+        fetchStoreWhatsappStatusFromApi(activeStoreId, isCurrent),
+      ]);
     } catch (error: any) {
+      if (!isCurrent()) return;
+      setHasLoadedPageData(false);
+      setBrandingReadState("unavailable");
+      setWhatsappReadState("unavailable");
       setErrorText(error?.message ?? "Erro ao carregar a visão geral das configurações.");
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   }, [organizationId, activeStoreId]);
 
@@ -6122,17 +6138,21 @@ export default function ConfiguracoesPage() {
   );
 
   useEffect(() => {
-    void fetchPageData();
+    let cancelled = false;
+    // A discarded mount (including development Strict Mode replay) must not start another batch.
+    void Promise.resolve().then(() => { if (!cancelled) void fetchPageData(); });
+    return () => { cancelled = true; };
   }, [fetchPageData]);
 
   useEffect(() => {
-    void fetchStoreContractTemplates();
+    let cancelled = false;
+    void Promise.resolve().then(() => { if (!cancelled) void fetchStoreContractTemplates(); });
+    return () => { cancelled = true; };
   }, [fetchStoreContractTemplates]);
 
   useEffect(() => {
     if (lastConfigDraftStorageKeyRef.current === configDraftStorageKey) return;
     lastConfigDraftStorageKeyRef.current = configDraftStorageKey;
-    userSelectedSettingsTabRef.current = false;
     hasRestoredLocalDraftRef.current = false;
     hasInitializedLocalDraftRef.current = false;
   }, [configDraftStorageKey]);
@@ -6140,7 +6160,7 @@ export default function ConfiguracoesPage() {
   useEffect(() => {
     if (!configDraftStorageKey || typeof window === "undefined") return;
     if (hasRestoredLocalDraftRef.current) return;
-    if (loading) return;
+    if (loading || !hasLoadedPageData) return;
 
     const raw = readFromLocalStorageSafe(configDraftStorageKey);
     hasRestoredLocalDraftRef.current = true;
@@ -6153,7 +6173,11 @@ export default function ConfiguracoesPage() {
     try {
       const parsed = JSON.parse(raw) as Partial<PersistedConfiguracoesState>;
 
-      if (parsed.activeTab && !userSelectedSettingsTabRef.current) setActiveTab(normalizeSettingsTabId(parsed.activeTab));
+      if (parsed.activeTab && !userSelectedSettingsTabRef.current) {
+        const restoredTab = normalizeSettingsTabId(parsed.activeTab);
+        setActiveTab(restoredTab);
+        if (settingsNavigationKey) persistToLocalStorageSafe(settingsNavigationKey, restoredTab);
+      }
       if (typeof parsed.isOverviewEditing === "boolean") setIsOverviewEditing(parsed.isOverviewEditing);
       if (typeof parsed.isStrategyEditing === "boolean") setIsStrategyEditing(parsed.isStrategyEditing);
       if (typeof parsed.isOperationEditing === "boolean") setIsOperationEditing(parsed.isOperationEditing);
@@ -6207,10 +6231,10 @@ export default function ConfiguracoesPage() {
       if (parsed.poolForm) setPoolForm(parsed.poolForm);
       if (parsed.catalogForm) setCatalogForm(parsed.catalogForm);
 
-      if (typeof parsed.scrollY === "number" && Number.isFinite(parsed.scrollY) && parsed.scrollY >= 0) {
+      if (!userSelectedSettingsTabRef.current && typeof parsed.scrollY === "number" && Number.isFinite(parsed.scrollY) && parsed.scrollY >= 0) {
         window.requestAnimationFrame(() => {
           window.requestAnimationFrame(() => {
-            window.scrollTo({ top: parsed.scrollY, behavior: "auto" });
+            if (mountedSettingsRef.current && !userSelectedSettingsTabRef.current) window.scrollTo({ top: parsed.scrollY, behavior: "auto" });
           });
         });
       }
@@ -6220,7 +6244,7 @@ export default function ConfiguracoesPage() {
     } finally {
       hasInitializedLocalDraftRef.current = true;
     }
-  }, [configDraftStorageKey, loading]);
+  }, [configDraftStorageKey, loading, hasLoadedPageData, settingsNavigationKey]);
 
   const persistConfiguracoesDraft = useCallback(() => {
     if (!configDraftStorageKey || typeof window === "undefined") return;
@@ -14132,7 +14156,9 @@ export default function ConfiguracoesPage() {
     poolPhotos,
   ]);
 
+  const coreReadState: SettingsReadState = hasLoadedPageData ? "ready" : loading ? "loading" : "unavailable";
   return (
+    <SettingsReadContext.Provider value={coreReadState}>
     <div className="w-full space-y-4 overflow-x-hidden px-3 pb-10 pt-5 sm:px-5">
 
       {!hasValidStoreContext ? (
@@ -14166,7 +14192,7 @@ export default function ConfiguracoesPage() {
                 active={activeTab === tab.id}
                 label={tab.label}
                 badge={tab.id === "plano-cobranca" ? "Em breve" : undefined}
-                onClick={() => { userSelectedSettingsTabRef.current = true; setActiveTab(tab.id); }}
+                onClick={() => selectSettingsTab(tab.id)}
               />
             ))}
           </div>
@@ -15039,7 +15065,7 @@ export default function ConfiguracoesPage() {
                           <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
                             <div className="font-semibold">Nenhum item ativo dessa categoria foi encontrado no catálogo.</div>
                             <div className="mt-1 text-xs leading-5">Cadastre ou importe o catálogo antes de concluir esta seleção.</div>
-                            <button type="button" onClick={() => { userSelectedSettingsTabRef.current = true; setActiveTab("catalogo"); }} className="mt-3 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-amber-950">Ir para Catálogo</button>
+                            <button type="button" onClick={() => selectSettingsTab("catalogo")} className="mt-3 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-amber-950">Ir para Catálogo</button>
                           </div>
                         )}
                       </div>
@@ -15321,15 +15347,16 @@ export default function ConfiguracoesPage() {
         <div className="space-y-4">
           <SectionBlock
             title="Resumo do catálogo"
+            browseWhileReading
             description="Visão rápida da base atual da loja."
             tone="blue"
             status={`${totalCatalogo} itens`}
           >
             <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
-              <QuickCard href="/configuracoes/piscinas" title="Piscinas" count={counts.pools} />
-              <QuickCard href="/configuracoes/catalogo/quimicos" title="Químicos" count={counts.quimicos} />
-              <QuickCard href="/configuracoes/catalogo/acessorios" title="Acessórios" count={counts.acessorios} />
-              <QuickCard href="/configuracoes/catalogo/outros" title="Outros" count={counts.outros} />
+              <QuickCard href="/configuracoes/piscinas" title="Piscinas" count={coreReadState === "ready" ? counts.pools : undefined} />
+              <QuickCard href="/configuracoes/catalogo/quimicos" title="Químicos" count={coreReadState === "ready" ? counts.quimicos : undefined} />
+              <QuickCard href="/configuracoes/catalogo/acessorios" title="Acessórios" count={coreReadState === "ready" ? counts.acessorios : undefined} />
+              <QuickCard href="/configuracoes/catalogo/outros" title="Outros" count={coreReadState === "ready" ? counts.outros : undefined} />
             </div>
           </SectionBlock>
 
@@ -15688,6 +15715,7 @@ export default function ConfiguracoesPage() {
         <div className="space-y-4">
           <SectionBlock
             title="Marca e identidade"
+            readState={brandingReadState}
             description="Defina a identidade visual usada nos documentos gerados pelo ZION sem duplicar os dados básicos da loja que já ficam em Geral."
             tone={isBrandIdentityComplete ? "blue" : "yellow"}
             status={isBrandIdentityComplete ? "Completo" : "Precisa de atenção"}
@@ -15841,6 +15869,7 @@ export default function ConfiguracoesPage() {
 
           <SectionBlock
             title="Contrato padrão da loja"
+            readState={contractsReadState}
             description="Envie e ative manualmente o documento original da loja. O ZION mantém uma única versão ativa por vez e preserva as versões anteriores no histórico."
             tone={storeContractCardTone}
             status={storeContractCardStatus}
@@ -16042,6 +16071,7 @@ export default function ConfiguracoesPage() {
         <div className="space-y-4">
           <SectionBlock
             title="WhatsApp comercial"
+            readState={whatsappReadState}
             description="Canal oficial usado pelos clientes para conversar com a IA Vendedora. Depois de conectado, o número não pode ser trocado diretamente pela loja."
             tone={storeWhatsappStatus?.connected && storeWhatsappStatus?.isActive ? "blue" : "yellow"}
             status={storeWhatsappStatus?.connected && storeWhatsappStatus?.isActive ? "Conectado" : "Ainda não conectado"}
@@ -17080,5 +17110,6 @@ export default function ConfiguracoesPage() {
         </div>
       ) : null}
     </div>
+    </SettingsReadContext.Provider>
   );
 }
