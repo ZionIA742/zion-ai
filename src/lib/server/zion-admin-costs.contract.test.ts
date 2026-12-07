@@ -23,7 +23,7 @@ for (const expected of [
 ]) assert.equal(sql.toLowerCase().includes(expected.toLowerCase()), true, `SQL missing ${expected}`);
 for (const expected of [
   "Adicionar custo", "Editar despesa fixa", "Excluir", "nextMonthLabel()",
-  "period,setPeriod", "closeCandidates", "Custo", "Fechamentos e histórico",
+  "period,setPeriod", "closeCandidates", "Custo", "historyOpen ? <ZionAdminFinancialHistory",
   "IA vendedora", "IA assistente", "Não apurado",
 ]) assert.equal(ui.includes(expected), true, `UI missing ${expected}`);
 assert.equal(dashboard.includes("Acessos rápidos"), false);

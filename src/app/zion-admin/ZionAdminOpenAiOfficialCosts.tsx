@@ -1,6 +1,9 @@
 "use client";
 
+import { formatCostDisplayDate } from "./zion-admin-costs-display-date";
+
 import { useEffect, useState } from "react";
+import { CostDisclosure, CostIcon, CostMetric, CostRefreshButton } from "./ZionAdminCostsVisual";
 
 type OfficialDay = {
   date: string;
@@ -44,7 +47,7 @@ function formatPtax(day: OfficialDay): string {
   if (day.status === "confirmed_empty") return "Não aplicável";
   if (day.status !== "available") return "Não apurado";
   if (!day.ptaxRate || !day.ptaxQuotationDate) return "Indisponível";
-  return `${day.ptaxRate.replace(".", ",")} (${day.ptaxQuotationDate})`;
+  return `${day.ptaxRate.replace(".", ",")} (${formatCostDisplayDate(day.ptaxQuotationDate)})`;
 }
 
 function formatDayBrl(day: OfficialDay): string {
@@ -176,11 +179,10 @@ export default function ZionAdminOpenAiOfficialCosts() {
     ? formatOfficialBrl(report?.fx?.totalBrlEstimated)
     : "Incompleto";
 
+  const latestPtaxDay = report?.daily.filter(day=>day.status==="available" && day.ptaxRate && day.ptaxQuotationDate).slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+
   return (
-    <section
-      aria-label="OpenAI — Custos oficiais"
-      className="rounded-xl border border-[#305867] bg-[#101e27] p-3"
-    >
+    <CostDisclosure kind="openai" title="Custos da OpenAI" subtitle={`Custos oficiais · mês UTC ${formatCostDisplayDate(month)}`} metrics={<><CostMetric label="Total oficial (USD)" value={report?officialTotal:loading?"Consultando…":"Não apurado"}/><CostMetric label="Estimativa (BRL)" value={report?officialBrlTotal:"Não apurado"}/><CostMetric label="Última PTAX (venda)" value={latestPtaxDay?formatPtax(latestPtaxDay):"Não apurada"}/><CostMetric label="Cobertura financeira" tone={report?.availability==="complete"?"confirmed":"pending"} value={report?`${report.availability==="complete"?"Completa":report.availability==="partial"?"Parcial":"Indisponível"} · ${report.collectedDays.length}/${report.daily.length} dias`:loading?"Consultando…":"Indisponível"}/></>}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold text-white">
@@ -202,15 +204,7 @@ export default function ZionAdminOpenAiOfficialCosts() {
             className="ml-2 rounded-lg border border-[#36525f] bg-[#091721] px-2 py-1.5 text-white"
           />
         </label>
-        <button
-          type="button"
-          onClick={() => setRevision(value => value + 1)}
-          disabled={!hasClosedDay || loading}
-          title="Atualiza a leitura dos custos registrados, sem iniciar nova coleta"
-          className="rounded-lg border border-[#378697] bg-[#153943] px-3 py-2 text-xs text-[#b1f0f5] disabled:opacity-50"
-        >
-          Atualizar dados
-        </button>
+        <CostRefreshButton label="Atualizar dados da OpenAI" loading={loading} disabled={!hasClosedDay} title="Atualiza a leitura dos custos registrados, sem iniciar nova coleta" onClick={() => setRevision(value => value + 1)}/>
       </div>
 
       {loading ? (
@@ -231,12 +225,13 @@ export default function ZionAdminOpenAiOfficialCosts() {
         </p>
       ) : null}
 
+      <p className="text-xs text-[#91a7b6]">Dia UTC atual: {formatCostDisplayDate(new Date().toISOString().slice(0,10))} · Ainda em andamento; a apuração oficial considera somente dias encerrados.</p>
       {report ? (
         <>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="zion-costs-v6-modal-metrics mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
             <div className="rounded-lg border border-[#29414d] p-3">
               <p className="text-[10px] uppercase text-[#96b5c1]">
-                Total oficial do período
+                <CostIcon kind="layers"/> Total oficial do período
               </p>
               <p className="mt-1 break-words text-lg font-semibold tabular-nums text-[#a0edf2]">
                 {officialTotal}
@@ -247,7 +242,7 @@ export default function ZionAdminOpenAiOfficialCosts() {
             </div>
             <div className="rounded-lg border border-[#29414d] p-3">
               <p className="text-[10px] uppercase text-[#96b5c1]">
-                BRL estimado pela PTAX
+                <CostIcon kind="wallet"/> BRL estimado pela PTAX
               </p>
               <p className="mt-1 break-words text-lg font-semibold tabular-nums text-white">
                 {officialBrlTotal}
@@ -258,7 +253,7 @@ export default function ZionAdminOpenAiOfficialCosts() {
             </div>
             <div className="rounded-lg border border-[#29414d] p-3">
               <p className="text-[10px] uppercase text-[#96b5c1]">
-                Dias confirmados
+                <CostIcon kind="calendar"/> Dias confirmados
               </p>
               <p className="mt-1 text-lg font-semibold text-white">
                 {report.collectedDays.length} / {report.daily.length}
@@ -269,7 +264,7 @@ export default function ZionAdminOpenAiOfficialCosts() {
             </div>
             <div className="rounded-lg border border-[#29414d] p-3">
               <p className="text-[10px] uppercase text-[#96b5c1]">
-                Cobertura financeira
+                <CostIcon kind="shield"/> Cobertura financeira
               </p>
               <p className="mt-1 text-lg font-semibold text-white">
                 {report.availability === "complete"
@@ -284,27 +279,27 @@ export default function ZionAdminOpenAiOfficialCosts() {
             </div>
           </div>
 
-          <details className="mt-3 rounded-lg border border-[#29414d] p-3">
+          <details open className="mt-3 rounded-lg border border-[#29414d] p-3">
             <summary className="cursor-pointer text-xs font-semibold text-[#a3e7ee]">
-              Expandir histórico diário ({report.daily.length} dias)
+              Histórico diário ({report.daily.length} dias)
             </summary>
-            <div className="mt-3 max-h-80 overflow-auto">
+            <div className="mt-3 zion-costs-r2-daily">
               <table className="w-full min-w-[820px] text-left text-xs">
                 <thead>
                   <tr className="border-b border-[#36505c] text-[#9db6c2]">
-                    <th className="pb-2">Dia UTC</th>
-                    <th className="pb-2">Situação</th>
-                    <th className="pb-2 text-right">USD oficial</th>
-                    <th className="pb-2 text-right">PTAX venda (data)</th>
-                    <th className="pb-2 text-right">BRL estimado</th>
+                    <th className="pb-2"><CostIcon kind="calendar"/> Dia UTC</th>
+                    <th className="pb-2"><CostIcon kind="activity"/> Situação</th>
+                    <th className="pb-2 text-right"><CostIcon kind="layers"/> USD oficial</th>
+                    <th className="pb-2 text-right"><CostIcon kind="exchange"/> PTAX venda (data)</th>
+                    <th className="pb-2 text-right"><CostIcon kind="wallet"/> BRL estimado</th>
                   </tr>
                 </thead>
                 <tbody>
                   {report.daily.slice().reverse().map((day) => (
                     <tr key={day.date} className="border-b border-[#233b46] last:border-0">
-                      <td className="py-2">{day.date}</td>
+                      <td className="py-2">{formatCostDisplayDate(day.date)}</td>
                       <td className="py-2 text-[#9fb7c3]">
-                        {dayLabel(day.status)}
+                        <span className={`zion-costs-v6-day-status zion-costs-v6-day-${day.status}`}><CostIcon kind={day.status==="available"||day.status==="confirmed_empty"?"check":day.status==="unavailable"?"warning":"calendar"}/>{dayLabel(day.status)}</span>
                       </td>
                       <td className="py-2 text-right tabular-nums text-[#a3edf0]">
                         {day.status === "available"
@@ -339,6 +334,6 @@ export default function ZionAdminOpenAiOfficialCosts() {
           </p>
         </>
       ) : null}
-    </section>
+    </CostDisclosure>
   );
 }

@@ -168,9 +168,11 @@ function buildSnapshot(
 export default function ZionAdminVariableExpenseCatalog({
   month,
   refreshKey,
+  onSummary,
 }: {
   month: string;
   refreshKey: number;
+  onSummary?: (value: {month:string;refreshKey:number;count:number|null}) => void;
 }) {
   const [load, setLoad] = useState<LoadState | null>(null);
   const [catalogRevision, setCatalogRevision] = useState(0);
@@ -225,6 +227,7 @@ export default function ZionAdminVariableExpenseCatalog({
   }, [month, refreshKey, catalogRevision]);
 
   const current = load?.month === month && load.refreshKey === refreshKey && load.catalogRevision === catalogRevision ? load : null;
+  useEffect(() => { onSummary?.({month,refreshKey,count:current?.status === "ready" ? current.snapshot.items.length : null}); }, [month,refreshKey,current,onSummary]);
   const monthNumber = Number(month.slice(5, 7));
   const monthLabel =
     `${MONTHS[monthNumber - 1] ?? "Mês"} de ${month.slice(0, 4)}`;

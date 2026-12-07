@@ -278,3 +278,18 @@ test("acumulado rejeita classificacao definitiva inesperada", () => {
     /ACCUMULATED_UNEXPECTED_FINALIZED/,
   );
 });
+
+
+test("consulta anual limitada a 2026 e anos decorridos, sem meses futuros",()=>{
+  const declaration=route.match(/^function historyCalendar\([\s\S]*?^}/m);assert.ok(declaration);
+  class FixedDate extends Date { constructor(...args){ super(...(args.length?args:["2027-03-15T12:00:00Z"])); } }
+  const context={module:{exports:null},Date:FixedDate,Intl,URL};
+  vm.runInNewContext(ts.transpileModule(declaration[0]+"\nmodule.exports=historyCalendar;",{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,context);
+  const calendar=context.module.exports;
+  const request=year=>({url:"http://localhost/api?year="+year});
+  assert.equal(calendar(request("2025")),null);assert.equal(calendar(request("2028")),null);assert.equal(calendar(request("x")),null);
+  assert.equal(calendar(request("2026")).months.length,12);
+  assert.equal(calendar(request("current")).months.length,3);
+  assert.equal(calendar(request("2027")).months[0],"2027-03-01");
+  assert.equal(calendar().months.length,12);
+});

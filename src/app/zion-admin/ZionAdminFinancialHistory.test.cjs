@@ -26,7 +26,7 @@ test("12 meses sao validados antes de mostrar valores", () => {
 
 test("zero confirmado e diferente de receita nao informada", () => {
   assert.match(component, /revenue\.status === "confirmed"/);
-  assert.match(component, /brl\(item\.revenue\.amountBrlCents\)/);
+  assert.match(component, /view\.revenue===null\?"Não informada":brl\(view\.revenue\)/);
   assert.match(component, /"Não informada"/);
 });
 
@@ -59,14 +59,14 @@ test("erros financeiros sao visiveis, nao convertidos em zero", () => {
   assert.match(component, /controller\.abort\(\)/);
 });
 
-test("componente esta integrado apenas ao periodo mensal", () => {
+test("historico possui navegacao propria e custos originais separados", () => {
   assert.match(
     section,
     /import ZionAdminFinancialHistory from "\.\/ZionAdminFinancialHistory";/
   );
   assert.match(
     section,
-    /\{data && period==="month" \? <ZionAdminFinancialHistory \/> : null\}/
+    /\{historyOpen \? <ZionAdminFinancialHistory \/> : null\}/
   );
 });
 test("D13C_MONTH_FORMAT_TEST: mes em portugues sem capitalizar de", () => {
@@ -128,11 +128,10 @@ test("API retorna acumulado calculado pelo leitor canonico", () => {
 });
 
 test("resumo parcial aparece no historico financeiro", () => {
-  assert.match(component, /Resumo financeiro acumulado parcial/);
-  assert.match(component, /Acumulado parcial — últimos 12 meses/);
+  assert.match(component, /history\.accumulated\.includedMonths\.length/);
   assert.match(component, /Saldo parcial acumulado/);
-  assert.match(component, /history\.accumulated\.excludedMonths/);
-  assert.match(component, /Não representa lucro ou prejuízo definitivo/);
+  assert.match(component, /history\.accumulated\.evaluatedMonths/);
+  assert.match(component, /não representam lucro ou prejuízo definitivo/);
 });
 
 test("validador independente detecta acumulado adulterado", () => {
@@ -224,4 +223,33 @@ test("validador independente detecta acumulado adulterado", () => {
     () => validate(falseFinal, history),
     /Acumulado financeiro invalido/,
   );
+});
+
+
+test("modos exclusivos e mes inicial aberto; sem semana",()=>{
+  assert.match(component,/useState<"month"\|"year">\("month"\)/);
+  assert.match(component,/selected \?\? history\.currentMonth/);
+  assert.match(component,/mode === "year" \?/);
+  assert.match(component,/Outros meses de/);
+  assert.match(component,/function openMonth\(month: string\).*setMode\("month"\)/);
+  assert.doesNotMatch(component,/>Semana</);
+});
+
+test("projecao atual nao presume Meta nem mistura ledger de IA",()=>{
+  const ts=require("typescript"), vm=require("node:vm");
+  const parts=["asObject","nonnegative","projectLiveCosts","financialView"].map(name=>{
+    const m=component.match(new RegExp("^function "+name+"\\([\\s\\S]*?^}","m")); assert.ok(m,name);return m[0];
+  });
+  const ctx={module:{exports:null}};
+  vm.runInNewContext(ts.transpileModule(parts.join("\n")+"\nmodule.exports={projectLiveCosts,financialView};",{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,ctx);
+  const {projectLiveCosts,financialView}=ctx.module.exports;
+  const month="2026-12-01";
+  const raw={period:"month",selectedMonth:{month,closed:false,fixedCents:33234,manualBrlCents:0,manualUsdCents:0,knownSubtotalCents:33244,aiCostUsd:99},dataAvailability:{fixedCosts:"available",variableExpenses:"available",officialOpenAi:"available",ptax:"available"},historicalClosures:[]};
+  const live=projectLiveCosts(raw,month);assert.equal(live.services,10);assert.equal(live.total,33244);
+  const row={month,revenue:{status:"not_reported",amountBrlCents:null},costs:{fixedRegisteredBrlCents:null,manualRegisteredBrlCents:null,openAiKnownBrlCents:null,knownSubtotalBrlCents:null},result:{netBrlCents:null}};
+  assert.equal(financialView(row,month,live).net,null);
+  assert.equal(financialView({...row,revenue:{status:"confirmed",amountBrlCents:0}},month,live).net,-33244);
+  assert.equal(financialView({...row,month:"2026-11-01"},month,live).total,null);
+  raw.dataAvailability.variableExpenses="unavailable";assert.equal(projectLiveCosts(raw,month).services,null);
+  assert.throws(()=>projectLiveCosts(raw,"2026-11-01"));
 });

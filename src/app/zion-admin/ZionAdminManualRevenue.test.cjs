@@ -32,8 +32,10 @@ test("o resultado nao transforma custos incompletos em lucro fechado", () => {
   assert.match(ui, /data\.history\.map/);
 });
 
-test("montagem so aparece no periodo mensal e vincula a competencia", () => {
-  assert.match(costs, /period==="month" \? <ZionAdminManualRevenue/);
+test("balanco e receita usam dados mensais mesmo quando o recorte de custos muda", () => {
+  assert.match(costs, /monthlyData \? <ZionAdminManualRevenue/);
+  assert.match(costs, /period==="month" \? data : monthlySnapshot/);
+  assert.match(costs, /totalCostCents=\{monthlyData.totals.totalCents\}/);
   assert.match(costs, /month=\{`\$\{anchor\.slice\(0,7\)\}-01`\}/);
   assert.match(costs, /metaFinancialEvidence==="available"/);
 });

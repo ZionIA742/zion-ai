@@ -11,7 +11,7 @@ const source = readFileSync(
 test("refresh button only reloads the existing official read API", () => {
   assert.match(source, /Atualizar dados/);
   assert.match(source, /onClick=\{\(\) => setRevision\(value => value \+ 1\)\}/);
-  assert.match(source, /disabled=\{!hasClosedDay \|\| loading\}/);
+  assert.match(source, /loading=\{loading\} disabled=\{!hasClosedDay\}/);
   assert.match(source, /\/api\/zion-admin\/costs\/openai-official/);
   assert.match(source, /method:\s*"GET"/);
   assert.doesNotMatch(source, /openai-(manual-run|first-run)/);

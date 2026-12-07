@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CostIcon, CostRefreshButton } from "./ZionAdminCostsVisual";
 
 type HistoryMonth = {
   month: string;
@@ -56,6 +57,8 @@ type AccumulatedFinancialHistory = {
 type FinancialHistoryPayload = {
   months: HistoryMonth[];
   accumulated: AccumulatedFinancialHistory;
+  currentMonth: string;
+  selectedYear: number;
 };
 function asObject(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -237,8 +240,8 @@ function validateAccumulated(
 
   return accumulated as AccumulatedFinancialHistory;
 }
-async function loadHistory(signal: AbortSignal): Promise<FinancialHistoryPayload> {
-  const response = await fetch("/api/zion-admin/financial-history", {
+async function loadHistory(signal: AbortSignal, year: number | "current"): Promise<FinancialHistoryPayload> {
+  const response = await fetch(`/api/zion-admin/financial-history?year=${year}`, {
     credentials: "include",
     cache: "no-store",
     signal,
@@ -257,7 +260,20 @@ async function loadHistory(signal: AbortSignal): Promise<FinancialHistoryPayload
 
   const months = validateHistory(payload);
   const accumulated = validateAccumulated(payload, months);
-  return { months, accumulated };
+  const calendar = asObject(payload);
+  const currentMonth = calendar?.currentMonth;
+  const selectedYear = calendar?.selectedYear;
+  if (typeof currentMonth !== "string" || !/^20\d{2}-(0[1-9]|1[0-2])-01$/.test(currentMonth) ||
+      typeof selectedYear !== "number" || !Number.isInteger(selectedYear) || selectedYear < 2026 ||
+      selectedYear > Number(currentMonth.slice(0,4)) || (year !== "current" && year !== selectedYear) ||
+      (year === "current" && selectedYear !== Number(currentMonth.slice(0,4)))) {
+    throw new Error("Período do histórico inválido.");
+  }
+  const count = selectedYear === Number(currentMonth.slice(0,4)) ? Number(currentMonth.slice(5,7)) : 12;
+  if (months.length !== count || months.some((item, index) => item.month !== `${selectedYear}-${String(count-index).padStart(2,"0")}-01`)) {
+    throw new Error("Competências do histórico incompletas ou fora do período.");
+  }
+  return { months, accumulated, currentMonth, selectedYear };
 }
 
 function brl(value: number | null): string {
@@ -307,226 +323,169 @@ function snapshotRevenueLabel(item: HistoryMonth): string {
   }
 }
 
+type LiveCosts = {
+  month: string; fixed: number; manual: number | null; services: number | null;
+  total: number; closed: boolean; manualUsd: number | null;
+  closures: Array<{month: string; fixed: number; variable: number; total: number}>;
+  closeCandidates: string[];
+};
+function nonnegative(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+function projectLiveCosts(raw: unknown, month: string): LiveCosts {
+  const data = asObject(raw);
+  const row = asObject(data?.selectedMonth);
+  const availability = asObject(data?.dataAvailability);
+  if (!data || data.period !== "month" || !row || row.month !== month ||
+      !availability || availability.fixedCosts !== "available" || typeof row.closed !== "boolean" ||
+      !nonnegative(row.fixedCents) || !nonnegative(row.knownSubtotalCents) ||
+      row.knownSubtotalCents < row.fixedCents || !Array.isArray(data.historicalClosures)) {
+    throw new Error("Custos atuais não puderam ser validados.");
+  }
+  const manual = !row.closed && availability.variableExpenses === "available" && nonnegative(row.manualBrlCents) ? row.manualBrlCents : null;
+  const remainder = manual === null ? null : row.knownSubtotalCents - row.fixedCents - manual;
+  // A positive remainder is already included in the canonical subtotal. Zero needs stronger evidence.
+  const services = remainder !== null && nonnegative(remainder) &&
+    (remainder > 0 || (availability.officialOpenAi === "available" && availability.ptax === "available" && row.officialOpenAiUsd === 0)) ? remainder : null;
+  const closures: LiveCosts["closures"] = [];
+  for (const rawClosure of data.historicalClosures) {
+    const c = asObject(rawClosure);
+    if (!c || typeof c.month !== "string" || !/^20\d{2}-(0[1-9]|1[0-2])-01$/.test(c.month)) throw new Error("Registro de fechamento inválido.");
+    const f = c.fixed_brl_cents, v = c.variable_brl_cents, t = c.total_brl_cents;
+    if (!nonnegative(f) || !nonnegative(v) || !nonnegative(t) || f + v !== t || closures.some(item => item.month === c.month)) throw new Error("Valores de fechamento inconsistentes.");
+    closures.push({month:c.month,fixed:f,variable:v,total:t});
+  }
+  return {month, fixed:row.fixedCents, manual, services, total:row.knownSubtotalCents, closed:row.closed,
+    manualUsd:manual !== null && nonnegative(row.manualUsdCents) ? row.manualUsdCents : null, closures,
+    closeCandidates: Array.isArray(data.closeCandidates) ? data.closeCandidates.filter((v): v is string => typeof v === "string" && /^20\d{2}-(0[1-9]|1[0-2])-01$/.test(v)) : []};
+}
+async function loadLiveCosts(month: string, signal: AbortSignal): Promise<LiveCosts> {
+  const query = new URLSearchParams({period:"month",anchor:month});
+  const response = await fetch(`/api/zion-admin/costs?${query}`, {credentials: "include", cache: "no-store", signal});
+  if (!response.ok) throw new Error("Não foi possível consultar as despesas do mês em aberto.");
+  return projectLiveCosts(await response.json(), month);
+}
+const panel = "rounded-xl border border-[#DCE2EB] bg-white p-4 shadow-sm";
+const action = "rounded-lg border border-[#DCE2EB] bg-white px-4 py-2 text-sm font-semibold text-[#073B66] hover:bg-[#E0EBFF] focus-visible:outline-2 focus-visible:outline-[#0563E8]";
+const activeAction = "rounded-lg border border-[#073B66] bg-gradient-to-r from-[#061632] to-[#174C85] px-4 py-2 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-[#0563E8]";
+function HistoryIcon({kind}: {kind:"in"|"out"|"result"|"fixed"|"manual"|"api"|"calendar"}) {
+  const paths = {in:"M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4",out:"M12 15V3m-5 5 5-5 5 5M4 16v4h16v-4",result:"M4 19V5m0 14h16M8 15l4-4 3 2 5-6",fixed:"M4 5h16v14H4zM4 9h16m-4 5h2",manual:"M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6m-6 4h6",api:"M8 7h8v10H8zM12 3v4m0 10v4M4 12h4m8 0h4",calendar:"M4 6h16v14H4zM8 3v6m8-6v6M4 10h16"};
+  return <span className={`zion-costs-v6-history-icon zion-costs-v6-history-${kind} inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg`} aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[kind]}/></svg></span>;
+}
+function metric(label: string, value: string, negative = false) {
+  const kind = label.startsWith("Entradas") ? "in" : label.startsWith("Saídas") ? "out" : label.startsWith("Resultado") ? "result" : label.startsWith("Gastos fixos") ? "fixed" : label.startsWith("Gastos variáveis") ? "manual" : "api";
+  return <div className={`zion-costs-v6-history-metric zion-costs-v6-history-${kind} flex min-w-0 items-center gap-3 rounded-xl border border-[#DCE2EB] p-3`}><HistoryIcon kind={kind}/><div className="min-w-0"><p className="text-xs font-medium text-[#475569]">{label}</p><p className={`mt-1 break-words text-xl font-bold tabular-nums ${negative ? "text-[#B91C1C]" : "text-[#0C1730]"}`}>{value}</p></div></div>;
+}
+function financialView(item: HistoryMonth, currentMonth: string, live: LiveCosts | null) {
+  const current = item.month === currentMonth;
+  const currentLive = current && live?.month === currentMonth ? live : null;
+  const revenue = item.revenue.status === "confirmed" ? item.revenue.amountBrlCents : null;
+  const frozen = !current && item.preclosure?.status === "not_generated" ? live?.closures.find(row=>row.month===item.month) ?? null : null;
+  const fixed = currentLive ? currentLive.fixed : frozen ? frozen.fixed : item.costs.fixedRegisteredBrlCents;
+  const manual = currentLive ? currentLive.manual : item.costs.manualRegisteredBrlCents;
+  const services = currentLive ? currentLive.services : item.costs.openAiKnownBrlCents;
+  const total = currentLive ? currentLive.total : frozen ? frozen.total : item.costs.knownSubtotalBrlCents;
+  const net = (currentLive || frozen) ? (revenue !== null && total !== null && Number.isSafeInteger(revenue-total) ? revenue-total : null) : item.result.netBrlCents;
+  return {current,currentLive,frozen,revenue,fixed,manual,services,total,net};
+}
 export default function ZionAdminFinancialHistory() {
   const [history, setHistory] = useState<FinancialHistoryPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
-
+  const [mode, setMode] = useState<"month"|"year">("month");
+  const [year, setYear] = useState<number|"current">("current");
+  const [selected, setSelected] = useState<string|null>(null);
+  const [expandedYear, setExpandedYear] = useState<number|null>(null);
+  const [revision, setRevision] = useState(0);
+  const [live, setLive] = useState<LiveCosts|null>(null);
+  const [liveError, setLiveError] = useState<string|null>(null);
+  const [currentMonth,setCurrentMonth] = useState<string|null>(null);
   useEffect(() => {
     const controller = new AbortController();
-
-    void loadHistory(controller.signal)
-      .then((result) => {
-        if (!controller.signal.aborted) setHistory(result);
-      })
-      .catch((cause: unknown) => {
-        if (!controller.signal.aborted) {
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : "Histórico financeiro indisponível.",
-          );
-        }
-      });
-
+    void loadHistory(controller.signal, year).then(result => {
+      if (!controller.signal.aborted) { setHistory(result); setCurrentMonth(result.currentMonth); }
+    }).catch((cause: unknown) => {
+      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Histórico financeiro indisponível.");
+    });
     return () => controller.abort();
-  }, []);
-
-  return (
-    <section
-      aria-label="Histórico financeiro mensal"
-      className="rounded-2xl border border-cyan-500/20 bg-[#0b202b] p-4 md:p-5"
-    >
-      <h3 className="text-base font-semibold text-white">
-        Histórico financeiro mensal
-      </h3>
-
-      <p className="mt-1 text-xs leading-5 text-[#9fb6c2]">
-        Últimos 12 meses. Receitas declaradas e custos conhecidos.
-        Resultados parciais não representam lucro ou prejuízo definitivo.
-      </p>
-
-      {error ? (
-        <p role="alert" className="mt-4 text-sm text-amber-200">
-          {error}
-        </p>
-      ) : history === null ? (
-        <p role="status" className="mt-4 text-sm text-[#9fb6c2]">
-          Carregando histórico financeiro...
-        </p>
-      ) : history.months.length === 0 ? (
-        <p className="mt-4 text-sm text-[#9fb6c2]">
-          Nenhuma competência disponível.
-        </p>
-      ) : (
-        <div className="mt-4 space-y-2">
-          <div
-            role="group"
-            aria-label="Resumo financeiro acumulado parcial"
-            className="rounded-xl border border-cyan-500/20 bg-white/[0.03] p-3"
-          >
-            <h4 className="text-sm font-semibold text-white">
-              Acumulado parcial — últimos 12 meses
-            </h4>
-            <p className="mt-1 text-xs text-[#9fb6c2]">
-              {history.accumulated.includedMonths.length} de{" "}
-              {history.accumulated.evaluatedMonths} competências
-              com valores comparáveis
-            </p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
-              <div>
-                <p className="text-xs text-[#9fb6c2]">
-                  Receitas confirmadas
-                </p>
-                <p className="font-semibold text-white">
-                  {brl(history.accumulated.revenueBrlCents)}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-[#9fb6c2]">
-                  Custos conhecidos
-                </p>
-                <p className="font-semibold text-white">
-                  {brl(history.accumulated.knownCostsBrlCents)}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-[#9fb6c2]">
-                  Saldo parcial acumulado
-                </p>
-                <p className="font-semibold text-white">
-                  {brl(history.accumulated.netBrlCents)}
-                </p>
-              </div>
-            </div>
-            {history.accumulated.excludedMonths.length > 0 ? (
-              <p className="mt-3 text-xs text-amber-200">
-                Competências excluídas por falta de dados:{" "}
-                {history.accumulated.excludedMonths
-                  .map(monthName)
-                  .join(", ")}
-              </p>
-            ) : null}
-            <p className="mt-3 text-xs leading-5 text-[#9fb6c2]">
-              Apenas receitas confirmadas e custos conhecidos.
-              Fontes pendentes não são tratadas como zero.
-              Não representa lucro ou prejuízo definitivo.
-            </p>
-          </div>
-          {history.months.map((item) => (
-            <details
-              key={item.month}
-              className="rounded-xl border border-white/10 bg-white/[0.03]"
-            >
-              <summary className="grid cursor-pointer gap-3 px-3 py-3 text-sm sm:grid-cols-4 sm:items-center">
-                <div>
-                  <span className="block font-semibold text-white">
-                    {monthName(item.month)}
-                  </span>
-                  <span className="text-xs text-[#9fb6c2]">
-                    {item.preclosure.status === "preliminary"
-                      ? `Pré-fechamento · revisão ${item.preclosure.revision}`
-                      : "Sem pré-fechamento"}
-                  </span>
-                </div>
-
-                <div>
-                  <span className="block text-xs text-[#9fb6c2]">
-                    Receita declarada
-                  </span>
-                  <span className="font-medium text-white">
-                    {item.revenue.status === "confirmed"
-                      ? brl(item.revenue.amountBrlCents)
-                      : "Não informada"}
-                  </span>
-                </div>
-
-                <div>
-                  <span className="block text-xs text-[#9fb6c2]">
-                    Custos conhecidos
-                  </span>
-                  <span className="font-medium text-white">
-                    {item.costs.knownSubtotalBrlCents === null
-                      ? "Não apurados"
-                      : brl(item.costs.knownSubtotalBrlCents)}
-                  </span>
-                </div>
-
-                <div>
-                  <span className="block text-xs text-[#9fb6c2]">
-                    Resultado parcial
-                  </span>
-                  <span className="font-semibold text-white">
-                    {item.result.status === "partial"
-                      ? brl(item.result.netBrlCents)
-                      : "Não calculável"}
-                  </span>
-                </div>
-              </summary>
-
-              <div className="space-y-3 border-t border-white/10 px-3 py-3 text-xs text-[#c2d4de]">
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <p>
-                    Custos fixos cadastrados:{" "}
-                    <strong>{brl(item.costs.fixedRegisteredBrlCents)}</strong>
-                  </p>
-                  <p>
-                    Despesas manuais:{" "}
-                    <strong>{brl(item.costs.manualRegisteredBrlCents)}</strong>
-                  </p>
-                  <p>
-                    OpenAI conhecido em BRL:{" "}
-                    <strong>{brl(item.costs.openAiKnownBrlCents)}</strong>
-                  </p>
-                  <p>
-                    Revisão da receita atual:{" "}
-                    <strong>{item.revenue.revision ?? "Não registrada"}</strong>
-                  </p>
-                </div>
-
-                <p>
-                  Receita registrada no pré-fechamento:{" "}
-                  <strong>{snapshotRevenueLabel(item)}</strong>
-                </p>
-
-                {item.snapshotRevenue.matchesCurrent === false ? (
-                  <p className="text-amber-200">
-                    A receita atual é diferente daquela registrada no
-                    pré-fechamento. O resultado exibido combina a receita
-                    atual com os últimos custos conhecidos.
-                  </p>
-                ) : null}
-
-                {item.preclosure.status === "not_generated" ? (
-                  <p>Pré-fechamento ainda não gerado para esta competência.</p>
-                ) : item.preclosure.pendingSources.length > 0 ? (
-                  <div>
-                    <p className="font-semibold text-amber-100">
-                      Fontes pendentes
-                    </p>
-                    <ul className="mt-1 list-inside list-disc space-y-1">
-                      {item.preclosure.pendingSources.map((source) => (
-                        <li key={source}>
-                          {pendingLabels[source] ?? source}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : (
-                  <p>
-                    Nenhuma pendência listada no pré-fechamento.
-                    Isso não comprova fechamento definitivo.
-                  </p>
-                )}
-
-                <p className="text-[#9fb6c2]">
-                  O histórico apresenta dados preliminares e não comprova
-                  pagamento de despesas ou faturamento dos fornecedores.
-                </p>
-              </div>
-            </details>
-          ))}
+  }, [year, revision]);
+  useEffect(() => {
+    if (!currentMonth) return;
+    const controller = new AbortController();
+    void loadLiveCosts(currentMonth, controller.signal).then(result => {
+      if (!controller.signal.aborted) setLive(result);
+    }).catch((cause: unknown) => {
+      if (!controller.signal.aborted) setLiveError(cause instanceof Error ? cause.message : "Custos atuais indisponíveis.");
+    });
+    return () => controller.abort();
+  }, [currentMonth, revision]);
+  function changeYear(value: number|"current") {
+    if (value !== year) { setHistory(null); setError(null); setYear(value); }
+  }
+  function openMonth(month: string) { setSelected(month); setMode("month"); if(history && Number(month.slice(0,4))!==history.selectedYear)changeYear(Number(month.slice(0,4))); }
+  function stepMonth(delta:number) {
+    const base=selected ?? history?.currentMonth;
+    if(!base || !currentMonth)return;
+    const date=new Date(`${base}T00:00:00Z`);date.setUTCMonth(date.getUTCMonth()+delta);
+    const next=date.toISOString().slice(0,10);
+    if(next>="2026-01-01"&&next<=currentMonth)openMonth(next);
+  }
+  function showCurrentMonth() {
+    setSelected(null); setMode("month"); setExpandedYear(null); changeYear("current");
+  }
+  function showYears() { setMode("year"); setExpandedYear(null); }
+  const refreshing = (!history && !error) || Boolean(currentMonth && !live && !liveError);
+  function refresh() { setError(null); setLiveError(null); setLive(null); setHistory(null); setRevision(v=>v+1); }
+  const latestYear = currentMonth ? Number(currentMonth.slice(0,4)) : null;
+  const years = latestYear === null ? [] : Array.from({length:latestYear-2026+1}, (_,i)=>latestYear-i);
+  const item = history?.months.find(row=>row.month === (selected ?? history.currentMonth)) ?? null;
+  function monthRows(rows: HistoryMonth[]) {
+    return <div className="mt-3 space-y-2">{rows.map(row=>{
+      const view = financialView(row, history!.currentMonth, live);
+      return <button type="button" key={row.month} aria-label={`Abrir ${monthName(row.month)}`} onClick={()=>openMonth(row.month)} className="zion-costs-monthrow grid w-full text-left items-center gap-2 rounded-lg border border-[#DCE2EB] bg-[#F4F6FA] p-3 sm:grid-cols-[1.4fr_1fr_1fr_1fr_auto]">
+        <div className="zion-costs-v6-month-name"><HistoryIcon kind="calendar"/><div><p className="font-semibold">{monthName(row.month)}</p><p className="text-xs text-[#475569]">{view.current ? "Mês atual · em aberto" : view.frozen ? "Fechamento legado" : row.preclosure.status === "preliminary" ? `Pré-fechamento · revisão ${row.preclosure.revision}` : "Sem pré-fechamento"}</p></div></div>
+        <div><p className="text-xs text-[#475569]">Entradas</p>{view.revenue === null ? "Não informada" : brl(view.revenue)}</div>
+        <div><p className="text-xs text-[#475569]">Saídas conhecidas</p>{view.total === null ? "Não apurados" : brl(view.total)}</div>
+        <div><p className="text-xs text-[#475569]">Resultado parcial</p>{view.net === null ? "Não calculável" : brl(view.net)}</div>
+        <span aria-hidden="true" className="zion-costs-chevron"><CostIcon kind="chevronRight"/></span>
+      </button>;
+    })}</div>;
+  }
+  return <section aria-label="Histórico financeiro mensal" className="zion-costs-v6-history space-y-3 text-sm text-[#0C1730]">
+    <div className={`${panel} flex flex-wrap items-center justify-between gap-3`}>
+      <div className="flex items-center gap-3"><HistoryIcon kind="calendar"/><div><h3 className="text-lg font-bold">Histórico financeiro</h3><p className="text-xs text-[#475569]">Consulte as entradas e saídas de cada competência.</p></div></div>
+      <div className="flex flex-wrap gap-2"><button type="button" aria-pressed={mode==="month"} className={mode==="month"?activeAction:action} onClick={showCurrentMonth}>Mês</button><button type="button" aria-pressed={mode==="year"} className={mode==="year"?activeAction:action} onClick={showYears}>Ano</button><CostRefreshButton label="Atualizar histórico" loading={refreshing} onClick={refresh}/></div>
+    </div>
+    {error ? <div role="alert" className={panel}>{error}</div> : !history ? <div role="status" className={panel}>Carregando histórico financeiro...</div> : mode === "year" ? <div className={panel}>
+      <h3 className="text-lg font-bold">Anos disponíveis</h3><p className="text-xs text-[#475569]">Selecione um ano para consultar seus meses.</p>
+      <div className="mt-3 space-y-2">{years.map(value=><div key={value} className="rounded-lg border border-[#DCE2EB] p-3">
+        <button type="button" className="flex w-full items-center justify-between font-semibold" aria-expanded={expandedYear===value} onClick={()=>{if(expandedYear===value){setExpandedYear(null);return;} setExpandedYear(value);changeYear(value);}}>{value}<span className="zion-costs-chevron" aria-hidden="true"><CostIcon kind={expandedYear===value?"chevronDown":"chevronRight"}/></span></button>
+        {expandedYear===value && history.selectedYear===value ? <><p className="mt-2 text-xs text-[#475569]">{history.accumulated.includedMonths.length} de {history.accumulated.evaluatedMonths} meses comparáveis nos pré-fechamentos. Entradas: {brl(history.accumulated.revenueBrlCents)} · Saídas conhecidas: {brl(history.accumulated.knownCostsBrlCents)} · Saldo parcial acumulado: {brl(history.accumulated.netBrlCents)}.</p>{history.accumulated.excludedMonths.length ? <details className="mt-2 text-xs text-[#475569]"><summary className="cursor-pointer">Meses não incluídos no acumulado</summary>{history.accumulated.excludedMonths.map(monthName).join(", ")}</details> : null}{monthRows(history.months)}</> : null}
+      </div>)}</div>
+    </div> : item ? (()=>{
+      const view=financialView(item,history.currentMonth,live);
+      const frozen=live?.closures.find(row=>row.month===item.month);
+      return <>
+        <div className={panel}>
+          <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-lg font-bold">{monthName(item.month)}</h3><span className="text-xs font-semibold text-[#073B66]">{view.current ? "Mês atual · em aberto" : view.frozen ? "Fechamento legado" : item.preclosure.status === "preliminary" ? "Pré-fechamento" : "Sem pré-fechamento"}</span></div><div className="flex flex-wrap items-center gap-2"><button type="button" aria-label="Mês anterior" className={action+" zion-costs-arrow"} disabled={item.month<="2026-01-01"} onClick={()=>stepMonth(-1)}><CostIcon kind="chevronLeft"/></button><select aria-label="Mês do histórico" className={action} value={item.month} onChange={e=>openMonth(e.target.value)}>{history.months.map(row=><option key={row.month} value={row.month}>{monthName(row.month)}</option>)}</select><button type="button" aria-label="Próximo mês" className={action+" zion-costs-arrow"} disabled={item.month>=history.currentMonth} onClick={()=>stepMonth(1)}><CostIcon kind="chevronRight"/></button><button type="button" className={action} onClick={showCurrentMonth}>Mês atual</button></div></div>
+          <p className="mt-1 text-xs text-[#475569]">{view.currentLive ? "Custos conhecidos nos registros atuais." : view.frozen ? "Valores do fechamento legado preservado; variáveis sem separação comprovada por categoria." : "Valores registrados no último pré-fechamento disponível."} Resultados parciais não representam lucro ou prejuízo definitivo.</p>
+          {view.current && !view.currentLive ? <p role={liveError?"alert":"status"} className="mt-3 rounded-lg bg-[#FFF7E6] p-3 text-[#92400E]">{liveError ?? "Consultando despesas atuais..."} {item.preclosure.status === "preliminary" ? "Exibindo apenas o pré-fechamento registrado." : "Nenhum valor atual presumido."}</p> : null}
+          <div className="mt-4 grid gap-2 sm:grid-cols-3">{metric("Entradas · assinaturas", view.revenue===null?"Não informada":brl(view.revenue))}{metric("Saídas conhecidas",view.total===null?"Não apurados":brl(view.total))}{metric("Resultado parcial",view.net===null?"Não calculável":brl(view.net),view.net!==null&&view.net<0)}</div>
+          <h4 className="mt-4 font-bold">Para onde o dinheiro foi</h4>
+          <div className="mt-2 grid gap-2 sm:grid-cols-3">{metric("Gastos fixos",brl(view.fixed))}{metric("Gastos variáveis",brl(view.manual))}{metric("APIs e serviços variáveis recorrentes · OpenAI conhecido",brl(view.services))}</div>
+          {view.frozen ? <p className="mt-2 text-xs text-[#475569]">Variáveis no fechamento legado (sem divisão comprovada): {brl(view.frozen.variable)}.</p> : null}
+          <p className="mt-3 text-xs text-[#92400E]">Meta/WhatsApp não incluída no subtotal sem comprovação. Valores em BRL da OpenAI usam estimativa PTAX; custos conhecidos não comprovam pagamento. {view.currentLive?.manualUsd ? `Despesas manuais em USD sem conversão no subtotal: ${new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(view.currentLive.manualUsd/100)}.` : ""}</p>
+          <details key={item.month} className="zion-costs-v6-history-details mt-3 rounded-lg border border-[#DCE2EB] p-3 text-xs text-[#475569]"><summary className="cursor-pointer font-semibold text-[#073B66]">Origem e situação dos registros</summary>
+            <table className="zion-costs-origin"><thead><tr><th>Registro</th><th>Valor (BRL)</th><th>Origem</th></tr></thead><tbody>{[["Receita de assinaturas",view.revenue,"Registro mensal"],["Despesas fixas",view.fixed,"Vigência / registro"],["OpenAI conhecida",view.services,"PTAX estimada"],["Despesas manuais",view.manual,"Lançamentos"],["Meta / WhatsApp",null,"Sem valor incluído sem comprovação"]].map(([label,value,source])=><tr key={String(label)}><td>{label}</td><td>{typeof value==="number"?brl(value):"Não apurado"}</td><td>{source}</td></tr>)}</tbody></table>
+            <p className="mt-2">Revisão da receita atual: {item.revenue.revision ?? "Não registrada"}. Receita no pré-fechamento: {snapshotRevenueLabel(item)}.</p>
+            {item.snapshotRevenue.matchesCurrent === false ? <p className="mt-2 text-[#92400E]">A receita atual difere daquela registrada no pré-fechamento.</p>:null}
+            {item.preclosure.status === "not_generated" ? <p className="mt-2">Pré-fechamento ainda não gerado.</p>:<p className="mt-2">Revisão do pré-fechamento: {item.preclosure.revision}. Custos registrados: {brl(item.costs.knownSubtotalBrlCents)}.</p>}
+            {item.preclosure.pendingSources.length ? <ul className="mt-2 list-inside list-disc">{item.preclosure.pendingSources.map(source=><li key={source}>{pendingLabels[source] ?? source}</li>)}</ul>:null}
+            {live?.closeCandidates.includes(item.month) ? <p className="mt-2">Competência pendente no leitor de fechamentos.</p> : null}
+            {frozen ? <div className="mt-2 border-t border-[#DCE2EB] pt-2"><strong>Fechamento anterior preservado (registro legado)</strong><p>Fixos: {brl(frozen.fixed)} · Variáveis: {brl(frozen.variable)} · Total: {brl(frozen.total)}. Não somado novamente nem usado para reclassificar o pré-fechamento.</p></div>:null}
+          </details>
         </div>
-      )}
-    </section>
-  );
+        <details key={item.month} className={`${panel} zion-costs-v6-history-details`}><summary className="cursor-pointer text-base font-bold">Outros meses de {history.selectedYear}</summary>{monthRows(history.months.filter(row=>row.month!==item.month))}</details>
+      </>;
+    })() : <div className={panel}>Competência não encontrada. <button type="button" className={action} onClick={showCurrentMonth}>Voltar ao mês atual</button></div>}
+  </section>;
 }

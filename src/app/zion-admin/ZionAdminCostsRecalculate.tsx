@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CostIcon } from "./ZionAdminCostsVisual";
 
 type Period = "day" | "week" | "month" | "year";
 
@@ -349,14 +350,17 @@ async function calculatePeriod(
 }
 
 export default function ZionAdminCostsRecalculate({
-  onRecalculated,
+  onRecalculated, monthlyResult, pending=false,
 }: {
-  onRecalculated: () => void;
+  onRecalculated: () => void | Promise<void>;
+  pending?: boolean;
+  monthlyResult?: {value: string; label: string; tone: "positive"|"negative"|"neutral"};
 }) {
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<Snapshot[] | null>(null);
   const [calculatedAt, setCalculatedAt] = useState<string | null>(null);
   const controller = useRef<AbortController | null>(null);
+  const detailsRef = useRef<HTMLDetailsElement | null>(null);
 
   useEffect(() => {
     return () => controller.current?.abort();
@@ -369,6 +373,7 @@ export default function ZionAdminCostsRecalculate({
     controller.current = current;
 
     setLoading(true);
+    if (detailsRef.current) detailsRef.current.open = true;
 
     try {
       const anchor = todayInSaoPaulo();
@@ -390,7 +395,7 @@ export default function ZionAdminCostsRecalculate({
         }).format(new Date()),
       );
 
-      onRecalculated();
+      await onRecalculated();
     } finally {
       if (!current.signal.aborted) setLoading(false);
     }
@@ -399,35 +404,31 @@ export default function ZionAdminCostsRecalculate({
   return (
     <section
       aria-label="Recálculo dos quatro períodos"
-      className="rounded-xl border border-[#304650] bg-[#101a22] p-3"
+      className="zion-costs-r2-recalc rounded-xl border border-[#304650] bg-[#101a22] p-3"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+      <div className="zion-costs-v5-recalc-stack flex flex-col gap-3">
+        <div className="zion-costs-r2-recalc-heading"><CostIcon kind="chart"/><div>
           <h3 className="text-sm font-semibold text-white">
             Resumo financeiro atualizado
           </h3>
           <p className="mt-1 text-[11px] text-[#91a7b6]">
-            Dia, semana, mês e ano. Consulta somente os registros
-            disponíveis, sem executar nova coleta financeira.
+            Consulta dos quatro períodos · somente leitura.
           </p>
-        </div>
+        </div></div>
 
+        <div className={`zion-costs-v5-result-preview zion-costs-v5-${monthlyResult?.tone??"neutral"}`}><strong>{pending?<span className="zion-v7-skeleton-line zion-v7-skeleton-amount" aria-hidden="true"/>:monthlyResult?.value??"Não calculável"}</strong><small>{pending?"Atualizando balanço mensal…":monthlyResult?.label??"Balanço mensal indisponível"}</small></div>
         <button
           type="button"
           onClick={() => void recalculate()}
           disabled={loading}
+          aria-busy={loading}
           className="rounded-lg border border-[#378697] bg-[#153943] px-4 py-2 text-xs font-semibold text-[#b1f0f5] transition hover:bg-[#21505a] disabled:opacity-50"
         >
-          {loading ? "Recalculando..." : "Recalcular agora"}
+          <CostIcon kind="refresh" spinning={loading}/>Recalcular agora
         </button>
       </div>
 
-      {calculatedAt ? (
-        <p className="mt-2 text-[11px] text-[#91a7b6]" role="status">
-          Última atualização: {calculatedAt}
-        </p>
-      ) : null}
-
+      <details ref={detailsRef} className="zion-costs-r2-note"><summary>Expandir detalhes{calculatedAt ? <small className="zion-costs-updated" role="status">Última atualização: {calculatedAt}</small> : null}</summary>
       {results ? (
         <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {results.map((item) => (
@@ -500,6 +501,7 @@ export default function ZionAdminCostsRecalculate({
         custos Meta sem comprovação. PTAX não é o valor da fatura.
         Fixos cadastrados não significam necessariamente pagos.
       </p>
+      </details>
     </section>
   );
 }
