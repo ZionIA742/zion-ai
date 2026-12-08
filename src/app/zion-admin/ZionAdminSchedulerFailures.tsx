@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
+import { AlertDetails, AlertIcon, AlertRefresh } from './ZionAdminAlertsVisual';
 import {projectSchedulerFailures,type SchedulerFailure} from '@/lib/diagnostics/scheduler-failure-contract';
 
 const LABELS: Record<SchedulerFailure['component'],string> = {
@@ -9,7 +10,7 @@ const REASONS: Record<SchedulerFailure['reported_reason'],string> = {
   unknown:'Motivo não identificado',scheduler_reported_cancellation:'Cancelamento relatado pelo agendador',scheduler_reported_connection_failure:'Falha de conexão relatada pelo agendador',scheduler_reported_restart:'Reinício relatado pelo agendador',
 };
 function formatTime(value: string|null): string {
-  return value ? new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'medium',timeZone:'America/Sao_Paulo'}).format(new Date(value)) : 'Não comprovado';
+  return value ? new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'}).format(new Date(value)) : 'Não comprovado';
 }
 function buildSchedulerText(item: SchedulerFailure): string {
   return [
@@ -52,20 +53,20 @@ export default function ZionAdminSchedulerFailures() {
     try { await navigator.clipboard.writeText(buildSchedulerText(item)); setCopy({id:item.run_id,ok:true}); }
     catch { setCopy({id:item.run_id,ok:false}); }
   }
-  return <section aria-label="Falhas de agendamento" className="space-y-2 rounded-lg border border-[#385563] p-3 text-xs text-[#bed4df]">
+  return <section aria-label="Falhas de agendamento" className="zion-alert-scheduler space-y-2">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h5 className="font-semibold text-[#d6f5fa]">Falhas de agendamento</h5>
-      <button type="button" disabled={loading} onClick={()=>{setCopy(null);setRefresh(n=>n+1);}} className="rounded border border-[#385563] px-2 py-1 disabled:opacity-40">Atualizar</button>
+      <h5 className="zion-alert-scheduler-title"><AlertIcon kind="calendar"/> Falhas de agendamento</h5>
+      <AlertRefresh label="Atualizar agendamentos" loading={loading} onClick={()=>{setCopy(null);setRefresh(n=>n+1);}}/>
     </div>
     <p>Até 50 falhas dos últimos sete dias, no histórico disponível do pg_cron. Consulta geral, independente dos filtros de loja e origem acima. Horários de Brasília.</p>
     <p>Uma execução posterior bem-sucedida não comprova recuperação comercial nem resposta HTTP da API.</p>
     {loading ? <p role="status">Consultando agendamentos…</p> : result?.error ? <p role="alert">Histórico indisponível. Atualize para tentar novamente.</p> : items.length === 0 ? <p>Nenhuma falha encontrada no histórico consultado. Isso não comprova disponibilidade integral.</p> : <p>{items.length} falha(s) retornada(s){items.length===50?' — limite da consulta atingido.':''}</p>}
-    {items.map(item=><details key={item.run_id} className="rounded border border-[#305362] p-2">
-      <summary className="cursor-pointer">{LABELS[item.component]} — {formatTime(item.failed_started_at)} — {item.subsequent_success_ended_at?'Sucesso posterior registrado':'Sem sucesso posterior comprovado'}</summary>
+    {items.map(item=><AlertDetails key={item.run_id} kind="calendar" title={LABELS[item.component]} summary={<><strong>{LABELS[item.component]}</strong><small>{formatTime(item.failed_started_at)} — {item.subsequent_success_ended_at?'Sucesso posterior registrado':'Sem sucesso posterior comprovado'}</small></>} action={<button type="button" className="zion-alert-action" onClick={()=>void copyDetails(item)}><AlertIcon kind="copy"/> {copy?.id===item.run_id && copy.ok ? "Copiado" : "Copiar detalhes técnicos"}</button>}>
       <p className="mt-2">{REASONS[item.reported_reason]}. Primeiro sucesso posterior: {formatTime(item.subsequent_success_ended_at)}.</p>
-      <button type="button" onClick={()=>void copyDetails(item)} className="my-2 rounded border border-[#385563] px-2 py-1">Copiar detalhes técnicos</button>
-      <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all">{buildSchedulerText(item)}</pre>
+      <button type="button" onClick={()=>void copyDetails(item)} className="zion-alert-action">Copiar detalhes técnicos</button>
+      <pre className="zion-alert-technical">{buildSchedulerText(item)}</pre>
       {copy?.id===item.run_id?<p role="status">{copy.ok?'Detalhes copiados.':'Não foi possível copiar. Selecione o texto.'}</p>:null}
-    </details>)}
+    </AlertDetails>)}
+    {copy?<p role="status">{copy.ok?'Detalhes copiados.':'Não foi possível copiar. Abra os detalhes e selecione o texto.'}</p>:null}
   </section>;
 }

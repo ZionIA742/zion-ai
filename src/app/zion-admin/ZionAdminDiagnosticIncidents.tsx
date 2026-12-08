@@ -2,7 +2,7 @@
 
 import { safeOperationalRecovery, recoveryElapsed, recoveryEvidenceLabel, type OperationalRecovery } from "@/lib/zion-admin-diagnostic-recovery";
 import { useEffect, useMemo, useState } from "react";
-import ZionAdminSchedulerFailures from "./ZionAdminSchedulerFailures";
+import { AlertDetails, AlertIcon, AlertRefresh } from "./ZionAdminAlertsVisual";
 
 type StoreOption = {
   id: string;
@@ -80,7 +80,13 @@ type LoadResult = {
   error: boolean;
 };
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 5;
+export type SchedulerAccess = "checking" | "available" | "legacy" | "unavailable";
+export function schedulerAccessForSource(source: LoadResult["source"], error: boolean): SchedulerAccess {
+  if (error) return "unavailable";
+  if (source === "unified" || source === "unified_v2") return "available";
+  return source === "ai_runs" ? "legacy" : "checking";
+}
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -293,15 +299,15 @@ function diagnosticLocation(item: Diagnostic, names: ReadonlyMap<string, string>
   return names.get(item.storeId?.toLowerCase() ?? "") ?? "Loja não identificada";
 }
 
-function formatDiagnosticDate(value: string | null): string {
+function formatDiagnosticDate(value: string | null, technical = true): string {
   if (!value) return "Não informado";
 
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Não informado";
 
   return new Intl.DateTimeFormat("pt-BR", {
-    dateStyle: "short",
-    timeStyle: "medium",
+    day: "2-digit", month: "2-digit", year: "numeric",
+    hour: "2-digit", minute: "2-digit", ...(technical ? { second: "2-digit" } : {}),
     timeZone: "America/Sao_Paulo",
   }).format(date);
 }
@@ -451,20 +457,22 @@ function buildRecoveryLines(
 }
 
 export default function ZionAdminDiagnosticIncidents({
-  stores,
+  stores, onSchedulerAccess,
 }: {
   stores: readonly StoreOption[];
+  onSchedulerAccess: (access: SchedulerAccess) => void;
 }) {
   const [storeFilter, setStoreFilter] = useState("");
   const [sourceFilter, setSourceFilter] = useState("");
   const [offset, setOffset] = useState(0);
+  const [refresh, setRefresh] = useState(0);
   const [result, setResult] = useState<LoadResult | null>(null);
   const [copyStatus, setCopyStatus] = useState<{
     incidentId: string;
     success: boolean;
   } | null>(null);
 
-  const requestKey = `${storeFilter || "all"}:${sourceFilter || "all"}:${offset}`;
+  const requestKey = `${storeFilter || "all"}:${sourceFilter || "all"}:${offset}:${refresh}`;
 
   const storeNames = useMemo(() => {
     return new Map(
@@ -550,6 +558,8 @@ export default function ZionAdminDiagnosticIncidents({
   const loading = result?.key !== requestKey;
   const items = loading ? [] : (result?.items ?? []);
   const error = !loading && result?.error === true;
+  const schedulerAccess = schedulerAccessForSource(result?.source, result?.error === true);
+  useEffect(() => { onSchedulerAccess(schedulerAccess); }, [onSchedulerAccess, schedulerAccess]);
 
   async function copyTechnicalDetails(item: Diagnostic) {
     try {
@@ -579,20 +589,21 @@ export default function ZionAdminDiagnosticIncidents({
   return (
     <section
       aria-label="Diagnósticos persistidos"
-      className="space-y-3 rounded-xl border border-[#305362] bg-[#101d27] p-3"
+      className="zion-alert-panel zion-alert-diagnostics"
     >
-      <div className="space-y-1">
-        <h4 className="text-sm font-semibold text-[#d6f5fa]">
+      <div className="zion-alert-panel-head"><span className="zion-alert-icon"><AlertIcon kind="shield"/></span><div className="flex-1 min-w-0">
+        <h4 className="text-base font-semibold text-[#0C1730]">
           Diagnósticos registrados
         </h4>
-        <p className="text-xs leading-5 text-[#9ab4c3]">
+        <p className="text-xs leading-5 text-[#475569]">
           Ocorrências guardadas para investigação. Uma falha
           antiga ou um incidente aberto não significa que a
           loja esteja com problema neste momento.
         </p>
-      </div>
+      </div>{!loading && !error && result?.source ? <span className="zion-alert-reader">{result.source === "unified_v2" ? "Leitor unificado V2" : result.source === "unified" ? "Leitor unificado" : "Leitor de IA"}</span>:null}<AlertRefresh label="Atualizar diagnósticos" loading={loading} onClick={()=>{setCopyStatus(null);setRefresh(n=>n+1);}}/></div>
 
-      <label className="block space-y-1 text-xs text-[#bed4df]">
+      <div className="zion-alert-filters">
+      <label className="block space-y-1 text-xs text-[#475569]">
         <span>Filtrar por loja</span>
         <select
           value={storeFilter}
@@ -601,7 +612,7 @@ export default function ZionAdminDiagnosticIncidents({
             setOffset(0);
             setCopyStatus(null);
           }}
-          className="w-full rounded-lg border border-[#385563] bg-[#0b1720] px-3 py-2 text-[#e7f2f5]"
+          className="w-full rounded-lg border border-[#DCE2EB] bg-[#F1F5FB] px-3 py-2 text-[#475569]"
         >
           <option value="">Todas as lojas</option>
           {stores.map((store) => (
@@ -612,11 +623,11 @@ export default function ZionAdminDiagnosticIncidents({
         </select>
       </label>
 
-      <label className="block space-y-1 text-xs text-[#bed4df]">
+      <label className="block space-y-1 text-xs text-[#475569]">
         <span>Filtrar por origem</span>
         <select value={sourceFilter} disabled={result?.source !== "unified" && result?.source !== "unified_v2" && !sourceFilter}
           onChange={(event) => { setSourceFilter(event.target.value); setOffset(0); setCopyStatus(null); }}
-          className="w-full rounded-lg border border-[#385563] bg-[#0b1720] px-3 py-2 text-[#e7f2f5]">
+          className="w-full rounded-lg border border-[#DCE2EB] bg-[#F1F5FB] px-3 py-2 text-[#475569]">
           <option value="">Todas as origens disponíveis</option>
           <option value="ai_runs">Execuções de IA</option>
           <option value="operational">Filas operacionais</option>
@@ -624,80 +635,51 @@ export default function ZionAdminDiagnosticIncidents({
           {result?.source === "unified_v2" || sourceFilter === "client_browser" ? <option value="client_browser">Erros do navegador</option> : null}
         </select>
       </label>
-      {result?.source === "ai_runs" && !loading ? <p className="text-xs text-[#9ab4c3]">Leitor anterior ativo: somente incidentes de IA.</p> : null}
+      </div>
+      {result?.source === "ai_runs" && !loading ? <p className="text-xs text-[#475569]">Leitor anterior ativo: somente incidentes de IA.</p> : null}
       {loading ? (
-        <p role="status" className="text-xs text-[#afc5d0]">
+        <p role="status" className="text-xs text-[#475569]">
           Consultando diagnósticos...
         </p>
       ) : null}
 
       {error ? (
-        <p role="alert" className="text-xs text-amber-200">
+        <p role="alert" className="zion-alert-notice">
           Não foi possível consultar os diagnósticos. Isso
           não significa que não existam erros registrados.
         </p>
       ) : null}
 
       {!loading && !error && items.length === 0 ? (
-        <p className="text-xs text-[#a8beca]">
+        <p className="text-xs text-[#475569]">
           Nenhum diagnóstico retornado nesta página.
           Outras fontes de falhas ainda podem existir.
         </p>
       ) : null}
 
-      {!loading && !error ? items.map((item) => {
+      {!loading && !error && items.length>0 ? <div className="zion-alert-diagnostic-table" aria-label="Lista de diagnósticos registrados"><div className="zion-alert-table-head"><span>Diagnóstico registrado</span><span>Origem</span><span>Situação</span><span>Ações</span></div>
+      {items.map((item) => {
         const storeName =
           diagnosticLocation(item, storeNames);
 
         const technical = buildTechnicalText(item, storeName);
 
         return (
-          <details
-            key={item.incidentId}
-            className="rounded-lg border border-[#344b58] bg-[#0b151d] p-3"
-          >
-            <summary className="cursor-pointer text-xs text-[#e4f1f5]">
-              <span className="font-semibold">
-                {item.title ?? "Erro registrado"}
-              </span>
-              <span className="block mt-1 text-[#9fb8c6]">
-                {storeName} ·{" "}
-                {formatDiagnosticDate(
-                  item.occurredAt ?? item.lastSeenAt,
-                )}
-              </span>
-              <span className="block mt-1 text-[#91cad4]">
-                {item.historical
-                  ? "Última falha registrada há mais de 30 dias"
-                  : "Registro recente — atividade atual não confirmada"}
-              </span>
-
-              {item.sourceFamily === "operational" && (
-                <span
-                  className={
-                    item.operationalRecovery?.confirmed
-                      ? "block mt-2 text-emerald-400 font-semibold"
-                      : "block mt-2 text-[#9fb8c6]"
-                  }
-                >
-                  {item.operationalRecovery?.confirmed
-                    ? "Recupera\u00e7\u00e3o comprovada"
-                    : "Recupera\u00e7\u00e3o n\u00e3o comprovada"}
-                </span>
-              )}
-            </summary>
-
+          <AlertDetails key={item.incidentId} title={item.title ?? "Erro registrado"} kind={item.sourceFamily === "ai_runs" ? "brain" : item.sourceFamily === "operational" ? "layers" : "shield"}
+            summary={<><strong>{item.title ?? "Erro registrado"}</strong><small>{storeName} · {formatDiagnosticDate(item.occurredAt ?? item.lastSeenAt, false)}</small></>}
+            meta={item.sourceSystem} status={<><span>{item.historical ? "Registro histórico (>30 dias)" : "Registro recente"}</span>{item.sourceFamily === "operational" ? <small>{item.operationalRecovery?.confirmed ? "Recuperação comprovada" : "Recuperação não comprovada"}</small>:null}<small>Atividade atual não confirmada</small></>}
+            action={<button type="button" className="zion-alert-action zion-alert-copy-action" onClick={()=>void copyTechnicalDetails(item)}><AlertIcon kind="copy"/> {copyStatus?.incidentId===item.incidentId && copyStatus.success ? "Copiado" : "Copiar detalhes"}</button>}>
             {item.sourceFamily === "operational" && (
-              <div className="mt-3 mb-3 space-y-1 text-sm text-[#b8ced8]">
+              <div className="mt-3 mb-3 space-y-1 text-sm text-[#475569]">
                 {buildRecoveryLines(item).map((line, index) => (
                   <p key={index}>{line}</p>
                 ))}
               </div>
             )}
 
-            <div className="mt-3 space-y-3 border-t border-[#304550] pt-3 text-xs leading-5 text-[#b8ccd5]">
+            <div className="mt-3 space-y-3 border-t border-[#DCE2EB] pt-3 text-xs leading-5 text-[#475569]">
               <div className="space-y-1">
-                <p className="font-semibold text-white">
+                <p className="font-semibold text-[#0C1730]">
                   O que aconteceu
                 </p>
                 <p>
@@ -707,7 +689,7 @@ export default function ZionAdminDiagnosticIncidents({
               </div>
 
               <div className="space-y-1">
-                <p className="font-semibold text-white">
+                <p className="font-semibold text-[#0C1730]">
                   Impacto
                 </p>
                 <p>
@@ -717,7 +699,7 @@ export default function ZionAdminDiagnosticIncidents({
               </div>
 
               <div className="space-y-1">
-                <p className="font-semibold text-white">
+                <p className="font-semibold text-[#0C1730]">
                   O que fazer
                 </p>
                 <p>
@@ -726,9 +708,9 @@ export default function ZionAdminDiagnosticIncidents({
                 </p>
               </div>
 
-              <div className="space-y-2 border-t border-[#304550] pt-3">
+              <div className="space-y-2 border-t border-[#DCE2EB] pt-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-semibold text-[#d4f4fa]">
+                  <p className="font-semibold text-[#475569]">
                     Detalhes técnicos
                   </p>
                   <button
@@ -736,13 +718,13 @@ export default function ZionAdminDiagnosticIncidents({
                     onClick={() => {
                       void copyTechnicalDetails(item);
                     }}
-                    className="rounded-lg border border-[#39758a] px-3 py-1.5 font-medium text-[#bcecf4] hover:bg-[#183442]"
+                    className="zion-alert-action"
                   >
-                    Copiar detalhes
+                    <AlertIcon kind="copy"/> Copiar detalhes
                   </button>
                 </div>
 
-                <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-[#07121a] p-3 text-[11px] text-[#b4cbd7]">
+                <pre className="zion-alert-technical">
                   {technical}
                 </pre>
 
@@ -755,13 +737,14 @@ export default function ZionAdminDiagnosticIncidents({
                 ) : null}
               </div>
             </div>
-          </details>
+          </AlertDetails>
         );
-      }) : null}
+      })}</div> : null}
 
+      {copyStatus ? <p role="status" className="zion-alert-copy-status">{copyStatus.success ? "Detalhes copiados." : "Não foi possível copiar automaticamente. Abra os detalhes e selecione o texto."}</p>:null}
       {!loading && !error ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="text-[#9ab2bf]">
+        <div className="zion-alert-pagination flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-[#475569]" aria-live="polite">
             Página {Math.floor(offset / PAGE_SIZE) + 1}
           </span>
           <div className="flex gap-2">
@@ -772,9 +755,9 @@ export default function ZionAdminDiagnosticIncidents({
                 setOffset(Math.max(0, offset - PAGE_SIZE));
                 setCopyStatus(null);
               }}
-              className="rounded-lg border border-[#385563] px-3 py-1.5 text-[#d9e9ee] disabled:opacity-40"
+              className="zion-alert-page-button" aria-label="Página anterior"
             >
-              Anterior
+              <span className="zion-alert-page-prev"><AlertIcon kind="chevron"/></span> Anterior
             </button>
             <button
               type="button"
@@ -783,14 +766,13 @@ export default function ZionAdminDiagnosticIncidents({
                 setOffset(offset + PAGE_SIZE);
                 setCopyStatus(null);
               }}
-              className="rounded-lg border border-[#385563] px-3 py-1.5 text-[#d9e9ee] disabled:opacity-40"
+              className="zion-alert-page-button" aria-label="Próxima página"
             >
-              Próxima
+              Próxima <AlertIcon kind="chevron"/>
             </button>
           </div>
         </div>
       ) : null}
-      {result?.source === "unified" || result?.source === "unified_v2" ? <ZionAdminSchedulerFailures /> : null}
     </section>
   );
 }

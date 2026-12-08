@@ -31,6 +31,8 @@ assert.equal(
   0
 );
 
+const recoveryModule = { exports: {} };
+vm.runInNewContext(ts.transpileModule(fs.readFileSync("src/lib/zion-admin-diagnostic-recovery.ts","utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{module:recoveryModule,exports:recoveryModule.exports,Date,Intl,Map,Set});
 const mod = { exports: {} };
 
 vm.runInNewContext(compiled.outputText, {
@@ -53,6 +55,8 @@ vm.runInNewContext(compiled.outputText, {
       };
     }
 
+    if (name === "@/lib/zion-admin-diagnostic-recovery") return recoveryModule.exports;
+    if (name === "./ZionAdminAlertsVisual") return {};
     if (name === "./ZionAdminSchedulerFailures") return { __esModule: true, default: () => null };
     throw new Error("UNEXPECTED_MODULE");
   },

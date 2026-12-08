@@ -10,7 +10,7 @@ function load(file,deps={},extra={},suffix='') {
 const contract=load('src/lib/diagnostics/scheduler-failure-contract.ts');
 const {projectSchedulerFailures:project}=contract;
 const row={job_id:7,run_id:123,component:'whatsapp_inbox',job_active:true,failed_started_at:'2026-11-25T16:42:00.123456+00:00',failed_ended_at:'2026-11-25T16:42:11.123456+00:00',technical_error_code:'CRON_EXECUTION_FAILED',reported_reason:'scheduler_reported_connection_failure',subsequent_success_started_at:'2026-11-25T16:43:00+00:00',subsequent_success_ended_at:'2026-11-25T16:43:01+00:00'};
-const ui=load('src/app/zion-admin/ZionAdminSchedulerFailures.tsx',{'react':{},'react/jsx-runtime':{},'@/lib/diagnostics/scheduler-failure-contract':contract},{},'\nexport {buildSchedulerText};\n');
+const ui=load('src/app/zion-admin/ZionAdminSchedulerFailures.tsx',{'react':{},'react/jsx-runtime':{},'@/lib/diagnostics/scheduler-failure-contract':contract,'./ZionAdminAlertsVisual':{}},{},'\nexport {buildSchedulerText};\n');
 function setup(options={}) {
  const calls=[];const env={NEXT_PUBLIC_SUPABASE_URL:'https://fixture.invalid',SUPABASE_SERVICE_ROLE_KEY:'FAKE',ZION_ADMIN_DIAGNOSTIC_UNIFIED_READER_ENABLED:options.flag??'true'};
  const route=load('src/app/api/zion-admin/diagnostics/scheduler/route.ts',{
@@ -32,7 +32,7 @@ test('invalid limits, extras and duplicate params rejected',async()=>{for(const 
 test('exact RPC, bounded result and no extra private metadata',async()=>{const s=setup({rpc:{data:[{...row,return_message:'PRIVATE'}],error:null}});const res=await s.get('?limit=50');assert.equal(res.status,200);const body=await res.json();assert.equal(body.source,'pg_cron');assert.equal(body.window_days,7);assert.equal(body.limit,50);assert(!JSON.stringify(body).includes('PRIVATE'));assert.deepEqual(s.calls,['auth','client',['list_zion_admin_scheduler_failures_by_system',50]]);});
 test('RPC errors, malformed and oversized rows fail closed',async()=>{for(const rpc of [{data:null,error:{message:'PRIVATE'}},{data:[{...row,reported_reason:'PRIVATE'}],error:null},{data:[row,row],error:null}]){const s=setup({rpc});const res=await s.get('?limit=1');assert.equal(res.status,503);assert(!(await res.text()).includes('PRIVATE'));}});
 test('empty history is distinct from an unavailable query',async()=>{const s=setup({rpc:{data:[],error:null}});const res=await s.get();assert.equal(res.status,200);assert.deepEqual((await res.json()).items,[]);});
-test('integration is mounted once with unified readers only and manual refresh',()=>{const src=fs.readFileSync('src/app/zion-admin/ZionAdminDiagnosticIncidents.tsx','utf8');assert.equal((src.match(/<ZionAdminSchedulerFailures \/>/g)||[]).length,1);assert(src.includes('result?.source === "unified" || result?.source === "unified_v2" ? <ZionAdminSchedulerFailures />'));const component=fs.readFileSync('src/app/zion-admin/ZionAdminSchedulerFailures.tsx','utf8');assert(component.includes('navigator.clipboard.writeText(buildSchedulerText(item))'));assert(!component.includes('setInterval'));assert(component.includes('Consulta geral, independente dos filtros'));});
+test('integration is mounted once with unified readers only and manual refresh',()=>{const src=fs.readFileSync('src/app/zion-admin/ZionAdminDiagnosticIncidents.tsx','utf8');const dash=fs.readFileSync('src/app/zion-admin/ZionAdminDashboardClient.tsx','utf8');assert.equal((dash.match(/<ZionAdminSchedulerFailures \/>/g)||[]).length,1);assert(dash.includes('schedulerAccess === "available" ? <ZionAdminSchedulerFailures />'));assert(src.includes('source === "unified" || source === "unified_v2"'));assert(src.includes('onSchedulerAccess(schedulerAccess)'));const component=fs.readFileSync('src/app/zion-admin/ZionAdminSchedulerFailures.tsx','utf8');assert(component.includes('navigator.clipboard.writeText(buildSchedulerText(item))'));assert(!component.includes('setInterval'));assert(component.includes('Consulta geral, independente dos filtros'));});
 
 test('scheduler RPC deadline is bounded at 20 seconds',async()=>{
  const deadlines=[];
@@ -88,7 +88,8 @@ test('browser deadline is 45 seconds and cleanup aborts',()=>{
     jsx(){return null;},
     jsxs(){return null;}
    },
-   '@/lib/diagnostics/scheduler-failure-contract':contract
+   '@/lib/diagnostics/scheduler-failure-contract':contract,
+   './ZionAdminAlertsVisual':{}
   },
   {
    setTimeout(callback,ms){deadline=ms;return 1;},

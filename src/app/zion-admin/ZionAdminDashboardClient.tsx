@@ -3,6 +3,8 @@
 import ZionMark from "@/components/ZionMark";
 import { getAdminStorePage } from "./admin-store-pagination";
 import "./admin-overview-light.css";
+import "./admin-alerts-light.css";
+import { AlertDetails, AlertIcon, type AlertIconKind } from "./ZionAdminAlertsVisual";
 
 import ZionAdminComparisonsSection from "./ZionAdminComparisonsSection";
 import ZionAdminIntelligenceSection from "./ZionAdminIntelligenceSection";
@@ -13,7 +15,8 @@ import ZionAdminCostsSection from "./ZionAdminCostsSection";
 import ZionAdminAgendaSection from "./ZionAdminAgendaSection";
 import ZionAdminPinRotationControls from "./ZionAdminPinRotationControls";
 import ZionAdminWhatsappNumberChange from "./ZionAdminWhatsappNumberChange";
-import ZionAdminDiagnosticIncidents from "./ZionAdminDiagnosticIncidents";
+import ZionAdminDiagnosticIncidents, { type SchedulerAccess } from "./ZionAdminDiagnosticIncidents";
+import ZionAdminSchedulerFailures from "./ZionAdminSchedulerFailures";
 import {
   ensureFacebookSdkLoaded,
   classifyMetaEmbeddedSignupMessage,
@@ -1144,6 +1147,7 @@ function GlobalAlertsSection({
 }) {
   const [category, setCategory] = useState<"critical" | "ai" | "whatsapp" | "settings" | "structural">("critical");
   const [showAll, setShowAll] = useState(false);
+  const [schedulerAccess, setSchedulerAccess] = useState<SchedulerAccess>("checking");
   const storesWithOperationalIssues = stores.filter((store) => getOperationalSummary(store).hasPotentialPending);
   const aiErrors = selectRecentAiErrors(stores);
   const whatsappRecords = stores.flatMap((store) =>
@@ -1162,81 +1166,83 @@ function GlobalAlertsSection({
   const limit = showAll ? 60 : 5;
 
   return (
-    <section id="alerts" className="space-y-3 scroll-mt-4">
-      <header className="rounded-xl border border-[#2c4654] bg-[#111b24] px-4 py-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6ddae7]">Monitoramento</p>
-            <h2 className="mt-1 text-lg font-semibold text-white">Central de alertas</h2>
-            <p className="mt-1 text-xs text-[#9bb1bf]">Selecione uma categoria. Abra uma ocorrência para localizar a origem, identificar o problema e ver a orientação disponível.</p>
-          </div>
-          <span className="rounded-lg border border-[#305362] bg-[#142a35] px-3 py-1.5 text-xs text-[#b6e8f0]">{storesWithOperationalIssues.length} loja(s) com atenção no recorte</span>
+    <section id="alerts" className="zion-alerts space-y-3 scroll-mt-4">
+      <header className="zion-alert-monitor">
+        <div className="zion-alert-monitor-head flex flex-wrap items-start justify-between gap-3">
+          <div><h2>Monitoramento operacional</h2><p>Selecione uma categoria para consultar as ocorrências.</p></div>
+          <span className="zion-alert-attention">{storesWithOperationalIssues.length} loja(s) com atenção no recorte</span>
         </div>
-        <nav aria-label="Categorias de alertas" className="mt-3 flex flex-wrap gap-2">
-          {categories.map((tab)=><button key={tab.key} type="button" aria-pressed={category===tab.key}
-            onClick={()=>{setCategory(tab.key);setShowAll(false);}} className={`rounded-lg border px-3 py-2 text-[11px] font-semibold transition ${category===tab.key?"border-[#4dbed0] bg-[#164651] text-[#baf6ff]":"border-[#304552] bg-[#0b1720] text-[#a1b8c6] hover:border-cyan-400/35"}`}>
-            {tab.label} <span className="ml-1 opacity-70">{tab.count}</span>
-          </button>)}
+        <nav aria-label="Categorias de alertas" className="zion-alert-categories grid gap-3">
+          {categories.map((tab)=>{const icons: Record<typeof tab.key,AlertIconKind>={critical:"warning",ai:"brain",whatsapp:"whatsapp",settings:"settings",structural:"layers"};return <button key={tab.key} type="button" aria-pressed={category===tab.key}
+            onClick={()=>{setCategory(tab.key);setShowAll(false);}} className="zion-alert-category">
+            <span className="zion-alert-category-title"><span className="zion-alert-icon"><AlertIcon kind={icons[tab.key]}/></span><strong>{tab.label}</strong></span>
+            <span className="zion-alert-count">{tab.count}</span><span className="zion-alert-category-foot">{tab.key==="structural"?"Estruturas no recorte":tab.key==="ai"?"Registros no recorte":tab.key==="whatsapp"?(whatsappRecords.length?"Registros no recorte":"Lojas no recorte"):"Lojas no recorte"}<AlertIcon kind="chevron"/></span>
+          </button>})}
         </nav>
       </header>
-      <div className="rounded-xl border border-[#2d4654] bg-[#101923] p-3">
-        <ZionAdminDiagnosticIncidents stores={stores} />
-        {category === "critical" ? <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-white">Lojas que exigem verificação</h3>
-          <p className="text-[11px] text-[#90a7b5]">Uma pendência não significa necessariamente interrupção. Consulte os registros antes de agir.</p>
-          {storesWithOperationalIssues.length === 0 ? <p className="rounded-lg border border-[#31414d] p-3 text-xs text-[#9bb0bd]">Nenhuma loja sinalizada neste recorte.</p> :
-            storesWithOperationalIssues.slice(0,limit).map((store)=><details key={store.id} className="group rounded-lg border border-[#344550] bg-[#0b151d] p-3">
-              <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 text-xs text-[#e6f5f7]"><span className="font-semibold">{store.name} <span className="font-normal text-[#91a8b5]">· {getOperationalSummary(store).label}</span></span><span className="text-[#6bd1db] group-open:rotate-180">▾</span></summary>
-              <div className="mt-3 space-y-2 border-t border-[#30414d] pt-3 text-xs text-[#a8bfcb]">
-                <p><strong className="text-[#e1eef1]">Local:</strong> {store.organizationName} / loja {store.name}</p>
-                <p><strong className="text-[#e1eef1]">Identificador:</strong> <code className="break-all">{store.id}</code></p>
-                <p><strong className="text-[#e1eef1]">O que foi observado:</strong> {getOperationalSummary(store).details}</p>
-                <p><strong className="text-[#e1eef1]">Saúde:</strong> {getStoreOperationalHealthStateLabel(store.operationalHealth)}</p>
-                <p><strong className="text-[#e1eef1]">Onde verificar:</strong> aba Lojas → abrir esta loja → Saúde operacional ou Pendências.</p>
+      <div className="zion-alert-sections">
+        <ZionAdminDiagnosticIncidents stores={stores} onSchedulerAccess={setSchedulerAccess} />
+        {category === "critical" ? <div className="zion-alert-operational space-y-2">
+          <h3 className="text-sm font-semibold text-[#0C1730]">Lojas que exigem verificação</h3>
+          <p className="text-[11px] text-[#475569]">Uma pendência não significa necessariamente interrupção. Consulte os registros antes de agir.</p>
+          {storesWithOperationalIssues.length === 0 ? <p className="rounded-lg border border-[#DCE2EB] p-3 text-xs text-[#475569]">Nenhuma loja sinalizada neste recorte.</p> :
+            storesWithOperationalIssues.slice(0,limit).map((store)=><AlertDetails key={store.id} kind="warning" title={store.name} summary={<><span className="font-semibold">{store.name} <span className="font-normal text-[#475569]">· {getOperationalSummary(store).label}</span></span></>}>
+              <div className="mt-3 space-y-2 border-t border-[#DCE2EB] pt-3 text-xs text-[#475569]">
+                <p><strong className="text-[#475569]">Local:</strong> {store.organizationName} / loja {store.name}</p>
+                <p><strong className="text-[#475569]">Identificador:</strong> <code className="break-all">{store.id}</code></p>
+                <p><strong className="text-[#475569]">O que foi observado:</strong> {getOperationalSummary(store).details}</p>
+                <p><strong className="text-[#475569]">Saúde:</strong> {getStoreOperationalHealthStateLabel(store.operationalHealth)}</p>
+                <p><strong className="text-[#475569]">Onde verificar:</strong> aba Lojas → abrir esta loja → Saúde operacional ou Pendências.</p>
               </div>
-            </details>)}
+            </AlertDetails>)}
         </div> : null}
-        {category === "ai" ? <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-white">Erros registrados nas execuções de IA</h3>
-          {normalizeOverviewDataAvailability(availability) !== "available" ? <p className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-2 text-xs text-amber-200">A consulta pode estar parcial ou indisponível; não é possível concluir que os registros estejam completos.</p> : null}
-          {aiErrors.length === 0 ? <p className="text-xs text-[#96adbb]">Nenhuma ocorrência retornada nas fontes consultadas.</p> : aiErrors.slice(0,limit).map((event)=>{
+        {category === "ai" ? <div className="zion-alert-operational space-y-2">
+          <h3 className="text-sm font-semibold text-[#0C1730]">Erros registrados nas execuções de IA</h3>
+          {normalizeOverviewDataAvailability(availability) !== "available" ? <p className="rounded-lg border border-[#DCE2EB] bg-[#FFF7E8] p-2 text-xs text-[#92400E]">A consulta pode estar parcial ou indisponível; não é possível concluir que os registros estejam completos.</p> : null}
+          {aiErrors.length === 0 ? <p className="text-xs text-[#475569]">Nenhuma ocorrência retornada nas fontes consultadas.</p> : aiErrors.slice(0,limit).map((event)=>{
             const classification=classifyAiRunEvent(event);
             const guidance=getAiRunGuidance(classification,normalizeOverviewDataAvailability(availability));
-            return <details key={event.id} className="group rounded-lg border border-red-500/20 bg-red-500/[0.035] p-3">
-              <summary className="flex cursor-pointer list-none flex-wrap justify-between gap-2 text-xs text-[#edf4f7]"><span><span className="font-semibold text-red-200">Falha de IA</span> · {event.storeName || "Loja não identificada"} · {event.model || "modelo não registrado"}</span><span className="text-[#94b8c7]">{formatDateTime(event.createdAt || event.finishedAt)} ▾</span></summary>
-              <div className="mt-3 space-y-2 border-t border-red-500/15 pt-3 text-xs leading-5 text-[#b8cad3]">
-                <p><strong className="text-white">Onde aconteceu:</strong> loja {event.storeName || "não identificada"}, execução <code className="break-all">{event.id}</code></p>
-                <p><strong className="text-white">Qual IA:</strong> {event.model || "modelo não informado"}</p>
-                <p><strong className="text-white">O que aconteceu:</strong> {classification.situationLabel}</p>
-                <p><strong className="text-white">Causa:</strong> {shouldShowAiRunCause(classification) ? classification.causeLabel : "Não identificada pelos dados disponíveis; não é seguro deduzi-la."}</p>
-                <p><strong className="text-white">Detalhe registrado:</strong> {getReadableAiError(event.error)}</p>
-                <p className="rounded-lg border border-[#286278] bg-[#102936] p-2"><strong className="text-cyan-100">O que verificar:</strong> {guidance.statement}</p>
+            return <AlertDetails key={event.id} kind="brain" title={"Falha de IA"} summary={<><span><span className="font-semibold text-[#174C85]">Falha de IA</span> · {event.storeName || "Loja não identificada"} · {event.model || "modelo não registrado"}</span><span className="text-[#475569]">{formatDateTime(event.createdAt || event.finishedAt)}</span></>}>
+              <div className="mt-3 space-y-2 border-t border-[#DCE2EB] pt-3 text-xs leading-5 text-[#475569]">
+                <p><strong className="text-[#0C1730]">Onde aconteceu:</strong> loja {event.storeName || "não identificada"}, execução <code className="break-all">{event.id}</code></p>
+                <p><strong className="text-[#0C1730]">Qual IA:</strong> {event.model || "modelo não informado"}</p>
+                <p><strong className="text-[#0C1730]">O que aconteceu:</strong> {classification.situationLabel}</p>
+                <p><strong className="text-[#0C1730]">Causa:</strong> {shouldShowAiRunCause(classification) ? classification.causeLabel : "Não identificada pelos dados disponíveis; não é seguro deduzi-la."}</p>
+                <p><strong className="text-[#0C1730]">Detalhe registrado:</strong> {getReadableAiError(event.error)}</p>
+                <p className="rounded-lg border border-[#DCE2EB] bg-[#EDF4FF] p-2"><strong className="text-[#174C85]">O que verificar:</strong> {guidance.statement}</p>
               </div>
-            </details>;
+            </AlertDetails>;
           })}
         </div> : null}
-        {category === "whatsapp" ? <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-white">Ocorrências relacionadas ao WhatsApp</h3>
-          <p className="text-[11px] text-[#90a7b5]">Registros de erros locais; não são prova de falha na entrega externa ou indisponibilidade da Meta.</p>
-          {whatsappRecords.length > 0 ? whatsappRecords.slice(0,limit).map(({store,issue})=><details key={`${store.id}-${issue.id}`} className="group rounded-lg border border-[#305263] bg-[#0b151d] p-3">
-            <summary className="cursor-pointer text-xs text-[#e7f4f7]"><strong>{store.name}</strong> · {issue.label || "Evento WhatsApp com erro"} · {formatDateTime(issue.occurredAt)} ▾</summary>
-            <div className="mt-3 space-y-2 border-t border-[#28414f] pt-3 text-xs text-[#a8bdc9]">
-              <p><strong className="text-white">Origem:</strong> fila de entrada WhatsApp, loja {store.name}, organização {store.organizationName}</p>
-              <p><strong className="text-white">Local técnico:</strong> <code className="break-all">{issue.id}</code>{issue.externalEventId ? ` · evento externo ${issue.externalEventId}` : ""}</p>
-              <p><strong className="text-white">Problema:</strong> {issue.error || "Há ocorrência registrada, sem causa técnica identificada."}</p>
-              <p><strong className="text-white">Ação:</strong> {getPendingIssueResolutionHelp(issue)}</p>
+        {category === "whatsapp" ? <div className="zion-alert-operational space-y-2">
+          <h3 className="text-sm font-semibold text-[#0C1730]">Ocorrências relacionadas ao WhatsApp</h3>
+          <p className="text-[11px] text-[#475569]">Registros de erros locais; não são prova de falha na entrega externa ou indisponibilidade da Meta.</p>
+          {whatsappRecords.length > 0 ? whatsappRecords.slice(0,limit).map(({store,issue})=><AlertDetails key={`${store.id}-${issue.id}`} kind="whatsapp" title={store.name} summary={<><strong>{store.name}</strong> · {issue.label || "Evento WhatsApp com erro"} · {formatDateTime(issue.occurredAt)}</>}>
+            <div className="mt-3 space-y-2 border-t border-[#DCE2EB] pt-3 text-xs text-[#475569]">
+              <p><strong className="text-[#0C1730]">Origem:</strong> fila de entrada WhatsApp, loja {store.name}, organização {store.organizationName}</p>
+              <p><strong className="text-[#0C1730]">Local técnico:</strong> <code className="break-all">{issue.id}</code>{issue.externalEventId ? ` · evento externo ${issue.externalEventId}` : ""}</p>
+              <p><strong className="text-[#0C1730]">Problema:</strong> {issue.error || "Há ocorrência registrada, sem causa técnica identificada."}</p>
+              <p><strong className="text-[#0C1730]">Ação:</strong> {getPendingIssueResolutionHelp(issue)}</p>
             </div>
-          </details>) : whatsappStores.length > 0 ? whatsappStores.slice(0,limit).map((store)=><details key={store.id} className="rounded-lg border border-[#31505d] bg-[#0b151d] p-3"><summary className="cursor-pointer text-xs font-semibold text-[#d8e9ee]">{store.name} · {formatNumber(store.whatsappErrors)} erro(s) locais ▾</summary><p className="mt-2 text-xs text-[#a0b6c2]">Os detalhes individuais não vieram nesta consulta. Abra Lojas → {store.name} → Pendências para verificar a fonte.</p></details>) : <p className="text-xs text-[#9db4c2]">Nenhum erro do WhatsApp retornado neste recorte. A conectividade externa não foi verificada.</p>}
+          </AlertDetails>) : whatsappStores.length > 0 ? whatsappStores.slice(0,limit).map((store)=><AlertDetails key={store.id} kind="whatsapp" title={store.name} summary={<>{store.name} · {formatNumber(store.whatsappErrors)} erro(s) locais</>}><p className="mt-2 text-xs text-[#475569]">Os detalhes individuais não vieram nesta consulta. Abra Lojas → {store.name} → Pendências para verificar a fonte.</p></AlertDetails>) : <p className="text-xs text-[#475569]">Nenhum erro do WhatsApp retornado neste recorte. A conectividade externa não foi verificada.</p>}
         </div> : null}
-        {category === "settings" ? <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-white">Configurações que exigem ação</h3>
-          {configurationStores.length === 0 ? <p className="text-xs text-[#9db4c2]">Nenhuma configuração bloqueada ou em atenção nas lojas consultadas.</p> : configurationStores.slice(0,limit).map((store)=><details key={store.id} className="rounded-lg border border-amber-500/20 bg-[#0b151d] p-3"><summary className="cursor-pointer text-xs font-semibold text-[#e8f1f3]">{store.name} · {STORE_SETTINGS_READINESS_STATE_LABELS[store.settingsReadiness?.overall ?? "unknown"]} ▾</summary><div className="mt-2 space-y-1 text-xs text-[#afc3cc]"><p>Loja: {store.organizationName} / {store.name}</p>{(store.settingsReadiness?.issues ?? []).map((item)=><p key={`${item.family}-${item.code}`}>• {STORE_SETTINGS_READINESS_FAMILY_LABELS[item.family]}: {item.message}</p>)}<p>Onde corrigir: Lojas → abrir loja → Configurações.</p></div></details>)}
+        {category === "settings" ? <div className="zion-alert-operational space-y-2">
+          <h3 className="text-sm font-semibold text-[#0C1730]">Configurações que exigem ação</h3>
+          {configurationStores.length === 0 ? <p className="text-xs text-[#475569]">Nenhuma configuração bloqueada ou em atenção nas lojas consultadas.</p> : configurationStores.slice(0,limit).map((store)=><AlertDetails key={store.id} kind="settings" title={store.name} summary={<>{store.name} · {STORE_SETTINGS_READINESS_STATE_LABELS[store.settingsReadiness?.overall ?? "unknown"]}</>}><div className="mt-2 space-y-1 text-xs text-[#475569]"><p>Loja: {store.organizationName} / {store.name}</p>{(store.settingsReadiness?.issues ?? []).map((item)=><p key={`${item.family}-${item.code}`}>• {STORE_SETTINGS_READINESS_FAMILY_LABELS[item.family]}: {item.message}</p>)}<p>Onde corrigir: Lojas → abrir loja → Configurações.</p></div></AlertDetails>)}
         </div> : null}
-        {category === "structural" ? <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-white">Integridade estrutural</h3>
-          <p className="text-[11px] text-[#91a9b6]">Estruturas incompletas permanecem fora dos indicadores operacionais normais, mas são mostradas aqui para investigação.</p>
-          {orphanStores.length === 0 ? <p className="text-xs text-[#9db4c2]">Nenhuma estrutura fora da lista operacional neste recorte.</p> : orphanStores.slice(0,limit).map((orphan)=><details key={orphan.id} className="rounded-lg border border-amber-500/20 bg-[#0b151d] p-3"><summary className="cursor-pointer text-xs text-[#e8f3f5]">{orphan.name} · {getStoreIntegrityStateLabel(orphan.integrity)} ▾</summary><div className="mt-2 space-y-1 text-xs text-[#adbecc]"><p>Organização: {orphan.organizationName}</p><p>Store ID: <code className="break-all">{orphan.id}</code></p><p>Problema(s): {getStoreIntegrityIssueLabels(orphan.integrity).join(" · ") || "A integridade não pôde ser completamente verificada."}</p><p>Ação: confirmar proprietário, organização e assinatura antes de liberar operação.</p></div></details>)}
+        {category === "structural" ? <div className="zion-alert-operational space-y-2">
+          <h3 className="text-sm font-semibold text-[#0C1730]">Integridade estrutural</h3>
+          <p className="text-[11px] text-[#475569]">Estruturas incompletas permanecem fora dos indicadores operacionais normais, mas são mostradas aqui para investigação.</p>
+          {orphanStores.length === 0 ? <p className="text-xs text-[#475569]">Nenhuma estrutura fora da lista operacional neste recorte.</p> : orphanStores.slice(0,limit).map((orphan)=><AlertDetails key={orphan.id} kind="layers" title={orphan.name} summary={<>{orphan.name} · {getStoreIntegrityStateLabel(orphan.integrity)}</>}><div className="mt-2 space-y-1 text-xs text-[#475569]"><p>Organização: {orphan.organizationName}</p><p>Store ID: <code className="break-all">{orphan.id}</code></p><p>Problema(s): {getStoreIntegrityIssueLabels(orphan.integrity).join(" · ") || "A integridade não pôde ser completamente verificada."}</p><p>Ação: confirmar proprietário, organização e assinatura antes de liberar operação.</p></div></AlertDetails>)}
         </div> : null}
-        {((category === "ai" && aiErrors.length > 5) || (category === "critical" && storesWithOperationalIssues.length > 5) || (category === "whatsapp" && (whatsappRecords.length || whatsappStores.length) > 5) || (category === "settings" && configurationStores.length > 5) || (category === "structural" && orphanStores.length > 5)) ? <button className="mt-3 rounded-lg border border-[#438a99] bg-[#16404b] px-3 py-2 text-xs font-semibold text-cyan-100" onClick={()=>setShowAll((previous)=>!previous)} type="button">{showAll?"Mostrar menos":"Ver mais ocorrências"}</button>:null}
+        {((category === "ai" && aiErrors.length > 5) || (category === "critical" && storesWithOperationalIssues.length > 5) || (category === "whatsapp" && (whatsappRecords.length || whatsappStores.length) > 5) || (category === "settings" && configurationStores.length > 5) || (category === "structural" && orphanStores.length > 5)) ? <button className="zion-alert-action zion-alert-more" onClick={()=>setShowAll((previous)=>!previous)} type="button">{showAll?"Mostrar menos":"Ver mais ocorrências"}</button>:null}
+        <div className="zion-alert-operational zion-alert-scheduler-panel">
+          {schedulerAccess === "available" ? <ZionAdminSchedulerFailures /> : <section aria-label="Falhas de agendamento" className="zion-alert-scheduler space-y-2">
+            <h5 className="zion-alert-scheduler-title"><AlertIcon kind="calendar"/> Falhas de agendamento</h5>
+            <p>Histórico de tarefas automáticas, incluindo processamento do WhatsApp, IA e outras rotinas.</p>
+            <p role="status" className="zion-alert-scheduler-unavailable">{schedulerAccess === "checking" ? "Verificando disponibilidade do leitor de diagnósticos…" : schedulerAccess === "legacy" ? "Leitor anterior de IA ativo. O histórico de agendamentos exige o leitor unificado. Atualize os diagnósticos para verificar novamente." : "Leitor de diagnósticos indisponível. Não foi possível verificar os agendamentos. Atualize os diagnósticos para tentar novamente."}</p>
+          </section>}
+        </div>
       </div>
     </section>
   );
@@ -5613,7 +5619,7 @@ export default function ZionAdminDashboardClient({
   }
 
   return (
-    <main className={`min-h-screen overflow-x-clip ${selectedStore || activeGlobalSection === "overview" || activeGlobalSection === "stores" || activeGlobalSection === "agenda" ? "bg-[#F4F6FA] text-[#0F172A]" : "bg-[#080b10] text-[#f4f6fb]"}`}>
+    <main className={`min-h-screen overflow-x-clip ${selectedStore || activeGlobalSection === "overview" || activeGlobalSection === "stores" || activeGlobalSection === "agenda" || activeGlobalSection === "alerts" ? "bg-[#F4F6FA] text-[#0F172A]" : "bg-[#080b10] text-[#f4f6fb]"}`}>
       <div className="mx-auto grid min-h-screen max-w-none gap-0 lg:grid-cols-[218px_minmax(0,1fr)]">
         <aside className="zion-adm-sidebar border-b border-[#DCE2EB] bg-white p-4 text-[#0C1730] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:self-start lg:border-b-0 lg:border-r lg:px-3 lg:py-5">
           <div className="flex items-center gap-2.5 px-2 py-1">
@@ -5663,8 +5669,8 @@ export default function ZionAdminDashboardClient({
         {!selectedStore ? <header className="zion-adm-header flex flex-col gap-3 rounded-xl bg-[#F4F6FA] pb-2 text-[#0C1730] md:flex-row md:items-center md:justify-between">
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">ZION ADMINISTRADOR</div>
-            <h1 className="mt-1 text-[26px] font-bold leading-tight tracking-tight text-[#0C1730]">Dashboard de lojas</h1>
-            <p className="mt-1 text-xs text-[#475569]">Visão geral da operação de todas as lojas do ZION</p>
+            <h1 className="mt-1 text-[26px] font-bold leading-tight tracking-tight text-[#0C1730]">{activeGlobalSection === "alerts" ? "Central de alertas" : "Dashboard de lojas"}</h1>
+            <p className="mt-1 text-xs text-[#475569]">{activeGlobalSection === "alerts" ? "Monitoramento e diagnóstico das operações do ZION." : "Visão geral da operação de todas as lojas do ZION"}</p>
           </div>
 
           <div className="flex items-center gap-2 self-start md:self-auto">
@@ -5704,7 +5710,7 @@ export default function ZionAdminDashboardClient({
         ) : null}
 
         {!selectedStore && hasCountErrors ? (
-          <div className="rounded-2xl border border-amber-500/30 bg-[#FFF3DB] p-4 text-sm text-[#92400E]">
+          <div className={activeGlobalSection === "alerts" ? "zion-alert-overview-warning" : "rounded-2xl border border-amber-500/30 bg-[#FFF3DB] p-4 text-sm text-[#92400E]"}>
             Alguns indicadores não puderam ser carregados. A tela mostrou
             somente dados com origem confiável.
           </div>
