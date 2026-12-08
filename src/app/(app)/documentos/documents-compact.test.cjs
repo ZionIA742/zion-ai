@@ -104,7 +104,7 @@ test("real store or organization changes invalidate scoped identity",()=>{
 });
 
 test("compact list has bounded columns and ten documents per page",()=>{
-  assert.ok(source.includes("const pageSize=10"));
+  assert.ok(source.includes("const [pageSize,setPageSize]=useState(10)"));
   assert.ok(source.includes("<ul"));
   assert.ok(source.includes("<li"));
   assert.ok(source.includes("minmax(0,2fr)"));
@@ -112,7 +112,7 @@ test("compact list has bounded columns and ten documents per page",()=>{
   assert.ok(!source.includes("<table"));
   assert.ok(!source.includes("overflow-x-auto"));
   assert.ok(!source.includes("min-w-[850px]"));
-  assert.ok(!source.includes("const counts="));
+  assert.ok(source.includes("summarizeVisibleDocuments(summaryKey,kind,filterDocumentOrigin(filterStoredDocuments(state.rows),origin))"));
 });
 
 
@@ -963,3 +963,37 @@ test("native PDF navigation preserves exact scope and version",()=>{
     }
   );
 }
+
+
+test("numbered pagination is bounded, includes current and endpoints",()=>{
+  const pages=exportsObject.documentPageNumbers;
+  assert.deepEqual(pages(0,7),[0,1,2,3,4,5,6]);
+  for(const count of [1,2,7,8,10,50,400])for(let page=0;page<count;page++){
+    const result=pages(page,count);
+    const numbers=result.filter(x=>typeof x==="number");
+    assert.equal(numbers[0],0);
+    assert.equal(numbers.at(-1),count-1);
+    assert.ok(numbers.includes(page));
+    assert.ok(result.length<=9);
+    assert.equal(new Set(result).size,result.length);
+    assert.ok(numbers.every((x,i)=>i===0||x>numbers[i-1]));
+  }
+});
+test("tab totals use only supplied scoped results, never invent other categories",()=>{
+  const count=exportsObject.summarizeVisibleDocuments;
+  const quote={kind:"quote"},contract={kind:"contract"};
+  assert.deepEqual(count("a","all",[quote,quote,contract]),{key:"a",all:3,quote:2,contract:1});
+  assert.deepEqual(count("b","quote",[quote]),{key:"b",all:null,quote:1,contract:null});
+  assert.deepEqual(count("c","contract",[]),{key:"c",all:null,quote:null,contract:0});
+});
+
+// The visual release must never invoke a not-yet-installed document writer.
+test("three new share controls remain genuinely disabled in the visual-only release",()=>{
+  for(const action of ["lead","responsible","phone"]){
+    const m=source.match(new RegExp('<button[^>]*data-zion-document-action="'+action+'"[^>]*>','s'));
+    assert.ok(m,action);
+    assert.match(m[0],/\bdisabled\b/);
+    assert.doesNotMatch(m[0],/onClick/);
+  }
+  assert.ok(!source.includes('import DocumentShareActions'));
+});

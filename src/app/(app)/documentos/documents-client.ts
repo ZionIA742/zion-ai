@@ -26,6 +26,18 @@ export type DocumentFilters = {
   before?: string;
 };
 
+export type ResponsibleDeliveryStatus = "sent" | "not_sent" | "processing" | "failed" | "unknown";
+
+export function responsibleDeliveryPresentation(status: ResponsibleDeliveryStatus | undefined) {
+  switch (status) {
+    case "sent": return { label: "Enviado", title: "Envio ao responsável aceito pelo transporte; não comprova entrega ou leitura.", tone: "bg-[#E7F8EE] text-[#15803D]", path: "m8 12 3 3 5-6" };
+    case "not_sent": return { label: "Não enviado", title: "Operação registrada bloqueada, sem aceitação comprovada no histórico consultado.", tone: "bg-[#E8EDF5] text-[#475569]", path: "M8 12h8" };
+    case "processing": return { label: "Em processamento", title: "Operação registrada ou iniciada; aceitação ainda não comprovada.", tone: "bg-[#E7EFFD] text-[#073B66]", path: "M12 7v5l3 2" };
+    case "failed": return { label: "Falha no envio", title: "Falha registrada; sem aceitação comprovada no histórico consultado.", tone: "bg-[#FDECEC] text-[#B91C1C]", path: "m9 9 6 6m0-6-6 6" };
+    default: return { label: "Não confirmado", title: "Histórico ausente, incompleto, indisponível ou incerto; não comprova ausência de envio.", tone: "bg-[#FFF0D5] text-[#B45309]", path: "M12 7v5m0 4h.01" };
+  }
+}
+
 export type DocumentItem = {
   kind: DocumentKind;
   id: string;
@@ -40,6 +52,7 @@ export type DocumentItem = {
   origin: DocumentOrigin;
   humanEditEligible: boolean;
   pdfState: PdfState;
+  responsibleDeliveryStatus?: ResponsibleDeliveryStatus;
   currentVersion: {
     id: string;
     versionNumber: number | null;
@@ -158,6 +171,8 @@ function isDocument(
     !["human","legacy","manual_contract_marker","unknown"]
       .includes(String(row.origin)) ||
     typeof row.humanEditEligible !== "boolean" ||
+    (row.responsibleDeliveryStatus !== undefined &&
+      !["sent", "not_sent", "processing", "failed", "unknown"].includes(row.responsibleDeliveryStatus as string)) ||
     !["metadata_ready","metadata_incomplete",
       "no_version","version_inconsistent"]
       .includes(String(row.pdfState))

@@ -67,6 +67,15 @@ function getFollowupRowsRenderBlock(source: string) {
 
 const tests: TestCase[] = [
   {
+    name: "visual release removes redundant follow-up controls without changing the reader",
+    run: () => {
+      const source = readPageSource();
+      assert.equal(source.includes("Limpar filtros adicionais"), false);
+      assert.equal(source.includes("Resumo dos registros atuais"), false);
+      assert.equal(source.includes('"panel_list_followup_opportunity_candidates_scoped_v4"'), true);
+    },
+  },
+  {
     name: "follow-up candidate row preserves canonical opportunity identity",
     run: () => {
       const block = getFollowupCandidateRowBlock(readPageSource());
