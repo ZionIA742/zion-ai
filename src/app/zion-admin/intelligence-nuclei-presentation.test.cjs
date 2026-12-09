@@ -36,8 +36,86 @@ test("UI uses one read on explicit consultation and invalidates stale projection
 test("canonical distributions render percentages and do not plot missing evidence",()=>{const e=fixture("commercial-performance");e.projection.global.current.stageDistributionPercent.quoteStageRecords=val(25);e.projection.global.current.stageDistributionPercent.newLeadStageRecords=missing();const c=cards(e);const quote=c.find(x=>x.id.endsWith("stageDistributionPercent.quoteStageRecords"));assert.equal(quote.percent,25);assert.equal(quote.value,"25%");assert.equal(c.find(x=>x.id.endsWith("stageDistributionPercent.newLeadStageRecords")).percent,undefined);e.projection.global.current.stageDistributionPercent.quoteStageRecords=val(101);assert.throws(()=>cards(e));});
 test("product actors preserve overlapping evidence and reject out of range",()=>{const e=fixture("product-usage");e.projection.features[0].humanActivityObservedStores=1;e.projection.features[0].aiActivityObservedStores=1;assert.equal(cards(e).find(x=>x.id==="crm.humanActivity").value,"1");assert.equal(cards(e).find(x=>x.id==="crm.aiActivity").value,"1");e.projection.features[0].aiActivityObservedStores=2;assert.throws(()=>cards(e));});
 test("functional breakdowns retain canonical current and period paths",()=>{for(const [tab,path] of [["conversation-quality","global.current.humanControl"],["conversation-quality","global.current.waiting"],["commercial-performance","global.historical.earlyTransitionDistributionPercent"],["security","global.administrativeAudit.outcomeDistributionPercent"],["continuous-improvement","global.operationalRecovery"],["whatsapp-meta","global.current"]])assert.ok(p.NUCLEUS_PRESENTATION_DESCRIPTORS[tab].some(g=>g[1]===path));});
-test("UI percent chart uses validated value and does not consult another route",()=>{const s=fs.readFileSync(path.join(__dirname,"ZionAdminIntelligenceSection.tsx"),"utf8");assert.match(s,/item\.percent !== undefined/);assert.match(s,/<progress[^>]+max=\{100\}[^>]+value=\{item\.percent\}/);assert.equal((s.match(/await fetchNucleus\(/g)||[]).length,1);});
+test("UI percent chart uses validated value and does not consult another route",()=>{const s=fs.readFileSync(path.join(__dirname,"ZionAdminIntelligenceSection.tsx"),"utf8");const visual=fs.readFileSync(path.join(__dirname,"ZionAdminIntelligenceVisual.tsx"),"utf8");assert.match(s,/<Groups groups=\{nucleusGroups\}/);assert.match(visual,/item\.percent !== undefined/);assert.match(visual,/<progress[^>]+max=\{100\}[^>]+value=\{item\.percent\}/);assert.equal((s.match(/await fetchNucleus\(/g)||[]).length,1);});
 
 test("all feature adoption and observed rates use 0–100 percentage units",()=>{const e=fixture("product-usage");for(const f of e.projection.features){for(const key of ["observedStoreRate","adoptionLowerBound"]){for(const n of [0,50,100]){f[key]=val(n);const c=cards(e).find(x=>x.id===f.featureId+"."+key);assert.equal(c.value,n+"%");assert.equal(c.percent,n);}f[key]={value:50,availability:"partial",reason:"RECORDED_ONLY"};assert.equal(cards(e).find(x=>x.id===f.featureId+"."+key).status,"Parcial");for(const n of [-1,101,NaN,Infinity]){f[key]=val(n);assert.throws(()=>cards(e));}f[key]=missing();const c=cards(e).find(x=>x.id===f.featureId+"."+key);assert.equal(c.value,"—");assert.equal(c.percent,undefined);}}});
 
 test("coverage detail preserves administrative scope, selected evidence and strict validation",()=>{for(const tab of ["ai-performance","security","continuous-improvement","whatsapp-meta"]){for(const individual of [false,true]){const e=fixture(tab,individual),c=cards(e),ids=c.map(x=>x.id);for(const [,path,fields] of p.COVERAGE_DETAIL_DESCRIPTORS[tab])for(const key of Object.keys(fields)){const id=(tab==="ai-performance"?"all.":"")+path+"."+key;assert.equal(ids.includes(id),tab==="ai-performance"||!individual);if(ids.includes(id)&&key.endsWith("Percent"))assert.equal(c.find(x=>x.id===id).percent,1);}}}const e=fixture("security");delete e.projection.globalOnlyAudit.invalidScope.counts.deniedRecords;assert.throws(()=>cards(e));});
+
+// Metadata is compared to the real presenter, not rendered as a fake response.
+test("R2.2 pending inventory has names, unique IDs and no observations in both scopes",()=>{
+ for(const tab of ["product-usage",...Object.keys(p.NUCLEUS_PRESENTATION_DESCRIPTORS)])for(const globalScope of [true,false])for(const status of ["Aguardando consulta","Consultando...","Consulta não confirmada"]){
+  const groups=p.describePendingNucleus(tab,globalScope,status),cards=groups.flatMap(g=>g.cards);
+  assert.ok(groups.length>=4&&groups.every(g=>g.title&&g.cards.length));assert.equal(cards.length,new Set(cards.map(c=>c.id)).size);
+  assert.ok(cards.every(c=>c.label&&c.value==="—"&&c.status===status&&c.reason===null&&c.percent===undefined&&c.detail===undefined));
+  const actual=p.presentNucleus(fixture(tab,!globalScope)).groups.flatMap(g=>g.cards);
+  const expected=new Map(cards.map(c=>[c.id,c.label]));
+  for(const c of actual)if(!c.id.includes("test_signal")&&!c.id.startsWith("deferred."))assert.equal(expected.get(c.id),c.label,c.id);
+  if(!globalScope)assert.ok(cards.every(c=>! /^(globalAudit|globalDiagnostics|globalWebhooks|globalOnly|capturePipeline)/.test(c.id)));
+ }
+});
+test("R2.2 AI primary five and feature inventory are available without a read",()=>{
+ const ai=p.describePendingNucleus("ai-performance",true,"Aguardando consulta").flatMap(g=>g.cards);
+ for(const id of ["all.executions.recorded","all.executions.successRatePercent","all.costs.recordedUsd","all.tokens.total","all.executions.completedFailed"])assert.ok(ai.some(c=>c.id===id),id);
+ const usage=p.describePendingNucleus("product-usage",true,"Aguardando consulta");assert.equal(usage.length,12);assert.ok(usage.some(g=>g.title==="CRM"&&g.cards.some(c=>c.id==="crm.leads_created.recordedEvents")));assert.ok(usage.some(g=>g.title.includes("PDF")&&g.cards.length===2));
+});
+
+// Structural rendering audit: actual Section -> Groups -> GroupCard -> detail pages.
+// Synthetic fixtures live only in this test; no effect, transport or browser is invoked.
+test("R2.3 structural parity of canonical cards through actual UI groups and detail pagination",()=>{
+ const oldTs=require.extensions[".ts"];let state=[],i=0;
+ const jsx=(type,props,key)=>({type,props:props||{},key});
+ const react={useState:init=>[i<state.length?state[i++]:(i++,typeof init==="function"?init():init),()=>{}],useRef:v=>({current:v}),useEffect:()=>{},useId:()=>"audit-id"};
+ const jsxRuntime={jsx,jsxs:jsx,Fragment:Symbol("Fragment")};
+ const trans=(f)=>ts.transpileModule(fs.readFileSync(f,"utf8"),{fileName:f,compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText;
+ const load=(n,overrides={})=>{const f=path.join(__dirname,n);const mod={exports:{}};new Function("require","module","exports",trans(f))(id=>id==="react"?react:id==="react/jsx-runtime"?jsxRuntime:Object.prototype.hasOwnProperty.call(overrides,id)?overrides[id]:require(id),mod,mod.exports);return mod.exports;};
+ const find=(node,pred,out=[])=>{if(Array.isArray(node)){for(const child of node)find(child,pred,out);}else if(node&&typeof node==="object"&&node.props){if(pred(node))out.push(node);find(node.props.children,pred,out);}return out;};
+ const render=(fn,props,states=[])=>{state=states;i=0;return fn(props);};
+ const ids=cards=>[...new Set(cards.map(c=>c.id))].sort();
+ try{
+  require.extensions[".ts"]=(m,f)=>m._compile(trans(f),f);
+  const v=load("ZionAdminIntelligenceVisual.tsx",{"./ZionAdminAlertsVisual":{AlertIcon:()=>null}});
+  const Section=load("ZionAdminIntelligenceSection.tsx",{"./ZionAdminIntelligenceVisual":v,"./ZionAdminInsightHistory":{default:()=>null}}).default;
+  const audit=(groups,expected)=>{
+   const byId=new Map(expected.map(c=>[c.id,c])); const found=[];
+   for(const c of expected){const label=v.metricLabel(c);assert.ok(label.trim(),c.id);
+    if(c.label.startsWith("test_signal —")||c.id==="deferred.notEstablished")continue;
+    assert.doesNotMatch(label,/^(?:Indicador|Sinal) sem título cadastrado/,c.id);
+    assert.doesNotMatch(label,/^[a-z][a-z0-9]*[A-Z][A-Za-z0-9]*$|^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$/,c.id);
+   }
+
+   const groupTree=render(v.Groups,{groups});const triggers=find(groupTree,x=>x.type===v.GroupCard);
+   for(const node of triggers){const g=node.props.group;for(let page=0;page<v.pageItems(g.cards,0).pages;page++){
+    const tree=render(v.GroupCard,{group:g},[true,page,"indicators"]);const dlg=find(tree,x=>x.type===v.DetailDialog)[0];assert.ok(dlg,g.title);
+    const metricNodes=find(dlg,x=>x.type===v.Metric);assert.ok(metricNodes.length<=5);
+    for(const m of metricNodes){const item=m.props.item;assert.ok(byId.has(item.id),item.id);assert.deepEqual(item,byId.get(item.id));found.push(item);}
+    if(g.cards.length>5)assert.ok(dlg.props.footerExtra,"pagination missing: "+g.title);
+    const coverage=render(v.GroupCard,{group:g},[true,page,"coverage"]);const details=find(coverage,x=>x.props.className==="zi-metric");assert.equal(details.length,metricNodes.length,g.title);
+   }}
+   assert.deepEqual(ids(found),ids(expected));return {groups:triggers.length,positions:found.length,unique:ids(found).length};
+  };
+  const overviewIds=require("./intelligence-client.ts").OVERVIEW_METRIC_IDS;
+  const metricDefinition=require("./comparison-metrics.ts").getComparisonMetricDefinition;
+  const stores=[{id:"00000000-0000-4000-8000-000000000001",name:"Fixture",organizationName:"Fixture"}];
+  const period={preset:"last_30_days"}, now=Date.parse("2026-12-08T12:00:00Z");
+  const states=(tab,storeId,snapshot,nucleus)=>[tab,false,storeId,"",period,snapshot,nucleus,false,"",null,null,false,false,null,0,now];
+  for(const individual of [false,true]){
+   const storeId=individual?stores[0].id:"";
+   const pendingTree=render(Section,{stores,onClose:()=>{}},states("overview",storeId,null,null));
+   const overviewGroups=find(pendingTree,x=>x.type===v.Groups)[0].props.groups;
+   const expectedOverview=[...overviewIds.map(id=>p.pendingCard(id,metricDefinition(id).label,"Aguardando consulta")),p.pendingCard("coverage.eligible","Lojas elegíveis","Aguardando consulta"),p.pendingCard("coverage.selected","Lojas selecionadas","Aguardando consulta")];
+   const o=audit(overviewGroups,expectedOverview);console.log(`PARITY|overview|${individual?"store":"global"}|pending|GROUPS=${o.groups}|UNIQUE=${o.unique}|POSITIONS=${o.positions}|PASS`);
+   const snapshot={scope:individual?{kind:"store",storeId}:{kind:"global"},period:null,asOf:new Date(now).toISOString(),eligibleStoreCount:1,selectedStoreCount:1,metrics:Object.fromEntries(overviewIds.map(id=>[id,{metric:{value:0,availability:"available",reason:null},coverage:{availableStores:1,eligibleStores:1},sourceLimitation:null}]))};
+   const actualTree=render(Section,{stores,onClose:()=>{}},states("overview",storeId,snapshot,null));const actualGroups=find(actualTree,x=>x.type===v.Groups)[0].props.groups;
+   const expectedActual=actualGroups.flatMap(g=>g.cards);assert.deepEqual(ids(expectedActual),ids(expectedOverview));const ao=audit(actualGroups,expectedActual);console.log(`PARITY|overview|${individual?"store":"global"}|fixture|UNIQUE=${ao.unique}|PASS`);
+   for(const tab of ["product-usage",...Object.keys(p.NUCLEUS_PRESENTATION_DESCRIPTORS)]){
+    const pending=p.describePendingNucleus(tab,!individual,"Aguardando consulta");const tree=render(Section,{stores,onClose:()=>{}},states(tab,storeId,null,null));
+    const pendingGroups=find(tree,x=>x.type===v.Groups)[0].props.groups;const pendingCards=pending.flatMap(g=>g.cards);
+    const a=audit(pendingGroups,pendingCards);console.log(`PARITY|${tab}|${individual?"store":"global"}|pending|GROUPS=${a.groups}|UNIQUE=${a.unique}|POSITIONS=${a.positions}|PASS`);
+    const envelope={...fixture(tab,individual),asOf:new Date(now).toISOString(),period:null,selectedStoreCount:1};
+    const presentation=p.presentNucleus(envelope);const dataTree=render(Section,{stores,onClose:()=>{}},states(tab,storeId,null,{envelope,presentation}));
+    const dataGroups=find(dataTree,x=>x.type===v.Groups)[0].props.groups;const b=audit(dataGroups,presentation.groups.flatMap(g=>g.cards));console.log(`PARITY|${tab}|${individual?"store":"global"}|fixture|GROUPS=${b.groups}|UNIQUE=${b.unique}|POSITIONS=${b.positions}|PASS`);
+   }
+  }
+ }finally{if(oldTs)require.extensions[".ts"]=oldTs;else delete require.extensions[".ts"];}
+});

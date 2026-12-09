@@ -707,3 +707,46 @@ export function presentNucleus(e:NucleusEnvelope):NucleusPresentation{
  }
  return {groups:gs,note:notes[e.tab]};
 }
+
+// R2.2: display metadata only. This is not an envelope or a measured observation.
+// Static feature signals and deferred IDs are copied from the guarded canonical inventories.
+const pendingFeatureSignals: Readonly<Record<string,readonly string[]>> = {"crm":["leads_created","opportunities_created"],"follow_up":["followup_events_recorded"],"quotes":["quotes_created","quotes_sent_recorded","human_quote_customer_sends","quote_pdf_versions_recorded"],"contracts":["contracts_completed","contract_pdf_versions_recorded"],"documents":[],"catalog":["catalog_quote_items_recorded"],"sales_ai":["sales_ai_messages"],"assistant_ai":["assistant_messages","assistant_incoming_messages"],"agenda":["appointments_created"],"whatsapp":["whatsapp_incoming_recorded","whatsapp_accepted_recorded"],"commercial_finance":["payment_events_recorded"]};
+const pendingPdfSignals = ["quote_pdf_versions_recorded","contract_pdf_versions_recorded"];
+const pendingDeferredIds: Readonly<Partial<Record<NucleusTab,readonly string[]>>> = {"commercial-performance":["salesCompleted","salesRevenueCents","averageTicketCents","commercialConversionRate","opportunityReopenings","newCommercialCycles","confirmedPaymentCents","reversedPaymentCents","netPaymentCents","settledPaymentObligations","acceptedCommercialProposals","completedInstallationsDeliveries","postSalePerformance","completedCommercialOpportunities","commercialLossRate","salesGoalAttainmentPercent"],"security":["securityIncidents","securityIncidentSeverityDistribution","confirmedCrossStoreViolations","unauthorizedAccessAttempts","currentAuthenticationCoveragePercent","effectiveAccessViolations","rowLevelSecurityViolations","credentialExposureIncidents"],"continuous-improvement":["storeSatisfaction","featureRequests","perceivedProductQuality","financialImpactOfFailures","definitiveImprovementEffectiveness","completeDiagnosticCoveragePercent","crossStoreIdenticalRootCauseCount","perStoreCapturePipelineHealth","currentOperationalImpact"],"whatsapp-meta":["liveMetaConnectivity","historicalConnectionUptimePercent","historicalWabaTransitions","completeHistoricalSendFailures","completeWebhookReceptionCoveragePercent","providerDeliveryEventCount","verifiedDocumentShareTransport","metaAccountQualityRating","completePhysicalMessageVolume","confirmedCurrentCustomerImpact"]};
+const pendingFeatureFields = {"observed":"Lojas com atividade registrada","none":"Lojas sem atividade registrada","insufficient":"Lojas com evidência insuficiente","recurring":"Lojas com recorrência observada","observedStoreRate":"Taxa de atividade registrada (valor canônico)","adoptionLowerBound":"Limite inferior de adoção (valor canônico)","humanActivity":"Lojas com atividade humana observada","aiActivity":"Lojas com atividade de IA observada","unspecifiedActivity":"Lojas com atividade sem autoria especificada"};
+const pendingIdentification = {explicitRecorded:"Identificação explícita",candidateRecorded:"Identificação candidata",conflictingRecorded:"Conflitos",unclassifiedRecorded:"Sem classificação",explicitRecordedCoveragePercent:"Cobertura de identificação explícita",explicitCompletedCoveragePercent:"Cobertura de identificação nas concluídas",unresolvedRecorded:"Execuções sem identificação explícita",unclassifiedCompletedFailures:"Falhas sem classificação",unresolvedCompletedFailures:"Falhas sem identificação explícita"};
+const pendingGlobal: Readonly<Partial<Record<NucleusTab,Descriptor>>> = {
+  "security": ["Auditoria global — sem atribuição exclusiva a loja","globalAudit",{storeAttributed:"Atribuída a loja",organizationOnly:"Somente organização",unattributed:"Sem atribuição",invalidScope:"Escopo inválido"}],
+  "continuous-improvement": ["Atribuição global das ocorrências — período","globalDiagnostics",{storeAttributed:"Atribuídas a lojas",organizationOnly:"Somente organizações",systemOnly:"Somente sistema"}],
+  "whatsapp-meta": ["Webhooks globais — período","globalWebhooks",{unattributedWebhookRecords:"Sem atribuição",organizationOnlyWebhookRecords:"Somente organização",invalidStoreScopeWebhookRecords:"Escopo de loja inválido"}],
+};
+export function pendingCard(id:string,label:string,status:string):Card {
+ return {id,label,value:"—",status,reason:null};
+}
+export function describePendingNucleus(tab:NucleusTab,globalScope:boolean,status:string):readonly NucleusGroup[] {
+ const groups:NucleusGroup[]=[];
+ const add=(title:string,path:string,fields:Readonly<Record<string,string>>)=>{
+  groups.push({title,cards:Object.entries(fields).map(([key,label])=>pendingCard(path+"."+key,label,status))});
+ };
+ if(tab==="product-usage"){
+  for(const [id,title] of Object.entries(featureLabels)){
+   const cards=Object.entries(pendingFeatureFields).map(([key,label])=>pendingCard(id+"."+key,label,status));
+   for(const sid of pendingFeatureSignals[id]??[])cards.push(pendingCard(id+"."+sid+".recordedEvents",sid+" — eventos registrados",status),pendingCard(id+"."+sid+".recordedStoreDays",sid+" — dias-loja registrados",status));
+   groups.push({title,cards});
+  }
+  groups.push({title:"Produção de PDF (não uso da interface)",cards:pendingPdfSignals.map(id=>pendingCard("pdf."+id,id+" — PDFs registrados",status))});
+ }else{
+  for(const [title,path,fields] of NUCLEUS_PRESENTATION_DESCRIPTORS[tab])add(title,path,fields);
+  if(tab==="ai-performance"){
+   for(const [id,label] of Object.entries(aiLabels))for(const [title,path,fields] of AI_PRESENTATION_DESCRIPTORS)add(label+" — "+title,id+"."+path,fields);
+   for(const [title,path,fields] of COVERAGE_DETAIL_DESCRIPTORS[tab]??[])add("Todas as execuções — "+title,"all."+path,fields);
+   add("Identificação das IAs","identification",pendingIdentification);
+  }else if(globalScope){
+   const descriptor=pendingGlobal[tab];if(descriptor)add(...descriptor);
+   for(const descriptor of COVERAGE_DETAIL_DESCRIPTORS[tab]??[])add(...descriptor);
+  }
+  const deferred=pendingDeferredIds[tab];
+  if(deferred?.length)groups.push({title:"Indicadores sem autoridade disponível",cards:deferred.map(id=>pendingCard("deferred."+id,id,status))});
+ }
+ return groups;
+}

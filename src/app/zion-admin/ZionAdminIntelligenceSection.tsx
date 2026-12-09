@@ -5,25 +5,44 @@ import { COMPARISON_PRESETS, getComparisonLocalDate, type ComparisonPeriodReques
 import { COMPARISON_PERIOD_LABELS, filterComparisonStores, type ComparisonStoreOption } from "./comparison-selection";
 import { getComparisonMetricDefinition } from "./comparison-metrics";
 import { formatMetricValue, formatCalendarDate, metricStatus } from "./comparison-results";
-import { makeOverviewRequest, fetchOverview, fetchRefreshStatus, requestManualRefresh, type OverviewResult, type RefreshStatus, type StatusResult, type ManualResult } from "./intelligence-client";
+import { OVERVIEW_METRIC_IDS, makeOverviewRequest, fetchOverview, fetchRefreshStatus, requestManualRefresh, type OverviewResult, type RefreshStatus, type StatusResult, type ManualResult } from "./intelligence-client";
 import { fetchNucleus, isNucleusTab, makeNucleusRequest, type NucleusEnvelope } from "./intelligence-nuclei-client";
-import { presentNucleus, type NucleusPresentation } from "./intelligence-nuclei-presentation";
+import { presentNucleus, describePendingNucleus, pendingCard, type NucleusPresentation } from "./intelligence-nuclei-presentation";
 import { manualBlockReason, manualMessage, nextLocalCooldown, lastSuccessLabel, INTELLIGENCE_TABS } from "./intelligence-ui-state";
 
+import { INTELLIGENCE_SCOPED_CSS } from "./admin-intelligence-light-runtime";
+import {IntelIcon, IconTile, TabIcon, Highlights, Groups, ContextDetails, decorateGroups, type VisualCard, type VisualGroup} from "./ZionAdminIntelligenceVisual";
 import ZionAdminInsightHistory from "./ZionAdminInsightHistory";
 import { historyRange } from "./intelligence-history-client";
 
 type Props = { stores: ComparisonStoreOption[]; onClose: () => void };
 type Tab = typeof INTELLIGENCE_TABS[number][0];
-const field = "w-full rounded border border-zinc-300 bg-white p-2 text-sm text-zinc-900";
-const button = "rounded border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 disabled:opacity-50";
-const primary = "rounded bg-blue-700 px-3 py-2 text-sm text-white disabled:opacity-50";
+const field = "zi-field";
+const button = "zi-button";
+const primary = "zi-primary";
 const formatClock = (value: string | null) => value ? new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "medium", timeZone: "America/Sao_Paulo" }).format(new Date(value)) : "Não registrada";
 // A write already in flight remains single-flight even if the section is remounted.
 let manualInFlight = false;
 
-export default function ZionAdminIntelligenceSection({ stores, onClose }: Props) {
+export default function ZionAdminIntelligenceSection({ stores }: Props) {
   const [tab, setTab] = useState<Tab>("overview");
+  const styleRoot = useRef<HTMLElement>(null);
+  const [styleFailed, setStyleFailed] = useState(false);
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const root = styleRoot.current;
+      const tabs = root?.querySelector<HTMLElement>(".zi-tabs");
+      const update = root?.querySelector<HTMLElement>(".zi-update");
+      if (!root || !tabs || !update) return;
+      const applied = getComputedStyle(root).display === "grid" &&
+        getComputedStyle(tabs).display === "grid" &&
+        getComputedStyle(update).display === "flex" &&
+        parseFloat(getComputedStyle(update).borderTopWidth) > 0;
+      root.dataset.zionIntelligenceStyle = applied ? "pass" : "fail";
+      setStyleFailed(!applied);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [tab]);
   const [storeId, setStoreId] = useState("");
   const [search, setSearch] = useState("");
   const [period, setPeriod] = useState<ComparisonPeriodRequest>({ preset: "last_30_days" });
@@ -117,31 +136,57 @@ export default function ZionAdminIntelligenceSection({ stores, onClose }: Props)
     }
   }
   const remaining = Math.max(0, Math.ceil((cooldownUntil - clock) / 1000));
+  const pendingStatus=busy?"Consultando...":error?"Consulta não confirmada":"Aguardando consulta";
+  const overviewCards: VisualCard[] = snapshot ? Object.entries(snapshot.metrics).map(([id,item])=>{
+    const definition=getComparisonMetricDefinition(id as keyof OverviewResult["metrics"]);
+    return {id,label:definition.label,value:formatMetricValue(definition,item.metric.value),status:metricStatus(item.metric),reason:item.metric.reason??null,detail:`Cobertura: ${item.coverage.availableStores} de ${item.coverage.eligibleStores} lojas completas${item.sourceLimitation ? ` · Limitação: ${item.sourceLimitation}` : ""}`};
+  }):OVERVIEW_METRIC_IDS.map(id=>pendingCard(id,getComparisonMetricDefinition(id).label,pendingStatus));
+  const groupBy=(title:string,ids:string[],icon:VisualGroup["icon"],description:string):VisualGroup=>({title,icon,description,cards:ids.flatMap(id=>overviewCards.filter(c=>c.id===id))});
+  const overviewGroups=[
+    groupBy("Desempenho comercial",["leads_created","opportunities_created","quotes_created","quotes_sent_recorded","human_quote_customer_sends","contracts_completed","payment_confirmed_cents","payment_reversed_cents","payment_net_cents"],"chart","Vendas e oportunidades"),
+    groupBy("Saúde operacional",["ai_runs_recorded","ai_runs_succeeded","ai_runs_failed","diagnostic_occurrences","operational_tasks_created","appointments_created"],"gauge","Execuções e operação"),
+    groupBy("Resumo de IA",["sales_ai_messages","assistant_messages","assistant_incoming_messages","ai_runs_with_cost","ai_tokens_total"],"spark","Atividade e consumo registrados")
+  ];
+  const remainingCards=overviewCards.filter(c=>!overviewGroups.some(g=>g.cards.some(item=>item.id===c.id)));
+  const coverageGroup:VisualGroup={title:"Cobertura das fontes",icon:"database",description:"Lojas elegíveis e selecionadas; cobertura por indicador nos detalhes.",cards:snapshot?[{id:"coverage.eligible",label:"Lojas elegíveis",value:String(snapshot.eligibleStoreCount),status:"Registro disponível",reason:null},{id:"coverage.selected",label:"Lojas selecionadas",value:String(snapshot.selectedStoreCount),status:"Registro disponível",reason:null}]:[pendingCard("coverage.eligible","Lojas elegíveis",pendingStatus),pendingCard("coverage.selected","Lojas selecionadas",pendingStatus)]};
+  const allOverviewGroups=[...overviewGroups,coverageGroup,...(remainingCards.length?[{title:"Outros indicadores",cards:remainingCards}]:[])];
+  const originalNucleusGroups=nucleus?.presentation.groups??(isNucleusTab(tab)?describePendingNucleus(tab,!storeId,pendingStatus):[]);
+  const aiModuleDefinitions: {title:string;icon:VisualGroup["icon"];description:string;prefixes:string[]}[]=[
+    {title:"Operação das IAs",icon:"activity",description:"Volume, conclusões e estabilidade das execuções.",prefixes:["all.executions."]},
+    {title:"Custos e tokens",icon:"database",description:"Custos registrados, consumo e cobertura.",prefixes:["all.costs.","all.tokens."]},
+    {title:"Latência registrada",icon:"gauge",description:"Duração observada e cobertura das amostras.",prefixes:["all.latency."]},
+    {title:"Identificação e cobertura",icon:"layers",description:"Atribuição das execuções às IAs e limitações.",prefixes:["identification."]}
+  ];
+  const allNucleusCards=originalNucleusGroups.flatMap(g=>g.cards);
+  const aiModules:VisualGroup[]=aiModuleDefinitions.map(({prefixes,...group})=>({...group,cards:allNucleusCards.filter(c=>prefixes.some(prefix=>c.id.startsWith(prefix)))}));
+  const aiRemaining=originalNucleusGroups.map(g=>({...g,cards:g.cards.filter(c=>!aiModuleDefinitions.some(m=>m.prefixes.some(prefix=>c.id.startsWith(prefix))))})).filter(g=>g.cards.length);
+  const rawNucleusGroups=tab==="ai-performance"&&aiModules.every(g=>g.cards.length)?[...aiModules,...aiRemaining]:originalNucleusGroups;
+  const nucleusGroups=decorateGroups(rawNucleusGroups,tab);
+  const nucleusCards=nucleusGroups.flatMap(g=>g.cards);
+  const aiIds=["all.executions.recorded","all.executions.successRatePercent","all.costs.recordedUsd","all.tokens.total","all.executions.completedFailed"];
+  const nucleusHighlights=tab==="ai-performance"?aiIds.flatMap(id=>nucleusCards.filter(c=>c.id===id)):nucleusCards.slice(0,3);
+  const officialStatus=statusBusy ? "Consultando status..." : status?.status === "available" ? ({ ready: "Disponível", running: "Em execução", failed: "Última execução falhou", expired: "Execução interrompida", never_run: "Ainda não executada" }[status.value.state]) : status?.status === "disabled" ? "Atualização desabilitada" : status?.status === "denied" ? "Acesso negado" : "Status não confirmado";
   return (
-    <section aria-label="Inteligência" className="min-w-0 space-y-4 rounded border border-zinc-200 bg-white p-4 text-zinc-900">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <div><h2 className="text-xl font-semibold">Inteligência</h2><p className="text-sm text-zinc-600">Indicadores e histórico administrativo.</p></div>
-        <button type="button" className={button} onClick={onClose}>Voltar</button>
-      </header>
-      <section aria-label="Atualização oficial dos Insights" className="space-y-2 rounded border p-3">
-        <h3 className="font-medium">Atualização oficial dos Insights</h3>
-        <p className="text-sm">Última atualização confirmada: {lastSuccessLabel(lastConfirmed, status, statusBusy)}</p>
-        <p role="status" className="text-sm">{statusBusy ? "Consultando status..." : status?.status === "available" ? ({ ready: "Disponível", running: "Em execução", failed: "Última execução falhou", expired: "Execução interrompida", never_run: "Ainda não executada" }[status.value.state]) : status?.status === "disabled" ? "Atualização desabilitada" : status?.status === "denied" ? "Acesso negado" : "Status não confirmado"}</p>
-        <p className="text-xs text-zinc-600">Atualização global, independente da loja e do período selecionados. Consultar indicadores não grava histórico.</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className={primary} disabled={Boolean(block)} onClick={() => void updateInsights()}>{manualBusy ? "Atualizando..." : "Atualizar Insights"}</button>
-          <button type="button" className={button} disabled={statusBusy || manualBusy} onClick={() => void readStatus()}>Consultar status</button>
+    <section ref={styleRoot} aria-label="Inteligência" className="zion-intelligence">
+      <style data-zion-intelligence-css="r2.1">{INTELLIGENCE_SCOPED_CSS}</style>
+      {styleFailed && <p role="alert">A apresentação visual da Inteligência não foi carregada corretamente. Recarregue a página e informe o problema.</p>}
+      <section aria-label="Atualização oficial dos Insights" className="zi-update">
+        <IconTile kind="brain"/>
+        <div className="zi-update-text"><h3>Atualização oficial dos Insights</h3>
+        <p>Última atualização: <strong>{lastSuccessLabel(lastConfirmed, status, statusBusy)}</strong> <span role="status" className="zi-state">{officialStatus}</span></p>
+        <p className="zi-help">Atualização global, independente dos filtros. Consultar indicadores não grava histórico.</p></div>
+        <div className="zi-update-actions">
+          <button type="button" className={primary} disabled={Boolean(block)} onClick={() => void updateInsights()}>{manualBusy&&<IntelIcon kind="refresh" spinning/>}{manualBusy ? "Atualizando..." : "Atualizar Insights"}</button>
+          <button type="button" className="zi-button zi-icon-button" aria-label="Consultar status" title="Consultar status" aria-busy={statusBusy} disabled={statusBusy || manualBusy} onClick={() => void readStatus()}><IntelIcon kind="refresh" spinning={statusBusy}/></button>
         </div>
-        {block && <p className="text-xs text-zinc-600">{block}</p>}
-        {remaining > 0 && <p className="text-xs">Bloqueio local estimado: {remaining} s. O servidor decide a disponibilidade.</p>}
-        {outcome && <p role="status" className="text-sm">{manualMessage(outcome)}</p>}
+        {(block||remaining>0||outcome)&&<div className="zi-update-notes">{block&&<p>{block}</p>}{remaining>0&&<p>Bloqueio local estimado: {remaining} s. O servidor decide a disponibilidade.</p>}{outcome&&<p role="status">{manualMessage(outcome)}</p>}</div>}
       </section>
-      <nav aria-label="Áreas da Inteligência" className="flex flex-wrap gap-2">
-        {INTELLIGENCE_TABS.map(([id, label]) => <button key={id} type="button" aria-current={tab === id ? "page" : undefined} className={tab === id ? primary : button} onClick={() => { if (tab !== id) { invalidate(); setTab(id); } }}>{label}</button>)}
+      <nav aria-label="Áreas da Inteligência" className="zi-tabs">
+        {INTELLIGENCE_TABS.map(([id, label]) => <button key={id} type="button" aria-current={tab === id ? "page" : undefined} className={tab === id ? primary : button} onClick={() => { if (tab !== id) { invalidate(); setTab(id); } }}><TabIcon id={id}/>{label}</button>)}
       </nav>
-      <section aria-label="Filtros compartilhados" className="space-y-3 rounded border p-3">
-        <h3 className="font-medium">Loja e período</h3>
-        <div className="grid gap-3 sm:grid-cols-2">
+      <section aria-label="Filtros compartilhados" className="zi-filters">
+        <div className="zi-filter-title"><IntelIcon kind="filter"/><span><h3>Loja e período</h3><small>Defina os filtros e consulte.</small></span></div>
+        <div className="zi-fields">
           <label className="space-y-1 text-sm">Pesquisar lojas<input type="search" className={field} value={search} onChange={e => setSearch(e.target.value)} placeholder="Nome ou organização" /></label>
           <label className="space-y-1 text-sm">Abrangência<select className={field} value={storeId} onChange={e => { invalidate(); setStoreId(e.target.value); }}>
             <option value="">Visão global</option>
@@ -155,36 +200,31 @@ export default function ZionAdminIntelligenceSection({ stores, onClose }: Props)
           {period.preset === "custom" && (["startDate", "endDate"] as const).map(key => <label key={key} className="space-y-1 text-sm">{key === "startDate" ? "Data inicial" : "Data final"}<input type="date" max={today} className={field} value={period[key] ?? ""} onChange={e => { invalidate(); setPeriod(previous => ({ ...previous, [key]: e.target.value })); }} /></label>)}
         </div>
         {!request && <p role="alert" className="text-sm text-red-700">Selecione uma loja disponível e um período válido, sem datas futuras.</p>}
-        {(tab === "overview" || isNucleusTab(tab)) && <div className="flex flex-wrap gap-2"><button type="button" className={primary} disabled={busy || !request} onClick={() => void consult()}>{busy ? "Consultando..." : "Consultar indicadores"}</button>{busy && <button type="button" className={button} onClick={invalidate}>Cancelar consulta</button>}</div>}
+        {(tab === "overview" || isNucleusTab(tab)) && <div className="zi-filter-actions"><button type="button" className={primary} disabled={busy || !request} onClick={() => void consult()}>{busy ? "Consultando..." : "Consultar indicadores"}</button>{busy && <button type="button" className={button} onClick={invalidate}>Cancelar consulta</button>}</div>}
       </section>
-      {isNucleusTab(tab) ? <section aria-label="Indicadores do núcleo" className="space-y-3">
-        <h3 className="font-medium">{INTELLIGENCE_TABS.find(([id]) => id === tab)?.[1]}</h3>
+      {isNucleusTab(tab) ? <section aria-label="Indicadores do núcleo" className="zi-results" aria-busy={busy}>
+        <h3 className="zi-result-title">{INTELLIGENCE_TABS.find(([id]) => id === tab)?.[1]}</h3>
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         {busy && <p role="status">Consultando dados...</p>}
-        {!busy && !nucleus && !error && <p className="text-sm text-zinc-600">Escolha os filtros e consulte os indicadores.</p>}
+        {!busy && !nucleus && !error && <p className="zi-help" role="status">Aguardando consulta. Escolha os filtros e consulte os indicadores.</p>}
         {nucleus && nucleus.envelope.tab === tab && request && <>
           <p className="text-sm">{nucleus.envelope.scope.kind === "global" ? "Visão global" : selected?.name ?? "Loja selecionada"} · {nucleus.envelope.period ? `${formatCalendarDate(nucleus.envelope.period.startDate)} a ${formatCalendarDate(nucleus.envelope.period.endDate)}` : "Sem intervalo elegível"} · São Paulo</p>
-          <p className="text-xs">Consulta: {formatClock(nucleus.envelope.asOf)} · {nucleus.envelope.eligibleStoreCount} de {nucleus.envelope.selectedStoreCount} lojas elegíveis.</p>
-          <p className="text-sm">{nucleus.presentation.note}</p>
-          {nucleus.presentation.groups.map((group,index) => <details key={group.title} className="rounded border p-3" open={index === 0}>
-            <summary className="cursor-pointer font-medium">{group.title}</summary>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{group.cards.map(item => <article key={item.id} className="min-w-0 space-y-1 rounded border p-3"><h4 className="break-words text-sm font-medium">{item.label}</h4><p className="break-words text-lg font-semibold">{item.value}</p>{item.percent !== undefined && <progress aria-label={item.label} max={100} value={item.percent} className="w-full" />}<p className="text-xs">{item.status}</p>{item.reason && <p className="break-words text-xs">Motivo: {item.reason}</p>}{item.detail && <p className="text-xs">{item.detail}</p>}</article>)}</div>
-          </details>)}
+          <ContextDetails><p>Consulta: {formatClock(nucleus.envelope.asOf)} · {nucleus.envelope.eligibleStoreCount} de {nucleus.envelope.selectedStoreCount} lojas elegíveis.</p><p>{nucleus.presentation.note}</p></ContextDetails>
         </>}
-      </section> : tab !== "overview" ? request ? <ZionAdminInsightHistory key={JSON.stringify([request.scope,request.period,today])} scope={request.scope} range={historyRange(request.period,new Date(clock))} stores={stores} /> : <p role="status">Selecione filtros válidos para consultar o histórico.</p> : <section aria-label="Indicadores da visão geral" className="space-y-3">
-        <h3 className="font-medium">Visão geral</h3>
+        <Highlights cards={nucleusHighlights.length?nucleusHighlights:nucleusCards.slice(0,3)} icons={tab==="ai-performance"?["layers","check","database","chip","warning"]:undefined}/>
+        <Groups groups={nucleusGroups}/>
+      </section> : tab !== "overview" ? request ? <ZionAdminInsightHistory key={JSON.stringify([request.scope,request.period,today])} scope={request.scope} range={historyRange(request.period,new Date(clock))} stores={stores} officialStatus={officialStatus} lastUpdate={lastSuccessLabel(lastConfirmed, status, statusBusy)} /> : <p role="status">Selecione filtros válidos para consultar o histórico.</p> : <section aria-label="Indicadores da visão geral" className="zi-results" aria-busy={busy}>
+        <h3 className="zi-result-title">Visão geral</h3>
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         {busy && <p role="status">Consultando dados...</p>}
-        {!busy && !snapshot && !error && <p className="text-sm text-zinc-600">Escolha os filtros e consulte os indicadores.</p>}
+        {!busy && !snapshot && !error && <p className="zi-help" role="status">Aguardando consulta. Escolha os filtros e consulte os indicadores.</p>}
         {snapshot && request && <>
           <p className="text-sm">{snapshot.scope.kind === "global" ? "Visão global" : selected?.name ?? "Loja selecionada"} · {snapshot.period ? `${formatCalendarDate(snapshot.period.startDate)} a ${formatCalendarDate(snapshot.period.endDate)}` : "Sem intervalo elegível"} · São Paulo</p>
           <p className="text-xs">Consulta: {formatClock(snapshot.asOf)} · {snapshot.eligibleStoreCount} de {snapshot.selectedStoreCount} lojas elegíveis.</p>
           {snapshot.eligibleStoreCount === 0 && <p role="status" className="text-sm">Nenhuma loja elegível no período. Os indicadores indisponíveis não representam zero.</p>}
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{Object.entries(snapshot.metrics).map(([id, item]) => {
-            const definition = getComparisonMetricDefinition(id as keyof OverviewResult["metrics"]);
-            return <article key={id} className="min-w-0 space-y-1 rounded border p-3"><h4 className="text-sm font-medium">{definition.label}</h4><p className="text-lg font-semibold">{formatMetricValue(definition, item.metric.value)}</p><p className="text-xs">{metricStatus(item.metric)}</p><p className="text-xs">Cobertura: {item.coverage.availableStores} de {item.coverage.eligibleStores} lojas completas</p>{item.metric.reason && <p className="break-words text-xs">Motivo: {item.metric.reason}</p>}{item.sourceLimitation && <p className="break-words text-xs">Limitação: {item.sourceLimitation}</p>}</article>;
-          })}</div>
         </>}
+        <Highlights cards={["ai_runs_recorded","ai_runs_succeeded","ai_runs_failed"].flatMap(id=>overviewCards.filter(c=>c.id===id))} icons={["layers","check","warning"]}/>
+        <Groups groups={allOverviewGroups}/>
       </section>}
     </section>
   );
