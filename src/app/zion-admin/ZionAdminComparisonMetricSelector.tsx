@@ -1,5 +1,8 @@
 "use client";
 
+import { useState } from "react";
+import { ComparisonIcon, ComparisonTile } from "./ZionAdminComparisonVisual";
+
 import type {
  ComparisonMetricId,
 } from "@/lib/zion-admin-comparison-request";
@@ -24,6 +27,7 @@ export default function ZionAdminComparisonMetricSelector({
  onChange,
 }: Props){
 
+ const [expanded,setExpanded]=useState<string|null>(null);
  const selection=normalizeMetricSelection(selected);
  const ids=new Set(selection);
 
@@ -34,18 +38,18 @@ export default function ZionAdminComparisonMetricSelector({
  return (
   <section
    aria-label="Indicadores da comparação"
-   className="space-y-5 rounded-2xl border border-zinc-200 bg-white p-4 sm:p-6"
+   className="zc-panel zc-metrics"
   >
-   <header>
+   <header className="zc-panelhead"><ComparisonTile name="layers"/><div className="zc-grow">
     <h2 className="text-lg font-semibold text-zinc-950">
      Indicadores da comparação
     </h2>
     <p className="mt-1 text-sm text-zinc-500">
      Escolha categorias completas ou indicadores individuais.
-    </p>
+    </p></div><span aria-live="polite" className="zc-counter">{selection.length} de {COMPARISON_METRICS.length} selecionados</span>
    </header>
 
-   <div className="flex flex-wrap gap-2">
+   <div className="zc-metric-actions flex flex-wrap gap-2">
     <button
      type="button"
      onClick={()=>onChange(
@@ -73,53 +77,30 @@ export default function ZionAdminComparisonMetricSelector({
     </button>
    </div>
 
-   <p aria-live="polite" className="text-sm font-medium text-zinc-700">
-    {selection.length} de {COMPARISON_METRICS.length} indicadores selecionados
-   </p>
-
-   <div className="grid items-start gap-3 lg:grid-cols-2">
+   <p className="zc-hint">Clique no bloco para abrir · caixa para selecionar categoria.</p>
+   <div className="zc-category-grid">
     {COMPARISON_CATEGORIES.map(category=>{
-
-     const state=getComparisonCategoryState(
-      selection,category.id
-     );
-
-     return (
-      <fieldset
-       key={category.id}
-       className="min-w-0 rounded-xl border border-zinc-200 p-3"
-      >
-       <legend className="px-1 text-sm font-semibold text-zinc-900">
-        {category.label}
-       </legend>
-
-       <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="text-xs text-zinc-500">
-         {state.selected} de {state.total} selecionados
-        </span>
-
-        <button
-         type="button"
-         onClick={()=>onChange(
-          setComparisonCategory(
-           selection,category.id,!state.all
-          )
-         )}
-         className="rounded-lg px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50"
-        >
-         {state.all
-          ? "Desmarcar categoria"
-          : "Selecionar categoria"}
-        </button>
-       </div>
-
-       <div className="space-y-1">
+     const state=getComparisonCategoryState(selection,category.id);
+     return <div key={category.id} className={`zc-category ${state.selected>0?"zc-category-on":""}`}>
+      <button type="button" className="zc-open-category" aria-expanded={expanded===category.id} aria-controls={expanded===category.id?"zc-category-detail":undefined} onClick={()=>setExpanded(expanded===category.id?null:category.id)}>
+       <ComparisonTile name={category.id}/><span className="zc-grow"><strong>{category.label}</strong><small>{state.selected} de {state.total} selecionados</small></span><ComparisonIcon name="chevron"/>
+      </button>
+      <input type="checkbox" aria-label={"Selecionar categoria "+category.label} checked={state.all} ref={node=>{if(node) node.indeterminate=state.selected>0&&!state.all;}} onChange={()=>onChange(setComparisonCategory(selection,category.id,!state.all))}/>
+     </div>;
+    })}
+   </div>
+   {COMPARISON_CATEGORIES.filter(category=>category.id===expanded).map(category=>{
+    const state=getComparisonCategoryState(selection,category.id);
+    return <fieldset id="zc-category-detail" key={category.id} className="zc-category-detail">
+     <legend className="zc-detail-legend">{category.label}</legend>
+     <div className="flex items-center justify-between gap-2"><span className="zc-counter">{state.selected} de {state.total} selecionados</span><button type="button" onClick={()=>onChange(setComparisonCategory(selection,category.id,!state.all))}>{state.all?"Desmarcar categoria":"Selecionar categoria"}</button></div>
+     <div className="zc-metric-grid">
         {COMPARISON_METRICS.filter(
          m=>m.category===category.id
         ).map(metric=>(
          <label
           key={metric.id}
-          className="flex cursor-pointer items-start gap-2 rounded-lg p-2 hover:bg-zinc-50"
+          className="zc-metric"
          >
           <input
            type="checkbox"
@@ -151,11 +132,9 @@ export default function ZionAdminComparisonMetricSelector({
           </span>
          </label>
         ))}
-       </div>
-      </fieldset>
-     );
-    })}
-   </div>
+     </div>
+    </fieldset>;
+   })}
 
    {selection.length===0 && (
     <p role="status" className="text-sm text-zinc-500">

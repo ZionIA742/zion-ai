@@ -34,6 +34,8 @@ import {
  type ComparisonTimelinePoint,
 } from "./comparison-results";
 
+import { ComparisonTile } from "./ZionAdminComparisonVisual";
+
 type Props={
  result:ComparisonResult;
  metricIds:ComparisonMetricId[];
@@ -260,9 +262,9 @@ export default function ZionAdminComparisonResults({
  return (
   <section
    aria-label="Resultados da compara\u00e7\u00e3o"
-   className="space-y-5 rounded-2xl border border-zinc-200 bg-white p-4 sm:p-6"
+   className="zc-panel zc-results"
   >
-   <header>
+   <header className="zc-panelhead"><ComparisonTile name="chart"/><div className="zc-grow">
     <h2 className="text-lg font-semibold text-zinc-950">
      Resultados da compara\u00e7\u00e3o
     </h2>
@@ -271,10 +273,10 @@ export default function ZionAdminComparisonResults({
      {" | "}
      {definitions.length} indicadores
      {" | Hor\u00e1rio de S\u00e3o Paulo"}
-    </p>
+    </p></div>
    </header>
 
-   <div className="flex flex-wrap gap-2">
+   <div className="zc-results-toolbar"><div className="flex flex-wrap gap-2">
     {([
      ["charts","Gr\u00e1ficos"],
      ["table","Tabela"],
@@ -297,7 +299,7 @@ export default function ZionAdminComparisonResults({
     ))}
    </div>
 
-   <label className="block space-y-1">
+   <label className="zc-reference">
     <span className="text-xs font-medium text-zinc-600">
      Refer\u00eancia para diferen\u00e7as
     </span>
@@ -312,15 +314,15 @@ export default function ZionAdminComparisonResults({
       </option>
      ))}
     </select>
-   </label>
+   </label></div>
 
-   <p className="text-xs leading-relaxed text-zinc-500">
+   <details className="zc-methodology"><summary>Cobertura, metodologia e limitações</summary><p className="text-xs leading-relaxed text-zinc-500">
     As diferen\u00e7as comparam os totais dos per\u00edodos selecionados.
     Uma refer\u00eancia igual a zero ou dados parciais podem impedir
     o c\u00e1lculo. As m\u00e9dias di\u00e1rias exigem dias completos.
     Os dados representam registros do ZION, n\u00e3o necessariamente
     toda a atividade hist\u00f3rica.
-   </p>
+   </p></details>
 
    {view==="table" && (
     <div className="overflow-x-auto rounded-xl border border-zinc-200">
@@ -374,7 +376,7 @@ export default function ZionAdminComparisonResults({
    {view==="cards" && (
     <div className="grid gap-3 lg:grid-cols-2">
      {cells.map((cell,index)=>(
-      <article key={index} className="space-y-3 rounded-xl border border-zinc-200 p-4">
+      <article key={index} className="zc-chart-card space-y-3">
        <header>
         <h3 className="font-semibold">{label(index)}</h3>
         <p className="text-xs text-zinc-500">
@@ -428,7 +430,7 @@ export default function ZionAdminComparisonResults({
      </div>
 
      {chart==="lines" && !timeline && (
-      <div className="space-y-3 rounded-xl border border-zinc-200 p-4">
+      <div className="zc-chart-card space-y-3">
        <p className="text-sm text-zinc-600">
         A evolu\u00e7\u00e3o exige consultas dos intervalos reais.
        </p>
@@ -448,7 +450,7 @@ export default function ZionAdminComparisonResults({
       </div>
      )}
 
-     {chart==="bars" && definitions.map(definition=>{
+     {chart==="bars" && <div className="zc-result-grid">{definitions.map(definition=>{
 
       const values=cells.map(cell=>
        confirmedNumber(readMetric(cell,definition.id))
@@ -460,7 +462,7 @@ export default function ZionAdminComparisonResults({
        (value-domain.min)*100/span;
 
       return (
-       <article key={definition.id} className="space-y-4 rounded-xl border border-zinc-200 p-4">
+       <article key={definition.id} className="zc-chart-card space-y-3">
         <header>
          <h3 className="font-semibold">{definition.label}</h3>
          <p className="text-xs text-zinc-500">{definition.note}</p>
@@ -515,7 +517,7 @@ export default function ZionAdminComparisonResults({
         })}
        </article>
       );
-     })}
+     })}</div>}
 
      {chart==="lines" && timeline && (
       <>
@@ -527,7 +529,7 @@ export default function ZionAdminComparisonResults({
        </p>
 
        {definitions.map(definition=>(
-        <article key={definition.id} className="space-y-4 rounded-xl border border-zinc-200 p-4">
+        <article key={definition.id} className="zc-chart-card space-y-3">
          <h3 className="font-semibold">{definition.label}</h3>
          <p className="text-xs text-zinc-500">{definition.note}</p>
 

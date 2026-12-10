@@ -46,6 +46,8 @@ import {
  encodeComparisonText,
 } from "./comparison-client";
 
+import { COMPARISON_STYLE } from "./admin-comparisons-light-runtime";
+
 type Props={
  stores:ComparisonStoreOption[];
  onClose:()=>void;
@@ -358,18 +360,11 @@ export default function ZionAdminComparisonsSection({
  return (
   <section
    aria-label={"Central de compara\u00e7\u00f5es"}
-   className="min-w-0 space-y-4"
+   className="zc-root min-w-0"
   >
 
-   <header className="flex flex-wrap items-start justify-between gap-3">
-    <div>
-     <h2 className="text-xl font-semibold text-zinc-950">
-      {"Compara\u00e7\u00f5es"}
-     </h2>
-     <p className="mt-1 text-sm text-zinc-500">
-      {"Compare lojas, per\u00edodos e indicadores."}
-     </p>
-    </div>
+   <style>{COMPARISON_STYLE}</style>
+   <header className="zc-back">
     <button
      type="button"
      onClick={()=>{
@@ -384,7 +379,7 @@ export default function ZionAdminComparisonsSection({
 
    <fieldset
     disabled={busy!==null}
-    className="min-w-0 space-y-4 disabled:opacity-70"
+    className="zc-config min-w-0 disabled:opacity-70"
    >
 
     <ZionAdminComparisonSelector
@@ -406,7 +401,7 @@ export default function ZionAdminComparisonsSection({
 
    </fieldset>
 
-   <div className="flex flex-wrap items-center gap-3">
+   <div className="zc-actionbar"><div className="zc-grow"><strong>{drafts.length} combinação(ões) · {metricIds.length} indicadores</strong><p>{validation.cells && metricIds.length ? "Seleções prontas para comparar." : "Selecione pelo menos duas combinações válidas e um indicador."}</p></div>
 
     <button
      type="button"
@@ -416,11 +411,11 @@ export default function ZionAdminComparisonsSection({
       metricIds.length===0
      }
      onClick={()=>void compare()}
-     className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40"
+     className="zc-primary zc-compare"
     >
      {busy==="totals"
       ?"Consultando..."
-      :"Comparar"}
+      :"Comparar indicadores →"}
     </button>
 
     {busy!==null && (
@@ -434,10 +429,7 @@ export default function ZionAdminComparisonsSection({
     )}
 
     {progress && (
-     <span role="status" className="text-sm text-zinc-500">
-      {progress.completed} de {progress.total}
-      {" combina\u00e7\u00f5es consultadas"}
-     </span>
+     <div role="status" className="zc-progress"><span>{progress.completed} de {progress.total}{" combina\u00e7\u00f5es consultadas"}</span><progress value={progress.completed} max={Math.max(1,progress.total)}/></div>
     )}
 
    </div>
@@ -448,10 +440,12 @@ export default function ZionAdminComparisonsSection({
     </p>
    )}
 
+   {!snapshot && <section className="zc-panel zc-empty-results" aria-label="Resultados da comparação"><h2>Resultados da comparação</h2><p>Os resultados reais aparecerão após a consulta.</p></section>}
+
    {snapshot && (
     <>
 
-     <div className="flex flex-wrap gap-2">
+     <div className="zc-export flex flex-wrap gap-2">
       <button
        type="button"
        onClick={download}

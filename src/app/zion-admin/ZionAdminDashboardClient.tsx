@@ -5619,7 +5619,7 @@ export default function ZionAdminDashboardClient({
   }
 
   return (
-    <main className={`min-h-screen overflow-x-clip ${selectedStore || activeGlobalSection === "overview" || activeGlobalSection === "stores" || activeGlobalSection === "agenda" || activeGlobalSection === "alerts" || activeGlobalSection === "intelligence" ? "bg-[#F4F6FA] text-[#0F172A]" : "bg-[#080b10] text-[#f4f6fb]"}`}>
+    <main className={`min-h-screen overflow-x-clip ${selectedStore || activeGlobalSection === "overview" || activeGlobalSection === "stores" || activeGlobalSection === "agenda" || activeGlobalSection === "comparisons" || activeGlobalSection === "alerts" || activeGlobalSection === "intelligence" ? "bg-[#F4F6FA] text-[#0F172A]" : "bg-[#080b10] text-[#f4f6fb]"}`}>
       <div className="mx-auto grid min-h-screen max-w-none gap-0 lg:grid-cols-[218px_minmax(0,1fr)]">
         <aside className="zion-adm-sidebar border-b border-[#DCE2EB] bg-white p-4 text-[#0C1730] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:self-start lg:border-b-0 lg:border-r lg:px-3 lg:py-5">
           <div className="flex items-center gap-2.5 px-2 py-1">
@@ -5669,8 +5669,8 @@ export default function ZionAdminDashboardClient({
         {!selectedStore ? <header className="zion-adm-header flex flex-col gap-3 rounded-xl bg-[#F4F6FA] pb-2 text-[#0C1730] md:flex-row md:items-center md:justify-between">
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">ZION ADMINISTRADOR</div>
-            <h1 className="mt-1 text-[26px] font-bold leading-tight tracking-tight text-[#0C1730]">{activeGlobalSection === "alerts" ? "Central de alertas" : activeGlobalSection === "intelligence" ? "Central de inteligência" : "Dashboard de lojas"}</h1>
-            <p className="mt-1 text-xs text-[#475569]">{activeGlobalSection === "alerts" ? "Monitoramento e diagnóstico das operações do ZION." : activeGlobalSection === "intelligence" ? "Indicadores, análises e histórico administrativo do ZION." : "Visão geral da operação de todas as lojas do ZION"}</p>
+            <h1 className="mt-1 text-[26px] font-bold leading-tight tracking-tight text-[#0C1730]">{activeGlobalSection === "alerts" ? "Central de alertas" : activeGlobalSection === "intelligence" ? "Central de inteligência" : activeGlobalSection === "comparisons" ? "Central de comparações" : "Dashboard de lojas"}</h1>
+            <p className="mt-1 text-xs text-[#475569]">{activeGlobalSection === "alerts" ? "Monitoramento e diagnóstico das operações do ZION." : activeGlobalSection === "intelligence" ? "Indicadores, análises e histórico administrativo do ZION." : activeGlobalSection === "comparisons" ? "Compare lojas, períodos e indicadores da operação." : "Visão geral da operação de todas as lojas do ZION"}</p>
           </div>
 
           <div className="flex items-center gap-2 self-start md:self-auto">
