@@ -69,3 +69,24 @@
   .zion-alerts .zion-alert-technical { white-space:pre-wrap; overflow-wrap:anywhere; max-width:100%; }
   .zion-alerts :is(button,summary,input,select,textarea):focus-visible { outline:2px solid #0563E8; outline-offset:2px; }
 }
+
+/* Mobile R10: real-phone diagnostic header; preserve desktop and reader controls. */
+@media (max-width: 767px) {
+  .zion-alerts .zion-alert-diagnostics > .zion-alert-panel-head {
+    display:grid; grid-template-columns:44px minmax(0,1fr); align-items:center; gap:8px 10px;
+  }
+  .zion-alerts .zion-alert-diagnostics > .zion-alert-panel-head > div { display:contents; }
+  .zion-alerts .zion-alert-diagnostics > .zion-alert-panel-head > .zion-alert-icon { grid-column:1; grid-row:1; }
+  .zion-alerts .zion-alert-diagnostics > .zion-alert-panel-head h4 {
+    grid-column:2; grid-row:1; min-width:0; margin:0; word-break:normal; overflow-wrap:break-word;
+  }
+  .zion-alerts .zion-alert-diagnostics > .zion-alert-panel-head p {
+    grid-column:1 / -1; grid-row:2; min-width:0; margin:0; word-break:normal; overflow-wrap:break-word;
+  }
+  .zion-alerts .zion-alert-diagnostics > .zion-alert-panel-head > .zion-alert-refresh {
+    grid-column:1; grid-row:3; width:44px; height:44px; min-width:44px; min-height:44px;
+  }
+  .zion-alerts .zion-alert-diagnostics > .zion-alert-panel-head > .zion-alert-reader {
+    grid-column:2; grid-row:3; order:0; justify-self:start; min-width:0; max-width:100%; white-space:normal; overflow-wrap:break-word;
+  }
+}

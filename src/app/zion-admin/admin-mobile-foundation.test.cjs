@@ -117,3 +117,17 @@ test('R8 agenda summary and month are compact without suppressing existing detai
  for(const token of ['max-height:none; overflow:visible','max-height:124px; overflow-y:auto','grid-auto-rows:minmax(72px,auto)','min-height:44px'])assert(r8agenda.includes(token),token);
  assert(r6agendaSource.includes('summary-categories'));assert(r6agendaSource.includes('more-events'));
 });
+
+const r10alert=read('admin-alerts-light.css').split('/* Mobile R10: real-phone diagnostic header')[1];
+test('R10 diagnostic header gives description full width and controls their own row on mobile only',()=>{
+ assert(r10alert.includes('@media (max-width: 767px)'));
+ for(const token of ['grid-template-columns:44px minmax(0,1fr)','display:contents','grid-column:1 / -1; grid-row:2','grid-column:1; grid-row:3','grid-column:2; grid-row:3','min-height:44px','word-break:normal'])assert(r10alert.includes(token),token);
+ assert(!/display\s*:\s*none|visibility\s*:\s*hidden|pointer-events\s*:\s*none/.test(r10alert));
+ for(const line of r10alert.split('\n').filter(l=>l.trim().startsWith('.')))assert(line.trim().startsWith('.zion-alerts .zion-alert-diagnostics > .zion-alert-panel-head'),line);
+});
+test('R10 real diagnostic header retains conditional source badge and refresh handler',()=>{
+ const diag=read('ZionAdminDiagnosticIncidents.tsx');
+ const header=diag.slice(diag.indexOf('<div className="zion-alert-panel-head">'),diag.indexOf('<div className="zion-alert-filters">'));
+ for(const token of ['zion-alert-icon','className="flex-1 min-w-0"','Diagnósticos registrados','Ocorrências guardadas para investigação','!loading && !error && result?.source','Leitor unificado V2','Atualizar diagnósticos','setCopyStatus(null);setRefresh(n=>n+1)'])assert(header.includes(token),token);
+ assert(read('ZionAdminAlertsVisual.tsx').includes('zion-alert-refresh'));
+});
