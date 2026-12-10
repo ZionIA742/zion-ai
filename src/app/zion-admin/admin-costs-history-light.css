@@ -618,3 +618,43 @@ body:has(.zion-costs-v5-dialog[open]){overflow:hidden}
 .zion-costs-v5 .zion-costs-balance .zion-costs-kpi:nth-child(4){background:linear-gradient(145deg,#fff,#f0f5fb)!important;border-color:#d2e0f1}
 .zion-costs-v5 .zion-costs-balance .zion-costs-kpi:nth-child(-n+4) .zion-costs-icon{background:#dce9fb;color:#0563e8}
 .zion-v7-balance-placeholder .zion-v7-skeleton-item:nth-child(-n+4){background:#eaf1fb}
+
+/* Mobile R4: financial presentation only, no changes to existing financial authorities. */
+@media (max-width: 767px) {
+  .zion-costs-v2 { min-width:0; width:100%; overflow-wrap:anywhere; }
+  .zion-costs-v2 .zion-costs-tabs button { min-height:44px; min-width:0; white-space:normal; padding-inline:7px; }
+  .zion-costs-v2 .zion-costs-period-filters { gap:7px; }
+  .zion-costs-v2 .zion-costs-period-filters > strong { flex-basis:100%; }
+  .zion-costs-v2 .zion-costs-period-filters > button { flex:1 1 calc(25% - 7px); min-width:0; padding-inline:4px; }
+  .zion-costs-v2 .zion-costs-period-filters > div { flex-basis:100%; margin-left:0; min-width:0; }
+  .zion-costs-v2 .zion-costs-period-filters > div label { display:flex; flex-wrap:wrap; align-items:center; gap:5px; min-width:0; }
+  .zion-costs-v2 .zion-costs-period-filters > div :is(input,select) { margin-left:0; }
+  .zion-costs-v2 .zion-costs-v5-grid > *, .zion-costs-v2 .zion-costs-v5-management > .zion-costs-v5-card { grid-column:1/-1; min-width:0; }
+  .zion-costs-v2 .zion-costs-v5-recalc-stack { display:flex; flex-direction:column; align-items:stretch; }
+  .zion-costs-v2 .zion-costs-hero-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .zion-costs-v2 .zion-costs-result { grid-column:1/-1; }
+  .zion-costs-v2 .zion-costs-kpi { padding:10px; }
+  .zion-costs-v2 .zion-costs-kpi strong { font-size:clamp(16px,4.8vw,22px); }
+  .zion-costs-v2 .zion-costs-v5-card-metrics .zion-costs-r2-metric > * { min-width:0; overflow-wrap:anywhere; }
+  .zion-costs-v2 .zion-costs-chart { flex-wrap:wrap; justify-content:center; gap:12px; }
+  .zion-costs-v2 .zion-costs-v5-legend { flex:1 1 100%; min-width:0; }
+  .zion-costs-v2 .zion-costs-v6-history .zion-costs-monthrow { grid-template-columns:repeat(2,minmax(0,1fr)); min-height:44px; }
+  .zion-costs-v2 .zion-costs-v6-history .zion-costs-monthrow > :first-child { grid-column:1/-1; }
+  .zion-costs-v2 .zion-costs-v6-history .zion-costs-monthrow > :last-child { justify-self:end; }
+  .zion-costs-v2 .zion-costs-v6-history-metric { min-height:68px; }
+  .zion-costs-v2 .zion-costs-v6-history-details > summary { min-height:44px; }
+  .zion-costs-v2 .zion-costs-v6-history .zion-costs-arrow { width:44px; height:44px; }
+  .zion-costs-v2 :is(button,summary) { min-height:44px; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+  .zion-costs-v2 :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),select,textarea) { min-height:44px; max-width:100%; min-width:0; font-size:16px!important; }
+  .zion-costs-v2 :is(.grid,.flex) > :not(svg) { min-width:0; }
+  .zion-costs-v2 :is(.overflow-x-auto,.zion-costs-r2-daily) { max-width:100%; min-width:0; overflow-x:auto; }
+  .zion-costs-v2 :is(.overflow-x-auto,.zion-costs-r2-daily) > table { min-width:560px!important; }
+  .zion-costs-v2 .zion-costs-r2-daily > table { min-width:820px!important; }
+  .zion-costs-v2 .zion-costs-v6-history .zion-costs-origin { table-layout:fixed; width:100%; }
+  .zion-costs-v2 .zion-costs-origin :is(th,td) { overflow-wrap:anywhere; font-size:12px; }
+  .zion-costs-v2 .zion-costs-v5-dialog { position:fixed; inset:auto 0 0; width:100%; max-width:100%; max-height:calc(100dvh - 12px); margin:0; border-radius:18px 18px 0 0; overscroll-behavior:contain; }
+  .zion-costs-v2 .zion-costs-v5-dialog-head { padding:12px; }
+  .zion-costs-v2 .zion-costs-v5-dialog-head h2 { font-size:18px; overflow-wrap:anywhere; }
+  .zion-costs-v2 .zion-costs-v5-dialog-body { padding:12px 12px calc(16px + env(safe-area-inset-bottom,0px)); }
+  .zion-costs-v2 :is(button,summary,input,select,textarea):focus-visible { outline:2px solid #0563E8; outline-offset:2px; }
+}

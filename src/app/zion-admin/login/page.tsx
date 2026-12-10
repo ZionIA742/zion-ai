@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import ZionMark from "@/components/ZionMark";
+import "../admin-mobile-foundation.css";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { ArrowIcon, EyeIcon, LockIcon, MailIcon, SacredCircuitFrame, ShieldLockIcon } from "@/components/auth/SacredCircuitFrame";
@@ -61,6 +63,7 @@ export default function ZionAdminLoginPage() {
       <div className="zion-topographic-terrain" aria-hidden="true" />
       <div className="zion-sacred-stage zion-topographic-stage relative z-10 flex w-full min-w-0 flex-1 items-center justify-center">
         <header className="zion-topographic-brand">
+          <div className="zion-adm-mobile-login-mark"><ZionMark /></div>
           <div className="zion-topographic-wordmark">ZION <span>ADM</span></div>
           <p>Painel administrativo</p>
           <div className="zion-topographic-brand-line" aria-hidden="true" />

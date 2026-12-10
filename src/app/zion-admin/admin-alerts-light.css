@@ -39,3 +39,33 @@
 .zion-alert-pagination{padding-top:3px;font-size:13px}.zion-alert-page-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 11px;border:1px solid #c6d7ed;border-radius:8px;background:#edf4ff;color:#174c85;font-size:13px;font-weight:600;white-space:nowrap}.zion-alert-page-button:not(:disabled):hover{background:#dce9fb}.zion-alert-page-button:disabled{opacity:.45;cursor:not-allowed}.zion-alert-page-button svg{width:17px;height:17px}.zion-alert-page-prev{display:inline-flex}.zion-alert-page-prev svg{transform:rotate(180deg)}
 .zion-alert-category-title .zion-alert-icon svg{width:24px;height:24px;color:#0756b2}.zion-alert-category-title .zion-alert-icon .zion-alert-brand-icon{width:23px;height:26px;stroke:none;fill:currentColor}.zion-alert-row-main .zion-alert-brand-icon{stroke:none;fill:currentColor}
 .zion-alert-scheduler-panel .zion-alert-scheduler{border:0;padding:0;margin:0;font-size:13px;line-height:1.5}.zion-alert-scheduler-panel .zion-alert-scheduler-title{font-size:18px;line-height:1.35}.zion-alert-scheduler-unavailable{padding:10px 12px;background:#edf4ff;border:1px solid #cbdcf2;border-radius:8px;color:#17416f}
+
+/* Mobile R4: alerts presentation only; original filters, paging and details retained. */
+@media (max-width: 767px) {
+  .zion-alerts { width:100%; min-width:0; overflow-wrap:anywhere; }
+  .zion-alerts .zion-alert-monitor-head { flex-wrap:wrap; gap:8px; }
+  .zion-alerts .zion-alert-categories { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .zion-alerts .zion-alert-category { min-width:0; min-height:116px; padding:10px; }
+  .zion-alerts .zion-alert-category-title { align-items:flex-start; flex-wrap:wrap; gap:6px; }
+  .zion-alerts .zion-alert-category-title strong { font-size:13px; overflow-wrap:anywhere; }
+  .zion-alerts .zion-alert-category-foot { font-size:12px; }
+  .zion-alerts .zion-alert-count { font-size:27px; }
+  .zion-alerts .zion-alert-panel-head { flex-wrap:wrap; }
+  .zion-alerts .zion-alert-panel-head h4 { font-size:17px; overflow-wrap:anywhere; }
+  .zion-alerts .zion-alert-reader { white-space:normal; }
+  .zion-alerts .zion-alert-filters { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .zion-alerts .zion-alert-filters select { width:100%; min-width:0; }
+  .zion-alerts .zion-alert-row,.zion-alerts .zion-alert-diagnostic-table .zion-alert-diagnostic-row { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .zion-alerts .zion-alert-row-actions,.zion-alerts .zion-alert-diagnostic-table .zion-alert-row-actions { flex-wrap:wrap; justify-content:flex-start; }
+  .zion-alerts .zion-alert-row-actions > button { flex:1 1 126px; min-width:0; }
+  .zion-alerts .zion-alert-pagination { gap:8px; }
+  .zion-alerts :is(button,summary) { min-height:44px; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+  .zion-alerts :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),select,textarea) { min-height:44px; max-width:100%; min-width:0; font-size:16px; }
+  .zion-alerts .zion-alert-refresh { min-width:44px; }
+  .zion-alerts .zion-alert-dialog { position:fixed; inset:auto 0 0; width:100%; max-width:100%; max-height:calc(100dvh - 12px); margin:0; border-radius:18px 18px 0 0; overscroll-behavior:contain; }
+  .zion-alerts .zion-alert-dialog > header { padding:12px; }
+  .zion-alerts .zion-alert-dialog > header h2 { font-size:17px; overflow-wrap:anywhere; }
+  .zion-alerts .zion-alert-dialog-body { padding:12px 12px calc(16px + env(safe-area-inset-bottom,0px)); }
+  .zion-alerts .zion-alert-technical { white-space:pre-wrap; overflow-wrap:anywhere; max-width:100%; }
+  .zion-alerts :is(button,summary,input,select,textarea):focus-visible { outline:2px solid #0563E8; outline-offset:2px; }
+}

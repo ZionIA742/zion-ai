@@ -4,6 +4,7 @@ import ZionMark from "@/components/ZionMark";
 import { getAdminStorePage } from "./admin-store-pagination";
 import "./admin-overview-light.css";
 import "./admin-alerts-light.css";
+import "./admin-mobile-foundation.css";
 import { AlertDetails, AlertIcon, type AlertIconKind } from "./ZionAdminAlertsVisual";
 
 import ZionAdminComparisonsSection from "./ZionAdminComparisonsSection";
@@ -1766,7 +1767,7 @@ function DetailModal({
   onClose: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm">
+    <div className="zion-adm-mobile-detail-modal fixed inset-0 z-[60] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm">
       <div className="max-h-[82vh] w-full max-w-2xl overflow-hidden rounded-3xl border border-white/10 bg-zinc-950 text-zinc-50 shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-white/10 px-4 py-4">
           <div className="min-w-0">
@@ -4256,7 +4257,7 @@ function StoreListSection({
         </div>
       </div>
       <div className="w-full overflow-x-auto">
-        <table className="w-full min-w-[900px] border-collapse text-left text-[12px] leading-4">
+        <table className="zion-adm-mobile-store-table w-full min-w-[900px] border-collapse text-left text-[12px] leading-4">
           <thead className="bg-[#151920] text-[11px] uppercase tracking-[0.04em] text-[#8e98aa]">
             <tr>{["Loja", "Organização", "Status", "Saúde", "Configuração", "IA", "Uso", "Pendências", "Última IA", "Ações"].map((heading) =>
               <th key={heading} className="border-y border-[#252b35] px-2 py-2 font-medium">{heading}</th>)}</tr>
@@ -4276,18 +4277,18 @@ function StoreListSection({
                     }
                   }}
                   className="group cursor-pointer border-b border-[#222a33] transition last:border-0 hover:bg-[#12303a]/65 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#56C7D8]">
-                  <td className="px-2 py-2 font-semibold text-[#f4f6fb]">
+                  <td data-mobile-label="Loja" className="px-2 py-2 font-semibold text-[#f4f6fb]">
                     <span className="flex min-w-0 items-center gap-2"><span className="zion-adm-store-icon grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#12313c] text-[#6bd1de]"><AdminIcon name="stores" className="h-[18px] w-[18px]" /></span><span className="max-w-[138px] truncate" title={store.name}>{store.name}</span></span>
                   </td>
-                  <td className="max-w-[120px] truncate px-2 py-2 text-[#b0bccb]" title={store.organizationName}>{store.organizationName}</td>
-                  <td className="px-2 py-2"><span className={`zion-adm-status whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[11px] ${isStoreActive(store) ? "border-emerald-500/25 bg-emerald-500/[0.08] text-emerald-200" : "border-[#424b56] bg-[#252b33] text-[#bac4d0]"}`}>{isStoreActive(store) ? <AdminIcon name="check" className="mr-1 inline h-3 w-3" /> : null}{getStoreStatusLabel(store.subscriptionStatus)}</span></td>
-                  <td className="px-2 py-2"><span className={`zion-adm-status inline-block max-w-[120px] rounded-lg border px-1.5 py-0.5 text-[11px] leading-4 ${getOperationalHealthStateClassName(healthState)}`}><AdminIcon name={healthState === "broken" || healthState === "warning" ? "warning" : healthState === "healthy" ? "check" : "info"} className="mr-1 inline h-3 w-3" />{getStoreOperationalHealthStateLabel(store.operationalHealth)}</span></td>
-                  <td className="px-2 py-2"><span className={`zion-adm-status whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[11px] ${getSettingsReadinessStateClassName(readinessState)}`}><AdminIcon name={readinessState === "ready" ? "check" : readinessState === "unknown" ? "info" : "warning"} className="mr-1 inline h-3 w-3" />{STORE_SETTINGS_READINESS_STATE_LABELS[readinessState]}</span></td>
-                  <td className="whitespace-nowrap px-2 py-2 text-[#d8e0e9]">{formatOverviewMetric(store.totalAiRuns, getStoreAiAvailability(store, "runs"))}</td>
-                  <td className="whitespace-nowrap px-2 py-2 text-[#d8e0e9]">{formatOverviewMetric(store.totalMessages, getStoreCountAvailability(store, "messages"))} msg</td>
-                  <td className="max-w-[130px] px-2 py-2 text-[#b7c4d2]"><span className="line-clamp-2" title={operational.label}>{operational.label}</span></td>
-                  <td className="max-w-[114px] px-2 py-2 text-[11px] text-[#a7b6c8]">{formatDateTime(store.lastAiRunAt)}</td>
-                  <td className="px-2 py-2"><button type="button" onClick={(event) => { event.stopPropagation(); onSelectStore(store); }}
+                  <td data-mobile-label="Organização" className="max-w-[120px] truncate px-2 py-2 text-[#b0bccb]" title={store.organizationName}>{store.organizationName}</td>
+                  <td data-mobile-label="Status" className="px-2 py-2"><span className={`zion-adm-status whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[11px] ${isStoreActive(store) ? "border-emerald-500/25 bg-emerald-500/[0.08] text-emerald-200" : "border-[#424b56] bg-[#252b33] text-[#bac4d0]"}`}>{isStoreActive(store) ? <AdminIcon name="check" className="mr-1 inline h-3 w-3" /> : null}{getStoreStatusLabel(store.subscriptionStatus)}</span></td>
+                  <td data-mobile-label="Saúde" className="px-2 py-2"><span className={`zion-adm-status inline-block max-w-[120px] rounded-lg border px-1.5 py-0.5 text-[11px] leading-4 ${getOperationalHealthStateClassName(healthState)}`}><AdminIcon name={healthState === "broken" || healthState === "warning" ? "warning" : healthState === "healthy" ? "check" : "info"} className="mr-1 inline h-3 w-3" />{getStoreOperationalHealthStateLabel(store.operationalHealth)}</span></td>
+                  <td data-mobile-label="Configuração" className="px-2 py-2"><span className={`zion-adm-status whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[11px] ${getSettingsReadinessStateClassName(readinessState)}`}><AdminIcon name={readinessState === "ready" ? "check" : readinessState === "unknown" ? "info" : "warning"} className="mr-1 inline h-3 w-3" />{STORE_SETTINGS_READINESS_STATE_LABELS[readinessState]}</span></td>
+                  <td data-mobile-label="IA" className="whitespace-nowrap px-2 py-2 text-[#d8e0e9]">{formatOverviewMetric(store.totalAiRuns, getStoreAiAvailability(store, "runs"))}</td>
+                  <td data-mobile-label="Uso" className="whitespace-nowrap px-2 py-2 text-[#d8e0e9]">{formatOverviewMetric(store.totalMessages, getStoreCountAvailability(store, "messages"))} msg</td>
+                  <td data-mobile-label="Pendências" className="max-w-[130px] px-2 py-2 text-[#b7c4d2]"><span className="line-clamp-2" title={operational.label}>{operational.label}</span></td>
+                  <td data-mobile-label="Última IA" className="max-w-[114px] px-2 py-2 text-[11px] text-[#a7b6c8]">{formatDateTime(store.lastAiRunAt)}</td>
+                  <td data-mobile-label="Ações" className="px-2 py-2"><button type="button" onClick={(event) => { event.stopPropagation(); onSelectStore(store); }}
                     className="zion-adm-primary whitespace-nowrap rounded-lg bg-[#073B66] px-2.5 py-2 text-[12px] font-semibold text-white transition hover:bg-[#052D50]">Abrir loja <AdminIcon name="arrow" className="ml-1 inline h-3 w-3" /></button></td>
                 </tr>
               );
@@ -5283,6 +5284,8 @@ export default function ZionAdminDashboardClient({
     "overview" | "costs" | "alerts" | "stores" | "comparisons" | "intelligence" | "agenda"
   >("overview");
   const [activeSearch, setActiveSearch] = useState("");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileMenuButton = useRef<HTMLButtonElement>(null);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isCreateAccountOpen, setIsCreateAccountOpen] = useState(false);
   const [isCreatingAccount, setIsCreatingAccount] = useState(false);
@@ -5626,7 +5629,7 @@ export default function ZionAdminDashboardClient({
   return (
     <main className={`min-h-screen overflow-x-clip ${selectedStore || activeGlobalSection === "overview" || activeGlobalSection === "stores" || activeGlobalSection === "agenda" || activeGlobalSection === "comparisons" || activeGlobalSection === "alerts" || activeGlobalSection === "intelligence" ? "bg-[#F4F6FA] text-[#0F172A]" : "bg-[#080b10] text-[#f4f6fb]"}`}>
       <div className="mx-auto grid min-h-screen max-w-none gap-0 lg:grid-cols-[218px_minmax(0,1fr)]">
-        <aside className="zion-adm-sidebar border-b border-[#DCE2EB] bg-white p-4 text-[#0C1730] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:self-start lg:border-b-0 lg:border-r lg:px-3 lg:py-5">
+        <aside className="zion-adm-sidebar border-b border-[#DCE2EB] bg-white p-4 text-[#0C1730] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:self-start lg:border-b-0 lg:border-r lg:px-3 lg:py-5" data-mobile-menu={mobileMenuOpen ? "open" : "closed"} onKeyDown={(event) => { if (event.key === "Escape" && mobileMenuOpen) { setMobileMenuOpen(false); mobileMenuButton.current?.focus(); } }}>
           <div className="flex items-center gap-2.5 px-2 py-1">
             <span className="h-10 w-10 shrink-0"><ZionMark /></span>
             <div className="min-w-0">
@@ -5634,7 +5637,13 @@ export default function ZionAdminDashboardClient({
               <div className="mt-0.5 text-xs text-[#475569]">Administrador</div>
             </div>
           </div>
-          <nav aria-label="Seções administrativas" className="mt-6 grid grid-cols-2 gap-2 lg:grid-cols-1">
+          <div className="zion-adm-mobile-controls">
+            {canManageAccounts ? <button type="button" className="zion-adm-mobile-create" onClick={() => { setMobileMenuOpen(false); setCreateAccountError(null); setCreateAccountSuccess(null); setIsCreateAccountOpen(true); }}><AdminIcon name="plus" /> Nova conta</button> : null}
+            <button ref={mobileMenuButton} type="button" className="zion-adm-mobile-toggle" aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={mobileMenuOpen} aria-controls="zion-adm-navigation" onClick={() => setMobileMenuOpen(current => !current)}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">{mobileMenuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 6h16M4 12h16M4 18h16" />}</svg>
+            </button>
+          </div>
+          <nav aria-label="Seções administrativas" id="zion-adm-navigation" className="mt-6 grid grid-cols-2 gap-2 lg:grid-cols-1">
             {([
               ["overview", "Visão geral", "overview"],
               ["costs", "Custos", "costs"],
@@ -5650,6 +5659,8 @@ export default function ZionAdminDashboardClient({
                 onClick={() => {
                   setActiveGlobalSection(section);
                   setSelectedStore(null);
+                  setMobileMenuOpen(false);
+                  if (mobileMenuOpen) mobileMenuButton.current?.focus();
                 }}
                 className={[
                   "zion-adm-nav-button flex min-h-12 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0563E8]",
@@ -5662,10 +5673,14 @@ export default function ZionAdminDashboardClient({
                 {label}
               </button>
             ))}
+            <div className="zion-adm-mobile-menu-account">
+              <span>Acesso: <strong>{adminRole}</strong></span>
+              <button type="button" onClick={() => { setMobileMenuOpen(false); void handleSignOut(); }} disabled={isSigningOut}>{isSigningOut ? "Saindo..." : "Sair"}</button>
+            </div>
           </nav>
         </aside>
 
-        <div className="flex min-w-0 flex-col gap-3 px-4 py-4 sm:px-5 lg:px-5 lg:py-5">
+        <div className="zion-adm-mobile-content flex min-w-0 flex-col gap-3 px-4 py-4 sm:px-5 lg:px-5 lg:py-5">
         {!selectedStore ? <header className="zion-adm-header flex flex-col gap-3 rounded-xl bg-[#F4F6FA] pb-2 text-[#0C1730] md:flex-row md:items-center md:justify-between">
           {activeGlobalSection === "agenda" ? <h1 className="self-start text-[26px] font-bold leading-tight tracking-tight text-[#0C1730] md:self-auto">Agenda</h1> : <div>
             <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">ZION ADMINISTRADOR</div>
@@ -5721,7 +5736,7 @@ export default function ZionAdminDashboardClient({
                 <section>
 
 
-          <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+          <div className="zion-adm-mobile-kpis grid gap-2.5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
             <DashboardMetricCard label="Total de lojas" value={formatNumber(data?.totals.stores)} helper="Lojas no recorte" icon="stores" tone="blue" />
             <DashboardMetricCard label="Lojas ativas" value={formatNumber(activeStores.length)} helper="Ativas no recorte" icon="check" tone="green" />
             <DashboardMetricCard label="Com problema" value={formatNumber(storesWithProblems)} helper="Saúde ou integridade quebrada" icon="warning" tone="red" />
