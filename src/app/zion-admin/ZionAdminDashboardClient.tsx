@@ -1573,7 +1573,12 @@ function DashboardMetricCard({ label, value, helper, tone = "cyan", icon = "over
     <div className="zion-adm-kpi min-w-0 rounded-xl border border-[#DCE2EB] bg-white">
       <div className="flex items-center gap-2">
         <span className="zion-adm-kpi-icon" data-tone={tone}>
-          <AdminIcon name={icon} className="h-5 w-5" />
+          {icon === "whatsapp" ? (
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z" />
+              <path d="M8.3 7.1c-.8 0-1.5.8-1.5 1.8 0 3.1 4.6 7.7 7.7 7.7 1 0 1.8-.7 1.8-1.5 0-.4-.2-.6-.6-.8l-2.1-1.1-.9 1a7.8 7.8 0 0 1-3.1-3.1l1-1-1.1-2.1c-.2-.5-.5-.9-1.2-.9Z" fill="currentColor" stroke="none" />
+            </svg>
+          ) : <AdminIcon name={icon} className="h-5 w-5" />}
         </span>
         <div className="min-w-0 text-[13px] font-semibold leading-[17px] text-[#0F172A]">{label}</div>
       </div>
@@ -5629,8 +5634,7 @@ export default function ZionAdminDashboardClient({
               <div className="mt-0.5 text-xs text-[#475569]">Administrador</div>
             </div>
           </div>
-          <div className="mt-5 px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">Navegação</div>
-          <nav aria-label="Seções administrativas" className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-1">
+          <nav aria-label="Seções administrativas" className="mt-6 grid grid-cols-2 gap-2 lg:grid-cols-1">
             {([
               ["overview", "Visão geral", "overview"],
               ["costs", "Custos", "costs"],
@@ -5659,21 +5663,17 @@ export default function ZionAdminDashboardClient({
               </button>
             ))}
           </nav>
-          <div className="mt-5 hidden border-t border-[#DCE2EB] px-3 pt-3 text-xs leading-5 text-[#475569] lg:block">
-            <div className="font-semibold text-[#0C1730]">ZION Administrador</div>
-            <div className="mt-1">Painel administrativo</div>
-          </div>
         </aside>
 
         <div className="flex min-w-0 flex-col gap-3 px-4 py-4 sm:px-5 lg:px-5 lg:py-5">
         {!selectedStore ? <header className="zion-adm-header flex flex-col gap-3 rounded-xl bg-[#F4F6FA] pb-2 text-[#0C1730] md:flex-row md:items-center md:justify-between">
-          <div>
+          {activeGlobalSection === "agenda" ? <h1 className="self-start text-[26px] font-bold leading-tight tracking-tight text-[#0C1730] md:self-auto">Agenda</h1> : <div>
             <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#64748B]">ZION ADMINISTRADOR</div>
             <h1 className="mt-1 text-[26px] font-bold leading-tight tracking-tight text-[#0C1730]">{activeGlobalSection === "alerts" ? "Central de alertas" : activeGlobalSection === "intelligence" ? "Central de inteligência" : activeGlobalSection === "comparisons" ? "Central de comparações" : "Dashboard de lojas"}</h1>
             <p className="mt-1 text-xs text-[#475569]">{activeGlobalSection === "alerts" ? "Monitoramento e diagnóstico das operações do ZION." : activeGlobalSection === "intelligence" ? "Indicadores, análises e histórico administrativo do ZION." : activeGlobalSection === "comparisons" ? "Compare lojas, períodos e indicadores da operação." : "Visão geral da operação de todas as lojas do ZION"}</p>
-          </div>
+          </div>}
 
-          <div className="flex items-center gap-2 self-start md:self-auto">
+          <div className={activeGlobalSection === "agenda" ? "ml-auto flex flex-wrap items-center justify-end gap-2 self-end" : "flex items-center gap-2 self-start md:self-auto"}>
             {canManageAccounts ? (
               <button
                 type="button"

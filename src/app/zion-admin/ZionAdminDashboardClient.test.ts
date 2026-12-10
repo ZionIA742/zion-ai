@@ -734,8 +734,6 @@ const tests: TestCase[] = [
         "Pendências",
         "AdminIcon",
         "bg-[#080b10]",
-        "Navegação",
-        "ZION Administrador",
         "GlobalAlertsSection",
         "Nenhuma loja sinalizada neste recorte.",
         "loja(s) com atenção no recorte",
@@ -756,6 +754,11 @@ const tests: TestCase[] = [
         assert.equal(source.includes(token), true, `missing global dashboard token: ${token}`);
       }
 
+      const sidebar = source.slice(source.indexOf('<aside className="zion-adm-sidebar'), source.indexOf('</aside>', source.indexOf('<aside className="zion-adm-sidebar')));
+      assert.ok(sidebar.includes('aria-label="Seções administrativas"'));
+      assert.equal(sidebar.includes('>Navegação<'), false);
+      assert.equal(sidebar.includes('>ZION Administrador<'), false);
+      assert.equal(sidebar.includes('Painel administrativo'), false);
       assert.equal(source.includes('href="#overview"'), false);
       assert.equal(source.includes('href="#alerts"'), false);
       assert.equal(source.includes('href="#stores"'), false);
